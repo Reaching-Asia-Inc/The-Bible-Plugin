@@ -200,6 +200,35 @@ Control the display of scripture headings:
 [tbp-scripture reference="Matthew 28:19-20" media="video" heading_text="The Great Commission"]
 ```
 
+## Bible Reader
+
+Use `[tbp-bible]` to place the full Bible reader on a page. Readers can browse books and chapters and, when more than one translation is enabled, switch translations from the picker in the reader's header.
+
+```
+[tbp-bible]
+[tbp-bible reference="Psalm 23"]
+```
+
+### Choosing the Translation for a Page
+
+Set `language` and/or `bible` to open the reader in a particular translation. With only `bible`, the plugin finds its language from your enabled languages. The Bible must be one of the versions enabled in the plugin's settings.
+
+```
+[tbp-bible bible="ENGESV"]
+[tbp-bible language="spa"]
+```
+
+### Locking the Translation
+
+Add `lock_translation="true"` to keep readers on one translation for that page. The translation picker is hidden, and the page's translation is not saved as the reader's preference, so other reader pages still open in the translation they chose there.
+
+```
+[tbp-bible bible="ENGESV" lock_translation="true"]
+[tbp-bible language="eng" bible="ENGLUMO" lock_translation="true"]
+```
+
+Without `language` or `bible`, a locked reader uses the site's default language and Bible.
+
 ## Scripture Popovers
 
 Create interactive Bible verse popovers that appear when users hover over links. This is perfect for inline citations and references without cluttering your content.
