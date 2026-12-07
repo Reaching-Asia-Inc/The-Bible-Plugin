@@ -96,12 +96,20 @@ class LocalBiblesSetting
 
     public function find( string $id ): ?array
     {
-        return array_find( $this->all(), fn( $item ) => $item['id'] === $id );
+        $key = $this->find_key( $id );
+
+        return $key === null ? null : $this->all()[ $key ];
     }
 
     public function find_key( string $id ): ?string
     {
-        return array_find_key( $this->all(), fn( $item ) => $item['id'] === $id );
+        foreach ( $this->all() as $key => $item ) {
+            if ( isset( $item['id'] ) && $item['id'] === $id ) {
+                return (string) $key;
+            }
+        }
+
+        return null;
     }
 
     /**

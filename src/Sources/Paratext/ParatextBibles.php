@@ -2,6 +2,7 @@
 
 namespace CodeZone\Bible\Sources\Paratext;
 
+use CodeZone\Bible\Exceptions\BiblePluginException;
 use CodeZone\Bible\Services\Extractor;
 use CodeZone\Bible\Settings\LocalBiblesSetting;
 use CodeZone\Bible\Sources\ArraySource;
@@ -108,6 +109,7 @@ class ParatextBibles extends ArraySource
      * @param string $zip_file Path to the zip file to be extracted.
      * @param string|null $folder_name Optional folder name to use when extracting.
      * @return string|false The key of the added directory on success, or false on failure.
+     * @throws BiblePluginException When the Bible is already installed.
      * @throws \Exception
      */
     public function extract_and_add( string $zip_file, ?string $folder_name = null )
@@ -119,24 +121,26 @@ class ParatextBibles extends ArraySource
             return false;
         }
 
-        // The option key is the same sanitized name the folder was given, so
-        // a crafted abbreviation can't reach the settings either. When the
-        // abbreviation has nothing usable in it, a hash of it keeps the key
-        // stable across uploads of the same Bible.
+        // The option key is the sanitized abbreviation only when sanitizing
+        // changed nothing, so distinct abbreviations never share a key. Any
+        // other abbreviation (or name, when there is none) gets a stable hash
+        // key, so re-uploading the same Bible still lands on the same key.
         $abbreviation = (string) $paratext->get_translation_abbreviation();
         $key = Extractor::sanitize_folder_name( $abbreviation );
-        if ( !$key ) {
+        if ( $key !== $abbreviation ) {
             $identity = $abbreviation !== '' ? $abbreviation : (string) $paratext->get_translation_name();
             $key = $identity !== '' ? 'paratext-' . substr( md5( $identity ), 0, 8 ) : basename( $path );
         }
 
         // Already installed (under this key, or under the raw abbreviation an
-        // older version stored): leave it alone and drop the copy just extracted.
-        $installed = $this->setting->find( $key ) !== null
+        // older version stored): leave it alone, drop the copy just extracted
+        // and tell the admin rather than reporting a successful upload.
+        $installed = array_key_exists( $key, (array) $this->setting->all() )
+            || $this->setting->find( $key ) !== null
             || ( $abbreviation !== '' && $this->setting->find( $abbreviation ) !== null );
         if ( $installed ) {
             $this->extractor->discard( $path );
-            return false;
+            throw new BiblePluginException( 'This Bible is already installed. Delete it first to upload a replacement.' );
         }
 
         $added = $this->add_dir( $key, $path, $paratext );
