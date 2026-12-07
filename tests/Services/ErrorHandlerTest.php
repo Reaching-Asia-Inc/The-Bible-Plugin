@@ -13,13 +13,30 @@ use Tests\TestCase;
  */
 class ErrorHandlerTest extends TestCase
 {
-    /** @test */
+    /**
+     * WordPress's own test case switches these filters off for every test,
+     * so has_filter() can't tell whether the plugin did. Check the source.
+     *
+     * @test
+     */
     public function it_does_not_turn_off_wordpress_deprecation_notices()
     {
-        foreach ( [ 'constructor', 'function', 'file', 'argument', 'hook' ] as $kind ) {
-            $this->assertFalse(
-                has_filter( "deprecated_{$kind}_trigger_error", '__return_false' ),
-                "deprecated_{$kind}_trigger_error should not be switched off"
+        $root = dirname( __DIR__, 2 );
+        $files = [ $root . '/bible-plugin.php' ];
+        foreach ( [ 'src', 'routes', 'config' ] as $dir ) {
+            $iterator = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $root . '/' . $dir, \FilesystemIterator::SKIP_DOTS ) );
+            foreach ( $iterator as $file ) {
+                if ( $file->getExtension() === 'php' ) {
+                    $files[] = $file->getPathname();
+                }
+            }
+        }
+
+        foreach ( $files as $file ) {
+            $this->assertDoesNotMatchRegularExpression(
+                '/deprecated_\w+_trigger_error/',
+                file_get_contents( $file ),
+                "$file should not touch the deprecated_*_trigger_error filters"
             );
         }
     }
