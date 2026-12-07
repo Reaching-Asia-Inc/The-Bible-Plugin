@@ -136,4 +136,31 @@ class BiblesSettingsTest extends TestCase
         $result = $this->service->delete( 'non_existent' );
         $this->assertFalse( $result );
     }
+
+    /**
+     * @test
+     */
+    public function local_bibles_are_not_autoloaded()
+    {
+        $this->service->save( $this->test_bibles );
+
+        wp_cache_delete( 'alloptions', 'options' );
+        $this->assertArrayNotHasKey( LocalBiblesSetting::option_name(), wp_load_alloptions() );
+        $this->assertEquals( $this->test_bibles, $this->service->all() );
+    }
+
+    /**
+     * @test
+     */
+    public function existing_local_bibles_stop_autoloading_after_the_upgrade()
+    {
+        delete_option( LocalBiblesSetting::option_name() );
+        add_option( LocalBiblesSetting::option_name(), $this->test_bibles, '', true );
+
+        $this->assertTrue( LocalBiblesSetting::disable_autoload() );
+
+        wp_cache_delete( 'alloptions', 'options' );
+        $this->assertArrayNotHasKey( LocalBiblesSetting::option_name(), wp_load_alloptions() );
+        $this->assertEquals( $this->test_bibles, get_option( LocalBiblesSetting::option_name() ) );
+    }
 }
