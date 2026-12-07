@@ -39,7 +39,6 @@ require plugin_dir_path( __FILE__ ) . '/src/Services/ErrorHandler.php';
 
 new ErrorHandler();
 
-require_once plugin_dir_path( __FILE__ ) . 'includes/class-tgm-plugin-activation.php';
 require_once plugin_dir_path( __FILE__ ) . 'vendor-scoped/scoper-autoload.php';
 require_once plugin_dir_path( __FILE__ ) . 'vendor-scoped/autoload.php';
 require_once plugin_dir_path( __FILE__ ) . 'vendor/autoload.php';
@@ -59,5 +58,5 @@ foreach ( $boot_providers as $provider ) {
 }
 
 // Init the plugin
-$dt_plugin = $container->get( Plugin::class );
-$dt_plugin->init();
+$tbp_plugin = $container->get( Plugin::class );
+$tbp_plugin->init();
