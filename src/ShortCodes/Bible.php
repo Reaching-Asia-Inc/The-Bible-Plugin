@@ -4,6 +4,7 @@ namespace CodeZone\Bible\ShortCodes;
 
 use CodeZone\Bible\Requests\Request;
 use CodeZone\Bible\Services\Assets;
+use CodeZone\Bible\Services\References;
 use function CodeZone\Bible\cast_bool_values;
 use function CodeZone\Bible\view;
 
@@ -13,6 +14,11 @@ use function CodeZone\Bible\view;
  * This class represents a Bible shortcode handler.
  */
 class Bible {
+	/**
+	 * The reference shown when none is given, or the one given is invalid.
+	 */
+	const DEFAULT_REFERENCE = 'John 1';
+
 	/**
 	 * The assets service.
 	 *
@@ -66,12 +72,19 @@ class Bible {
 		}
 
 		$attributes = shortcode_atts( [
-			'reference' => 'John 1',
+			'reference' => self::DEFAULT_REFERENCE,
 		], cast_bool_values( $attributes ) );
-        ;
+
 		if ( $this->request->has( 'reference' ) ) {
 			$attributes['reference'] = $this->request->get( 'reference' );
 		}
+
+		// The reference comes from the shortcode attribute (any contributor) or
+		// the ?reference= query string (anyone), so only a well-formed reference
+		// is passed through; anything else falls back to the default.
+		$attributes['reference'] = References::is_valid( $attributes['reference'] )
+			? trim( $attributes['reference'] )
+			: self::DEFAULT_REFERENCE;
 
 		return view( 'shortcodes/bible', [
 			'attributes' => $attributes

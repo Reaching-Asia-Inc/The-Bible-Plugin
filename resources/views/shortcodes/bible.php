@@ -1,25 +1,22 @@
 <?php
 /**
- * Shortcode: Scripture
+ * Shortcode: Bible
  *
- * @var array $content
  * @var array $attributes
- * @var string $reference
- * @var string $fileset_type
  */
 
 $this->layout( 'layouts/shortcode', [ 'error' => $error ?? false ] );
 ?>
 
 <tbp-bible
-        reference="<?php echo $attributes['reference']; ?>"
+        reference="<?php echo esc_attr( $attributes['reference'] ); ?>"
 ></tbp-bible>
 <script>
 (function(){
   // Fire GA event for bible shortcode load if GA is present
   var data = <?php echo wp_json_encode( [
       'reference' => $attributes['reference'] ?? '',
-  ] ); ?>;
+  ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ); ?>;
   function fire() {
     try {
       if (typeof window.gtag === 'function') {

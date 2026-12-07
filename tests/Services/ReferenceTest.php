@@ -94,4 +94,16 @@ class ReferenceTest extends TestCase {
 		$this->assertEquals( 12, $reference['verse_start'] );
 		$this->assertEquals( 13, $reference['verse_end'] );
 	}
+	/**
+	 * @test
+	 */
+	public function it_validates_references() {
+		foreach ( [ 'John', 'John 1', '1 John 3:16', 'Romans 8:28-30', 'Psalm 23', 'Jn. 3:16', 'Génesis 1', '约翰福音 3:16' ] as $valid ) {
+			$this->assertTrue( References::is_valid( $valid ), $valid );
+		}
+
+		foreach ( [ '', 'x" onfocus="alert(1)" autofocus="', 'John 1<script>', 'John 1&amp;', "John 1'", null, [ 'John' ] ] as $invalid ) {
+			$this->assertFalse( References::is_valid( $invalid ), var_export( $invalid, true ) );
+		}
+	}
 }

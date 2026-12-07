@@ -211,4 +211,74 @@ class BibleTest extends TestCase
         $this->assertSame( $bible, $callback[0] );
         $this->assertEquals( 'render', $callback[1] );
     }
+    /**
+     * C1 regression: a reference attribute carrying markup must not break out
+     * of the tbp-bible attribute or the inline analytics script.
+     *
+     * @test
+     */
+    public function it_does_not_render_an_xss_payload_from_the_attribute()
+    {
+        $payload = 'x" onfocus="alert(1)" autofocus="';
+        $assets  = $this->createMock( Assets::class );
+        $request = new class() extends Request {
+            public function has( string $key ): bool {
+                return false;
+            }
+        };
+
+        $result = ( new Bible( $assets, $request ) )->render( [ 'reference' => $payload ] );
+
+        $this->assertStringNotContainsString( 'onfocus="alert(1)"', $result );
+        $this->assertStringNotContainsString( 'autofocus=', $result );
+        $this->assertStringContainsString( 'reference="John 1"', $result );
+    }
+
+    /**
+     * C1 regression: ?reference= in the URL is reflected XSS unless validated.
+     *
+     * @test
+     */
+    public function it_does_not_render_an_xss_payload_from_the_query_string()
+    {
+        $assets  = $this->createMock( Assets::class );
+        $request = new class() extends Request {
+            public function has( string $key ): bool {
+                return $key === 'reference';
+            }
+
+            public function get( ?string $key = null, $default = null ) {
+                return $key === 'reference' ? 'x" onfocus="alert(1)" autofocus="' : $default;
+            }
+        };
+
+        $result = ( new Bible( $assets, $request ) )->render( [] );
+
+        $this->assertStringNotContainsString( 'onfocus="alert(1)"', $result );
+        $this->assertStringNotContainsString( 'autofocus=', $result );
+        $this->assertStringContainsString( 'reference="John 1"', $result );
+    }
+
+    /**
+     * Well-formed references pass through; one that tries to close the inline
+     * analytics script falls back to the default.
+     *
+     * @test
+     */
+    public function it_keeps_valid_references_and_falls_back_on_markup()
+    {
+        $assets  = $this->createMock( Assets::class );
+        $request = new class() extends Request {
+            public function has( string $key ): bool {
+                return false;
+            }
+        };
+        $bible = new Bible( $assets, $request );
+
+        $this->assertStringContainsString( 'reference="1 John 3:16-18"', $bible->render( [ 'reference' => '1 John 3:16-18' ] ) );
+
+        $result = $bible->render( [ 'reference' => 'John 1</script><script>alert(1)</script>' ] );
+        $this->assertStringNotContainsString( '<script>alert(1)', $result );
+        $this->assertStringContainsString( 'reference="John 1"', $result );
+    }
 }
