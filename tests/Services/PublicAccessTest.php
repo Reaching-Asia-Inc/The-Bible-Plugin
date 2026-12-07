@@ -38,7 +38,7 @@ class PublicAccessTest extends TestCase
         parent::setUp();
 
         // Known settings: English with ENGESV only, whatever earlier tests saved.
-        container()->get( LanguagesSetting::class )->save( [ [
+        $english = [
             'source'        => 'bible-brains',
             'code'          => 'eng',
             'id'            => 6414,
@@ -47,7 +47,8 @@ class PublicAccessTest extends TestCase
             'is_default'    => true,
             'bibles'        => [ 'ENGESV' ],
             'default_bible' => 'ENGESV',
-        ] ] );
+        ];
+        container()->get( LanguagesSetting::class )->save( [ $english ] );
     }
 
     /**
@@ -218,7 +219,7 @@ class PublicAccessTest extends TestCase
         if ( $forwarded !== null ) {
             $_SERVER['HTTP_X_FORWARDED_FOR'] = $forwarded;
         }
-        $access = new class extends PublicAccess {
+        $access = new class() extends PublicAccess {
             public function ip(): string
             {
                 return $this->client_ip();
