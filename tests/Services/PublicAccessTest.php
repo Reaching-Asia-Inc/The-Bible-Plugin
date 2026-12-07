@@ -4,14 +4,15 @@ namespace Tests\Services;
 
 use CodeZone\Bible\Controllers\BibleController;
 use CodeZone\Bible\Controllers\LanguageController;
-use CodeZone\Bible\Exceptions\BiblePluginException;
+use CodeZone\Bible\Controllers\ScriptureController;
 use CodeZone\Bible\GuzzleHttp\Client;
 use CodeZone\Bible\GuzzleHttp\Handler\MockHandler;
 use CodeZone\Bible\GuzzleHttp\HandlerStack;
 use CodeZone\Bible\GuzzleHttp\Psr7\Response;
+use CodeZone\Bible\Requests\Request;
 use CodeZone\Bible\Requests\RequestInterface;
 use CodeZone\Bible\Services\PublicAccess;
-use CodeZone\Bible\Services\Scripture;
+use CodeZone\Bible\Settings\LanguagesSetting;
 use Tests\TestCase;
 use function CodeZone\Bible\container;
 use function CodeZone\Bible\namespace_string;
@@ -32,6 +33,23 @@ class PublicAccessTest extends TestCase
      */
     protected $requests = [];
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Known settings: English with ENGESV only, whatever earlier tests saved.
+        container()->get( LanguagesSetting::class )->save( [ [
+            'source'        => 'bible-brains',
+            'code'          => 'eng',
+            'id'            => 6414,
+            'value'         => 6414,
+            'itemText'      => 'English: USA',
+            'is_default'    => true,
+            'bibles'        => [ 'ENGESV' ],
+            'default_bible' => 'ENGESV',
+        ] ] );
+    }
+
     /**
      * Record every Bible Brains request and answer it with an empty list.
      */
@@ -48,7 +66,8 @@ class PublicAccessTest extends TestCase
     protected function request( array $values ): RequestInterface
     {
         $request = $this->createMock( RequestInterface::class );
-        $request->method( 'get' )->willReturnCallback( function ( $key, $default = null ) use ( $values ) {
+        // expects() first: RequestInterface has its own method() that the mock would otherwise call.
+        $request->expects( $this->any() )->method( 'get' )->willReturnCallback( function ( $key, $default = null ) use ( $values ) {
             return $values[ $key ] ?? $default;
         } );
         return $request;
@@ -170,11 +189,43 @@ class PublicAccessTest extends TestCase
     }
 
     /** @test */
-    public function scripture_refuses_a_bible_that_is_not_enabled()
+    public function the_scripture_route_refuses_a_bible_that_is_not_enabled_for_visitors()
     {
-        $this->expectException( BiblePluginException::class );
-        $this->expectExceptionMessage( 'Bible version not found' );
+        $request = $this->getMockBuilder( Request::class )
+            ->onlyMethods( [ 'all_get' ] )
+            ->getMock();
+        $request->expects( $this->any() )
+            ->method( 'all_get' )
+            ->willReturn( [ 'reference' => 'John 3:16', 'bible' => 'ENGKJV' ] );
 
-        container()->get( Scripture::class )->by_reference( 'John 3:16', [ 'bible' => 'ENGKJV' ] );
+        $response = ( new ScriptureController() )->index( $request );
+
+        $this->assertSame( 404, $response['code'] );
+    }
+
+    /** @test */
+    public function the_rate_limit_counts_each_client_behind_a_local_proxy_separately()
+    {
+        $this->assertSame( '1.1.1.1', $this->client_ip( '10.0.0.5', '9.9.9.9, 1.1.1.1' ) );
+        $this->assertSame( '10.0.0.5', $this->client_ip( '10.0.0.5', null ), 'no forwarded address' );
+        $this->assertSame( '8.8.8.8', $this->client_ip( '8.8.8.8', '1.1.1.1' ), 'a public address is not a trusted proxy' );
+    }
+
+    protected function client_ip( string $remote, ?string $forwarded ): string
+    {
+        $_SERVER['REMOTE_ADDR'] = $remote;
+        unset( $_SERVER['HTTP_X_FORWARDED_FOR'] );
+        if ( $forwarded !== null ) {
+            $_SERVER['HTTP_X_FORWARDED_FOR'] = $forwarded;
+        }
+        $access = new class extends PublicAccess {
+            public function ip(): string
+            {
+                return $this->client_ip();
+            }
+        };
+        $ip = $access->ip();
+        unset( $_SERVER['HTTP_X_FORWARDED_FOR'] );
+        return $ip;
     }
 }

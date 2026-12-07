@@ -26,7 +26,7 @@ class PublicAccess
     /**
      * Requests per IP per window before the public routes answer 429.
      */
-    const RATE_LIMIT = 120;
+    const RATE_LIMIT = 600;
     const RATE_WINDOW = 60; // seconds
 
     /**
@@ -67,25 +67,44 @@ class PublicAccess
             return true;
         }
 
-        $window = (int) floor( time() / self::RATE_WINDOW );
-        $key = 'bible_plugin_rl_' . md5( $this->client_ip() . '|' . $window );
-        $count = (int) get_transient( $key );
+        // One transient per client: the window's start and the count in it,
+        // so rows grow with distinct clients, not client-minutes.
+        $key = 'bible_plugin_rl_' . md5( $this->client_ip() );
+        $now = time();
+        $state = get_transient( $key );
+        if ( !is_array( $state ) || !isset( $state['start'], $state['count'] ) || $now - (int) $state['start'] >= self::RATE_WINDOW ) {
+            $state = [ 'start' => $now, 'count' => 0 ];
+        }
 
-        if ( $count >= $limit ) {
+        if ( (int) $state['count'] >= $limit ) {
             return false;
         }
 
-        set_transient( $key, $count + 1, self::RATE_WINDOW * 2 );
+        $state['count'] = (int) $state['count'] + 1;
+        set_transient( $key, $state, self::RATE_WINDOW );
         return true;
     }
 
     /**
-     * The client's IP. Only REMOTE_ADDR: forwarding headers can be forged.
-     * Behind a proxy, filter bible_plugin_client_ip.
+     * The client's IP. REMOTE_ADDR, except behind a proxy on a private or
+     * loopback address (nginx, a load balancer), where it is the client address
+     * that proxy appended to X-Forwarded-For (the last one, which a visitor
+     * can't forge). Otherwise every visitor would share the proxy's bucket.
+     * Filter bible_plugin_client_ip for other setups.
      */
     protected function client_ip(): string
     {
         $ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+
+        $public = FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE;
+        if ( $ip !== '' && !filter_var( $ip, FILTER_VALIDATE_IP, $public ) && !empty( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) {
+            $forwarded = explode( ',', sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) );
+            $last = trim( (string) end( $forwarded ) );
+            if ( filter_var( $last, FILTER_VALIDATE_IP ) ) {
+                $ip = $last;
+            }
+        }
+
         return (string) apply_filters( namespace_string( 'client_ip' ), $ip );
     }
 

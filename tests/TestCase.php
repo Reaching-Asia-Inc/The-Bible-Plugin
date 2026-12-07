@@ -47,6 +47,7 @@ abstract class TestCase extends WP_UnitTestCase {
         global $wpdb;
 
         restoreAll();
+        wp_set_current_user( 0 );
         //phpcs:ignore
         $wpdb = $this->original_wpdb;
 
@@ -74,8 +75,15 @@ abstract class TestCase extends WP_UnitTestCase {
      * REST routes (see PublicAccess).
      */
     public function as_admin() {
-        $user = $this->as_user();
-        ( new \WP_User( $user ) )->set_role( 'administrator' );
+        // Create the user with the role: wp_set_current_user() keeps an
+        // already-loaded current user, so changing the role afterwards would
+        // not give that user the administrator capabilities.
+        $user = wp_insert_user( [
+            'user_login' => 'admin_' . wp_generate_password( 8, false ),
+            'user_pass'  => wp_generate_password(),
+            'user_email' => 'admin_' . wp_generate_password( 8, false ) . '@example.org',
+            'role'       => 'administrator',
+        ] );
         $this->acting_as( $user );
         return $user;
     }

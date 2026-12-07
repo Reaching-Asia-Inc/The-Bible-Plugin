@@ -3,6 +3,7 @@
 namespace CodeZone\Bible\Controllers;
 
 use CodeZone\Bible\Requests\RequestInterface as Request;
+use CodeZone\Bible\Services\PublicAccess;
 use CodeZone\Bible\Services\Scripture;
 use CodeZone\Bible\Services\Video;
 use Exception;
@@ -44,6 +45,18 @@ class ScriptureController
                     'errors' => $errors,
 				];
 			}
+
+            // Visitors can only request Bibles enabled on the site (M1). The
+            // check lives here, on the public REST route, so shortcodes that
+            // name a Bible keep rendering for everyone.
+            $access = container()->get( PublicAccess::class );
+            $bible = $request->get( 'bible' );
+            if ( $bible && !$access->is_privileged() && !$access->bible_enabled( $bible ) ) {
+                return [
+                    'code' => 404,
+                    'error' => __( 'Bible version not found.', 'bible-plugin' ),
+                ];
+            }
 
             $scripture = container()->get( Scripture::class );
             $content = $scripture->by_reference( $request->reference, $request->all() );
