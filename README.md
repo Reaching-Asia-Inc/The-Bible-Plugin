@@ -114,6 +114,24 @@ To lint:
 vendor/bin/phpcs
 ```
 
+### Scans
+
+On-demand security, vulnerability and accessibility scans, plus the WordPress.org checks. None of them run in CI.
+Reports go to `security-report/`, `zap-report/` and `a11y-report/`, which are gitignored.
+
+| What | Command | Needs |
+| --- | --- | --- |
+| Code security review ([deepsec](https://github.com/vercel/deepsec), AI-assisted) | `npm run code-security:scan` (`:patterns` for the regex pass only) | A `claude` CLI login; see `scripts/security-scan/README.md` |
+| OWASP ZAP (passive baseline by default) | `npm run vulnerabilities:scan:dev` | Docker, and the DDEV site running (`ddev start`); see `scripts/zap-scan/README.md` |
+| Accessibility (axe-core + Playwright) | `npm run accessibility:scan` | The DDEV site running, with a page that uses both shortcodes; see `scripts/a11y-scan/README.md` |
+| PHPCS (WordPress ruleset, `phpcs.xml`) | `npm run phpcs` | `composer install` |
+| WordPress Plugin Check | `npm run plugin-check` | The DDEV site running; installs and activates the Plugin Check plugin there if needed |
+
+The scan tools have their own unit tests: `npm run test:scan-tools`.
+
+Don't run a full (active) ZAP scan against production: it sends attack traffic and submits forms. `vulnerabilities:scan:prod`
+is a passive baseline, and an active production scan needs `--allow-active-prod` and Reaching Asia's sign-off.
+
 ### Structure
 
 Important files:
