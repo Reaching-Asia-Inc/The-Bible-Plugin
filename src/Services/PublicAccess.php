@@ -30,6 +30,11 @@ class PublicAccess
     const RATE_WINDOW = 60; // seconds
 
     /**
+     * The connecting address (a proxy) may make this many times the per-client limit.
+     */
+    const PEER_MULTIPLIER = 10;
+
+    /**
      * Route permission callback for the public GET routes: true, or a 429
      * WP_Error once this IP is over the rate limit.
      *
@@ -58,7 +63,12 @@ class PublicAccess
     }
 
     /**
-     * Count a request from this IP. False when it is over the limit.
+     * Count a request from this client. False when it is over the limit.
+     *
+     * Behind a proxy the client address comes from a header, which a visitor
+     * can forge when nothing in front of PHP overwrites it, so every request is
+     * also counted against the connecting address (the proxy itself) with a
+     * higher cap. A forged address then buys nothing past that cap.
      */
     public function hit(): bool
     {
@@ -67,9 +77,22 @@ class PublicAccess
             return true;
         }
 
-        // One transient per client: the window's start and the count in it,
-        // so rows grow with distinct clients, not client-minutes.
-        $key = 'bible_plugin_rl_' . md5( $this->client_ip() );
+        $client = $this->client_ip();
+        $peer = $this->remote_addr();
+        if ( $peer !== '' && $peer !== $client && !$this->count( 'p_' . $peer, $limit * self::PEER_MULTIPLIER ) ) {
+            return false;
+        }
+
+        return $this->count( 'c_' . $client, $limit );
+    }
+
+    /**
+     * One transient per key: the window's start and the count in it, so rows
+     * grow with distinct clients, not client-minutes.
+     */
+    protected function count( string $who, int $limit ): bool
+    {
+        $key = 'bible_plugin_rl_' . md5( $who );
         $now = time();
         $state = get_transient( $key );
         if ( !is_array( $state ) || !isset( $state['start'], $state['count'] ) || $now - (int) $state['start'] >= self::RATE_WINDOW ) {
@@ -86,15 +109,24 @@ class PublicAccess
     }
 
     /**
+     * The address that connected to PHP.
+     */
+    protected function remote_addr(): string
+    {
+        return isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+    }
+
+    /**
      * The client's IP. REMOTE_ADDR, except behind a proxy on a private or
      * loopback address (nginx, a load balancer), where it is the client address
-     * that proxy appended to X-Forwarded-For (the last one, which a visitor
-     * can't forge). Otherwise every visitor would share the proxy's bucket.
-     * Filter bible_plugin_client_ip for other setups.
+     * that proxy appended to X-Forwarded-For (the last one). Otherwise every
+     * visitor would share the proxy's bucket. hit() caps the proxy itself, so a
+     * forged header can't dodge the limit. Filter bible_plugin_client_ip for
+     * other setups.
      */
     protected function client_ip(): string
     {
-        $ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+        $ip = $this->remote_addr();
 
         $public = FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE;
         if ( $ip !== '' && !filter_var( $ip, FILTER_VALIDATE_IP, $public ) && !empty( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) {

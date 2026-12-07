@@ -46,16 +46,21 @@ class ScriptureController
 				];
 			}
 
-            // Visitors can only request Bibles enabled on the site (M1). The
-            // check lives here, on the public REST route, so shortcodes that
-            // name a Bible keep rendering for everyone.
-            $access = container()->get( PublicAccess::class );
-            $bible = $request->get( 'bible' );
-            if ( $bible && !$access->is_privileged() && !$access->bible_enabled( $bible ) ) {
-                return [
-                    'code' => 404,
-                    'error' => __( 'Bible version not found.', 'bible-plugin' ),
-                ];
+            // These values end up in Bible Brains URL paths, so visitors can
+            // only send plain ids and numbers (M1/M2), never path pieces such as
+            // "../". Shortcodes may name any Bible, so the Bible isn't limited
+            // to the enabled ones here.
+            if ( !container()->get( PublicAccess::class )->is_privileged() ) {
+                foreach ( [ 'bible', 'fileset', 'book', 'chapter', 'verse_start', 'verse_end' ] as $key ) {
+                    $value = $request->get( $key );
+                    if ( $value !== null && $value !== '' && !( is_scalar( $value ) && preg_match( '/^[A-Za-z0-9_ -]{1,64}$/', (string) $value ) ) ) {
+                        return [
+                            'code' => 400,
+                            'message' => __( 'Invalid request.', 'bible-plugin' ),
+                            'errors' => [ $key => [ __( 'Invalid value.', 'bible-plugin' ) ] ],
+                        ];
+                    }
+                }
             }
 
             $scripture = container()->get( Scripture::class );

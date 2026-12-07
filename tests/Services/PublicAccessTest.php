@@ -189,19 +189,54 @@ class PublicAccessTest extends TestCase
         remove_filter( namespace_string( 'public_rate_limit' ), '__return_zero' );
     }
 
-    /** @test */
-    public function the_scripture_route_refuses_a_bible_that_is_not_enabled_for_visitors()
+    /**
+     * @test
+     * @dataProvider path_steering_values
+     */
+    public function the_scripture_route_refuses_values_that_would_steer_the_upstream_path( string $key, string $value )
     {
         $request = $this->getMockBuilder( Request::class )
             ->onlyMethods( [ 'all_get' ] )
             ->getMock();
         $request->expects( $this->any() )
             ->method( 'all_get' )
-            ->willReturn( [ 'reference' => 'John 3:16', 'bible' => 'ENGKJV' ] );
+            ->willReturn( [ 'reference' => 'John 3:16', $key => $value ] );
 
         $response = ( new ScriptureController() )->index( $request );
 
-        $this->assertSame( 404, $response['code'] );
+        $this->assertSame( 400, $response['code'] );
+    }
+
+    public function path_steering_values(): array
+    {
+        return [
+            'chapter' => [ 'chapter', '../../../../languages' ],
+            'fileset' => [ 'fileset', '../languages' ],
+            'bible'   => [ 'bible', 'ENGESV/../../languages' ],
+            'book'    => [ 'book', 'JHN?key=x' ],
+        ];
+    }
+
+    /** @test */
+    public function a_forged_forwarded_address_does_not_dodge_the_limit()
+    {
+        $_SERVER['REMOTE_ADDR'] = '10.0.' . wp_rand( 1, 254 ) . '.' . wp_rand( 1, 254 );
+        $limit = function () {
+            return 1;
+        };
+        add_filter( namespace_string( 'public_rate_limit' ), $limit );
+
+        // A new forwarded address each time: each is within its own limit of 1,
+        // but the proxy's cap (10 times the limit) is what stops them.
+        for ( $i = 1; $i <= PublicAccess::PEER_MULTIPLIER; $i++ ) {
+            $_SERVER['HTTP_X_FORWARDED_FOR'] = '8.8.' . $i . '.1';
+            $this->assertTrue( PublicAccess::permit(), "request $i" );
+        }
+        $_SERVER['HTTP_X_FORWARDED_FOR'] = '8.8.99.1';
+        $this->assertInstanceOf( \WP_Error::class, PublicAccess::permit() );
+
+        unset( $_SERVER['HTTP_X_FORWARDED_FOR'] );
+        remove_filter( namespace_string( 'public_rate_limit' ), $limit );
     }
 
     /** @test */
