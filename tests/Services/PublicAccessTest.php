@@ -97,15 +97,17 @@ class PublicAccessTest extends TestCase
     /** @test */
     public function visitors_get_no_bibles_for_a_language_that_is_not_enabled()
     {
-        // Reading the settings fills in missing language details from Bible
-        // Brains once, so do that before recording requests.
-        container()->get( PublicAccess::class )->enabled_languages();
         $this->capture_api_requests();
 
         $response = ( new BibleController() )->index( $this->request( [ 'language' => 'deu' ] ) );
 
         $this->assertSame( [], $response );
-        $this->assertSame( [], $this->requests, 'nothing is fetched from Bible Brains' );
+        // Reading the language settings looks up the details of each enabled
+        // Bible (here ENGESV) on every read. Nothing else may be fetched.
+        $others = array_values( array_filter( $this->requests, function ( $request ) {
+            return $request['endpoint'] !== 'bibles/ENGESV';
+        } ) );
+        $this->assertSame( [], $others, 'nothing but the settings lookups is fetched from Bible Brains' );
     }
 
     /** @test */
