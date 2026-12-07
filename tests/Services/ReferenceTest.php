@@ -98,7 +98,7 @@ class ReferenceTest extends TestCase {
 	 * @test
 	 */
 	public function it_validates_references() {
-		foreach ( [ 'John', 'John 1', '1 John 3:16', 'Romans 8:28-30', 'Psalm 23', 'Jn. 3:16', 'Génesis 1', '约翰福音 3:16' ] as $valid ) {
+		foreach ( [ 'John', 'John 1', '1 John 3:16', 'Romans 8:28-30', 'Psalm 23', 'Jn. 3:16', 'Génesis 1', '约翰福音 3:16', '5. Mose 6:4', '1. Mose 1:1', '5 Mosebok 6:4', "Cantique d'Anne", 'Song-of Songs 2' ] as $valid ) {
 			$this->assertTrue( References::is_valid( $valid ), $valid );
 		}
 

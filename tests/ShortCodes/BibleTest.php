@@ -281,4 +281,42 @@ class BibleTest extends TestCase
         $this->assertStringNotContainsString( '<script>alert(1)', $result );
         $this->assertStringContainsString( 'reference="John 1"', $result );
     }
+
+    /**
+     * An unusable ?reference= keeps the shortcode's own reference; a localized
+     * book name with a numeric prefix is accepted.
+     *
+     * @test
+     */
+    public function it_keeps_the_attribute_when_the_query_reference_is_unusable()
+    {
+        $assets  = $this->createMock( Assets::class );
+        $request = new class() extends Request {
+            public function has( string $key ): bool {
+                return $key === 'reference';
+            }
+
+            public function get( ?string $key = null, $default = null ) {
+                return $key === 'reference' ? 'x" onfocus="alert(1)" autofocus="' : $default;
+            }
+        };
+
+        $result = ( new Bible( $assets, $request ) )->render( [ 'reference' => 'Psalm 23' ] );
+
+        $this->assertStringContainsString( 'reference="Psalm 23"', $result );
+        $this->assertStringNotContainsString( 'onfocus="alert(1)"', $result );
+
+        $request = new class() extends Request {
+            public function has( string $key ): bool {
+                return $key === 'reference';
+            }
+
+            public function get( ?string $key = null, $default = null ) {
+                return $key === 'reference' ? '5. Mose 6:4' : $default;
+            }
+        };
+
+        $result = ( new Bible( $assets, $request ) )->render( [ 'reference' => 'Psalm 23' ] );
+        $this->assertStringContainsString( 'reference="5. Mose 6:4"', $result );
+    }
 }

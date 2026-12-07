@@ -75,16 +75,21 @@ class Bible {
 			'reference' => self::DEFAULT_REFERENCE,
 		], cast_bool_values( $attributes ) );
 
-		if ( $this->request->has( 'reference' ) ) {
-			$attributes['reference'] = $this->request->get( 'reference' );
-		}
-
 		// The reference comes from the shortcode attribute (any contributor) or
 		// the ?reference= query string (anyone), so only a well-formed reference
-		// is passed through; anything else falls back to the default.
-		$attributes['reference'] = References::is_valid( $attributes['reference'] )
-			? trim( $attributes['reference'] )
-			: self::DEFAULT_REFERENCE;
+		// is passed through. An unusable query value keeps the shortcode's own
+		// reference; an unusable attribute falls back to the default.
+		$reference = self::DEFAULT_REFERENCE;
+
+		if ( References::is_valid( $attributes['reference'] ) ) {
+			$reference = trim( $attributes['reference'] );
+		}
+
+		if ( $this->request->has( 'reference' ) && References::is_valid( $this->request->get( 'reference' ) ) ) {
+			$reference = trim( $this->request->get( 'reference' ) );
+		}
+
+		$attributes['reference'] = $reference;
 
 		return view( 'shortcodes/bible', [
 			'attributes' => $attributes
