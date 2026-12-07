@@ -12,3 +12,4 @@ phpunit.xml
 develop.svn.wordpress.org
 .manifest
 **/.DS_Store
+/build/
