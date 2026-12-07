@@ -94,6 +94,7 @@ class ReferenceTest extends TestCase {
 		$this->assertEquals( 12, $reference['verse_start'] );
 		$this->assertEquals( 13, $reference['verse_end'] );
 	}
+
 	/**
 	 * @test
 	 */
@@ -105,5 +106,50 @@ class ReferenceTest extends TestCase {
 		foreach ( [ '', 'x" onfocus="alert(1)" autofocus="', 'John 1<script>', 'John 1&amp;', "John 1'", null, [ 'John' ] ] as $invalid ) {
 			$this->assertFalse( References::is_valid( $invalid ), var_export( $invalid, true ) );
 		}
+	}
+
+	/**
+	 * @test
+	 * @dataProvider numbered_book_codes
+	 */
+	public function it_can_parse_numbered_book_codes( $input, $book, $chapter, $verse_start, $verse_end ) {
+		$service   = container()->get( References::class );
+		$reference = $service::parse_string( $input );
+		$this->assertEquals( $book, strtoupper( $reference['book'] ) );
+		$this->assertEquals( $chapter, $reference['chapter'] );
+		$this->assertEquals( $verse_start, $reference['verse_start'] );
+		$this->assertEquals( $verse_end, $reference['verse_end'] );
+	}
+
+	public function numbered_book_codes(): array {
+		return [
+			'1SA 1'      => [ '1SA 1', '1SA', 1, null, null ],
+			'2TI 3'      => [ '2TI 3', '2TI', 3, null, null ],
+			'3JN 1'      => [ '3JN 1', '3JN', 1, null, null ],
+			'1CO 13:4-7' => [ '1CO 13:4-7', '1CO', 13, 4, 7 ],
+			'1SA1'       => [ '1SA1', '1SA', 1, null, null ],
+			'1sa 2'      => [ '1sa 2', '1SA', 2, null, null ],
+		];
+	}
+
+	/**
+	 * @test
+	 * @dataProvider compact_numbered_book_names
+	 */
+	public function it_can_parse_compact_numbered_book_names( $input, $book, $chapter, $verse_start ) {
+		$service   = container()->get( References::class );
+		$reference = $service::parse_string( $input );
+		$this->assertEquals( $book, $reference['book'] );
+		$this->assertEquals( $chapter, $reference['chapter'] );
+		$this->assertEquals( $verse_start, $reference['verse_start'] );
+	}
+
+	public function compact_numbered_book_names(): array {
+		return [
+			'1John3'      => [ '1John3', '1JN', 3, null ],
+			'1John 3'     => [ '1John 3', '1JN', 3, null ],
+			'1Peter3:12'  => [ '1Peter3:12', '1PE', 3, 12 ],
+			'2Timothy 3'  => [ '2Timothy 3', '2TI', 3, null ],
+		];
 	}
 }
