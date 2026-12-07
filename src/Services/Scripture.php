@@ -9,6 +9,7 @@ use CodeZone\Bible\Resources\Bible;
 use CodeZone\Bible\Resources\Book;
 use CodeZone\Bible\Resources\Language;
 use CodeZone\Bible\Settings\LanguagesSetting;
+use function CodeZone\Bible\container;
 
 ;
 
@@ -223,6 +224,14 @@ class Scripture {
     {
         // Prefer explicit bible parameter; otherwise use the language's default_bible if available
         $requested_bible = $parameters['bible'] ?? null;
+
+        // Only Bibles enabled on the site (M1): an explicit request for any
+        // other Bible is refused rather than fetched from Bible Brains.
+        $access = container()->get( PublicAccess::class );
+        if ( $requested_bible && !$access->is_privileged() && !$access->bible_enabled( $requested_bible ) ) {
+            return null;
+        }
+
         if ( !$requested_bible && !empty( $language['default_bible'] ) ) {
             $requested_bible = $language['default_bible'];
         }

@@ -69,6 +69,17 @@ abstract class TestCase extends WP_UnitTestCase {
         return $user;
     }
 
+    /**
+     * Act as an administrator, who gets unrestricted access to the public
+     * REST routes (see PublicAccess).
+     */
+    public function as_admin() {
+        $user = $this->as_user();
+        ( new \WP_User( $user ) )->set_role( 'administrator' );
+        $this->acting_as( $user );
+        return $user;
+    }
+
     public function acting_as( $user_id ): void {
         wp_set_current_user( $user_id );
         wp_set_auth_cookie( $user_id );
