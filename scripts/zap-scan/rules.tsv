@@ -1,0 +1,9 @@
+# ZAP rule overrides for scan.mjs, passed to ZAP's packaged scans with -c. One rule per line, tab separated:
+#   <rule id>	<IGNORE|INFO|WARN|FAIL>	(<rule name, for humans>)
+#   <rule id>	OUTOFSCOPE	<URL regex>   (ignore that rule only on URLs matching the regex)
+# IGNORE drops a rule's alerts from the report. Prefer OUTOFSCOPE when only some URLs are expected to trip a rule. Leave a comment above each entry saying why, the same way
+# scripts/security-scan suppressions need a reason. Rule ids: https://www.zaproxy.org/docs/alerts/
+#
+# Example:
+# # The theme, not the plugin, sets this header
+# 10038	IGNORE	(Content Security Policy (CSP) Header Not Set)

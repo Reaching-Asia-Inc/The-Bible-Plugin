@@ -12,3 +12,14 @@ phpunit.xml
 develop.svn.wordpress.org
 .manifest
 **/.DS_Store
+
+# Scan tools (npm run code-security:scan, vulnerabilities:scan, accessibility:scan): reports and scan state stay local
+a11y-report/
+zap-report/
+security-report/
+.deepsec/data/*
+!.deepsec/data/bible-plugin/
+.deepsec/data/bible-plugin/*
+!.deepsec/data/bible-plugin/config.json
+.deepsec/.env*
+.deepsec/node_modules/

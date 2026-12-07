@@ -1,0 +1,86 @@
+{
+  "$comment": "Settings for scan.mjs. See README.md. suppressions: known, accepted findings (rule or \"*\", optional page regex, element text found in the selector or markup, a required reason, optional task link); they're listed in the report but not counted. skip: regex strings; matching URLs aren't scanned. components: selector -> component name used to group findings (the nearest matching ancestor wins; an ancestor with data-component=\"Name\" beats them all; {attr} in a name is filled from the matched element). states: interactive states scanned after page load, each scoped to the part of the page it opens. Empty for now: add the plugin's popovers and dialogs once their triggers are known.",
+  "suppressions": [],
+  "skip": [
+    "/wp-admin",
+    "/wp-login\\.php",
+    "/wp-json/",
+    "/wp-content/",
+    "/wp-includes/",
+    "/feed/?$",
+    "\\.(pdf|jpe?g|png|gif|svg|webp|zip|docx?|xlsx?)(\\?|$)"
+  ],
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  "components": [
+    {
+      "name": "Bible reader (tbp-bible)",
+      "selector": "tbp-bible"
+    },
+    {
+      "name": "Reader header (tbp-header)",
+      "selector": "tbp-header"
+    },
+    {
+      "name": "Reader footer (tbp-footer)",
+      "selector": "tbp-footer"
+    },
+    {
+      "name": "Audio bar (tbp-audio-bar)",
+      "selector": "tbp-audio-bar"
+    },
+    {
+      "name": "Book menu (tbp-book-menu)",
+      "selector": "tbp-book-menu"
+    },
+    {
+      "name": "Language menu (tbp-language-menu)",
+      "selector": "tbp-language-menu"
+    },
+    {
+      "name": "Bible menu (tbp-bible-menu)",
+      "selector": "tbp-bible-menu"
+    },
+    {
+      "name": "Overlay picker (tbp-overlay-picker)",
+      "selector": "tbp-overlay-picker"
+    },
+    {
+      "name": "Dialog (tbp-dialog-wrapper)",
+      "selector": "tbp-dialog-wrapper"
+    },
+    {
+      "name": "Reader content (tbp-reader)",
+      "selector": "tbp-reader"
+    },
+    {
+      "name": "Dialog",
+      "selector": "[role=dialog], [aria-modal=true]"
+    },
+    {
+      "name": "Embed (iframe)",
+      "selector": "iframe"
+    },
+    {
+      "name": "Theme header",
+      "selector": "header"
+    },
+    {
+      "name": "Theme footer",
+      "selector": "footer"
+    },
+    {
+      "name": "Page content",
+      "selector": "main, #content, .entry-content"
+    }
+  ],
+  "states": []
+}
