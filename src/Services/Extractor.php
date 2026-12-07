@@ -101,13 +101,23 @@ class Extractor
             return null;
         }
 
-        $name = sanitize_file_name( $name );
-        $name = preg_replace( '/[^A-Za-z0-9_-]+/', '-', $name );
-        $name = trim( (string) $name, '-' );
-        $name = substr( $name, 0, 64 );
-        $name = rtrim( $name, '-' );
+        // Re-apply until the result stops changing, so the output is always a
+        // fixed point: sanitizing a name this function returned gives it back.
+        for ( $pass = 0; $pass < 5; $pass++ ) {
+            $previous = $name;
+            $name = sanitize_file_name( $name );
+            $name = preg_replace( '/[^A-Za-z0-9_-]+/', '-', $name );
+            $name = preg_replace( '/-{2,}/', '-', (string) $name );
+            $name = trim( (string) $name, '-_' );
+            $name = substr( $name, 0, 64 );
+            $name = rtrim( $name, '-_' );
 
-        return preg_match( '/^[A-Za-z0-9_-]{1,64}$/', $name ) ? $name : null;
+            if ( $name === $previous ) {
+                return preg_match( '/^[A-Za-z0-9_-]{1,64}$/', $name ) ? $name : null;
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -195,7 +205,7 @@ class Extractor
         }
 
         $folder_name = basename( $to_norm );
-        if ( self::sanitize_folder_name( $folder_name ) !== $folder_name ) {
+        if ( !preg_match( '/^[A-Za-z0-9_-]{1,64}$/', $folder_name ) ) {
             throw new \InvalidArgumentException( 'Invalid destination folder name' );
         }
 

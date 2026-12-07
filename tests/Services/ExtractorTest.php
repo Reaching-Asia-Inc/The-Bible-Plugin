@@ -71,6 +71,28 @@ class ExtractorTest extends TestCase
     }
 
     /** @test */
+    public function it_returns_folder_names_that_sanitize_to_themselves()
+    {
+        foreach ( [ 'La Sainte Écriture', 'Vol. 1', 'KJV.1611', 'A É B', 'a_', '_a_' ] as $name ) {
+            $safe = Extractor::sanitize_folder_name( $name );
+            $this->assertNotNull( $safe, $name );
+            $this->assertSame( $safe, Extractor::sanitize_folder_name( $safe ), $name );
+            $this->assertSame( 0, preg_match( '/--|^[-_]|[-_]$/', $safe ), $name );
+        }
+    }
+
+    /** @test */
+    public function it_moves_a_folder_named_from_a_name_with_accents_or_dots()
+    {
+        $name = Extractor::sanitize_folder_name( 'Vol. 1 É' );
+        $from = $this->make_dir( 'bible-plugin/temp_h3_idempotent' );
+        $to   = $this->extractor->move( $from, 'bible-plugin/bibles/paratext/' . $name );
+
+        $this->assertDirectoryExists( $to );
+        $this->remove( $to );
+    }
+
+    /** @test */
     public function it_refuses_a_traversal_destination()
     {
         $from   = $this->make_dir( 'bible-plugin/temp_h3_traversal' );

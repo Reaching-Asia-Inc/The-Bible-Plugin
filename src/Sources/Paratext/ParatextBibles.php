@@ -120,14 +120,27 @@ class ParatextBibles extends ArraySource
         }
 
         // The option key is the same sanitized name the folder was given, so
-        // a crafted abbreviation can't reach the settings either.
-        $key = Extractor::sanitize_folder_name( $paratext->get_translation_abbreviation() )
-            ?? basename( $path );
+        // a crafted abbreviation can't reach the settings either. When the
+        // abbreviation has nothing usable in it, a hash of it keeps the key
+        // stable across uploads of the same Bible.
+        $abbreviation = (string) $paratext->get_translation_abbreviation();
+        $key = Extractor::sanitize_folder_name( $abbreviation );
+        if ( !$key ) {
+            $identity = $abbreviation !== '' ? $abbreviation : (string) $paratext->get_translation_name();
+            $key = $identity !== '' ? 'paratext-' . substr( md5( $identity ), 0, 8 ) : basename( $path );
+        }
+
+        // Already installed (under this key, or under the raw abbreviation an
+        // older version stored): leave it alone and drop the copy just extracted.
+        $installed = $this->setting->find( $key ) !== null
+            || ( $abbreviation !== '' && $this->setting->find( $abbreviation ) !== null );
+        if ( $installed ) {
+            $this->extractor->discard( $path );
+            return false;
+        }
 
         $added = $this->add_dir( $key, $path, $paratext );
         if ( !$added ) {
-            // Already installed under that key: drop the copy just extracted
-            // rather than leaving an orphaned folder behind.
             $this->extractor->discard( $path );
         }
 
@@ -143,7 +156,14 @@ class ParatextBibles extends ArraySource
      * @return string|false The key of the added directory on success, or false on failure.
      */
     public function add_dir( string $key, string $path, ?Paratext $paratext = null ) {
+        $key = Extractor::sanitize_folder_name( $key );
+        if ( !$key ) {
+            return false;
+        }
+
         $data = $this->parse_dir( $path, $paratext );
+        // Readers look Bibles up by id, and the settings by key: keep them equal.
+        $data['id'] = $key;
         if ( $this->setting->add( $key, $data ) ) {
             return $key;
         };
