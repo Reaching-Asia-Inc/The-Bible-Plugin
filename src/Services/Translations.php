@@ -71,17 +71,28 @@ class Translations
     }
 
     /**
-     * Retrieves the languages from the files in the collection.
+     * Retrieves the languages the plugin ships translations for.
      *
-     * @return array A collection of languages.
+     * This runs on every request (via the plugin_locale filter), so the
+     * locales are read from the compiled .mo file names
+     * (languages/bible-plugin-{locale}.mo) instead of parsing every .po file.
+     *
+     * @return array A collection of lower-cased locales, plus 'en-us' and 'en'.
      */
     public function languages(): array
     {
-        $languages = array_map(function ( $file ) {
-            return strtolower( $file->getLanguage() );
-        }, $this->files());
+        static $languages = null;
 
-        array_push( $languages, 'en-us', 'en' );
+        if ( $languages === null ) {
+            $languages = [];
+            foreach ( glob( languages_path( 'bible-plugin-*.mo' ) ) ?: [] as $file ) {
+                $locale = substr( basename( $file, '.mo' ), strlen( 'bible-plugin-' ) );
+                if ( $locale !== '' ) {
+                    $languages[] = strtolower( $locale );
+                }
+            }
+            array_push( $languages, 'en-us', 'en' );
+        }
 
         return $languages;
     }
