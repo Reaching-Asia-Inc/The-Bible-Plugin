@@ -60,16 +60,28 @@ class ParatextExtractor extends Extractor
         $paratext = container()->get( Paratext::class );
         $paratext->set_directory( $temp_dir );
 
-        $folder_name = null;
+        // The folder name comes from the uploaded archive, so it is reduced to a
+        // single safe path segment before it goes anywhere near the filesystem.
+        $candidates = [];
         if ( $local_files->has_filename( "metadata.xml" ) ) {
             $metadata = $paratext->get_metadata();
-            $folder_name = $metadata['abbreviation'] ?? $metadata['name'] ?? null;
+            $candidates[] = $metadata['abbreviation'] ?? null;
+            $candidates[] = $metadata['name'] ?? null;
+        }
+        $candidates[] = pathinfo( $path_to_zip, PATHINFO_FILENAME );
+
+        $folder_name = null;
+        foreach ( $candidates as $candidate ) {
+            $folder_name = self::sanitize_folder_name( $candidate );
+            if ( $folder_name ) {
+                break;
+            }
         }
 
-        if ( empty( $folder_name ) ) {
-            $folder_name = pathinfo( $path_to_zip, PATHINFO_FILENAME );
+        if ( ! $folder_name ) {
+            $folder_name = 'paratext-' . substr( md5( uniqid( '', true ) ), 0, 8 );
         }
 
-        return $this->move( $temp_dir, rtrim( $base_dir ) . '/' . ltrim( $folder_name ) );
+        return $this->move( $temp_dir, rtrim( $base_dir, '/\\' ) . '/' . $folder_name );
     }
 }

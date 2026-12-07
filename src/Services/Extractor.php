@@ -37,8 +37,14 @@ class Extractor
                 return false;
             }
 
-            if ( $folder_name ) {
-                $output_directory = $this->move( $temp_dir, $base_dir . '/' . sanitize_file_name( $folder_name ) );
+            $safe_folder_name = $folder_name ? self::sanitize_folder_name( $folder_name ) : null;
+            if ( $folder_name && !$safe_folder_name ) {
+                $this->recursive_remove_directory( $temp_dir );
+                return false;
+            }
+
+            if ( $safe_folder_name ) {
+                $output_directory = $this->move( $temp_dir, $base_dir . '/' . $safe_folder_name );
             } else {
                 $output_directory = $temp_dir;
             }
@@ -79,39 +85,140 @@ class Extractor
         return rtrim( $uploads_dir['basedir'], '/\\' ) . '/' . trim( $dir, '/\\' );
     }
 
+    /**
+     * Reduce a folder name taken from untrusted input (Paratext metadata, an
+     * uploaded file's name) to a single safe path segment: letters, digits,
+     * underscores and hyphens, 1-64 characters. Returns null when nothing
+     * usable is left, so "../../../2025", "." and ".." are all refused.
+     *
+     * @param mixed $name The candidate folder name.
+     *
+     * @return string|null The safe folder name, or null.
+     */
+    public static function sanitize_folder_name( $name ): ?string
+    {
+        if ( !is_string( $name ) ) {
+            return null;
+        }
+
+        $name = sanitize_file_name( $name );
+        $name = preg_replace( '/[^A-Za-z0-9_-]+/', '-', $name );
+        $name = trim( (string) $name, '-' );
+        $name = substr( $name, 0, 64 );
+        $name = rtrim( $name, '-' );
+
+        return preg_match( '/^[A-Za-z0-9_-]{1,64}$/', $name ) ? $name : null;
+    }
+
+    /**
+     * Whether $path is $base itself or inside it, compared as canonical paths
+     * with a trailing separator so that a sibling such as "uploads-old" does
+     * not pass for "uploads".
+     */
+    protected function is_within( string $path, string $base ): bool
+    {
+        $real_path = realpath( $path );
+        $real_base = realpath( $base );
+
+        if ( $real_path === false || $real_base === false ) {
+            return false;
+        }
+
+        $real_path = rtrim( $real_path, '/\\' ) . DIRECTORY_SEPARATOR;
+        $real_base = rtrim( $real_base, '/\\' ) . DIRECTORY_SEPARATOR;
+
+        return strpos( $real_path, $real_base ) === 0;
+    }
+
+    /**
+     * The first of $path, $path-2, $path-3, ... that doesn't exist yet.
+     */
+    protected function unique_path( string $path ): string
+    {
+        $candidate = $path;
+        $suffix = 2;
+
+        while ( file_exists( $candidate ) ) {
+            $candidate = $path . '-' . $suffix;
+            $suffix++;
+        }
+
+        return $candidate;
+    }
+
+    /**
+     * Remove a directory this plugin extracted, refusing anything outside the
+     * uploads directory.
+     *
+     * @param string $dir The directory to remove.
+     *
+     * @return bool True when it was removed.
+     */
+    public function discard( string $dir ): bool
+    {
+        $uploads_dir = wp_upload_dir();
+        $base = rtrim( $uploads_dir['basedir'], '/\\' );
+
+        if ( !$this->is_within( $dir, $base ) || realpath( $dir ) === realpath( $base ) ) {
+            return false;
+        }
+
+        return $this->recursive_remove_directory( $dir );
+    }
+
+    /**
+     * Move an extracted directory into place under the uploads directory.
+     *
+     * The destination's last segment must be a safe folder name (see
+     * sanitize_folder_name()), both ends must resolve inside uploads, and an
+     * existing directory is never removed or overwritten: a numeric suffix is
+     * added instead.
+     *
+     * @param string $from The extracted directory.
+     * @param string $to   The desired destination.
+     *
+     * @return string The directory the files ended up in.
+     */
     public function move( $from, $to ): string {
         $uploads_dir = wp_upload_dir();
         $base = rtrim( $uploads_dir['basedir'], "/\\" );
 
         // Only scope if the path is not already under uploads base
         $from_norm = $from;
-        if ( strpos( $from_norm, $base ) !== 0 ) {
+        if ( strpos( $from_norm, $base . '/' ) !== 0 ) {
             $from_norm = $this->scope_directory( $from_norm );
         }
 
-        $to_norm = $to;
-        if ( strpos( $to_norm, $base ) !== 0 ) {
+        $to_norm = rtrim( $to, '/\\' );
+        if ( strpos( $to_norm, $base . '/' ) !== 0 ) {
             $to_norm = $this->scope_directory( $to_norm );
         }
 
-        // Validate paths are within allowed scope (use realpath when possible)
-        $allowed_base = realpath( $base ) ?: $base;
-        $from_real = realpath( $from_norm ) ?: $from_norm;
-        $to_parent = dirname( $to_norm );
-        $to_parent_real = realpath( $to_parent ) ?: $to_parent;
+        $folder_name = basename( $to_norm );
+        if ( self::sanitize_folder_name( $folder_name ) !== $folder_name ) {
+            throw new \InvalidArgumentException( 'Invalid destination folder name' );
+        }
 
-        if ( strpos( $from_real, $allowed_base ) !== 0 || strpos( $to_parent_real, $allowed_base ) !== 0 ) {
+        // No ".." anywhere in the destination, before it is created.
+        if ( preg_match( '#(^|[/\\\\])\.\.([/\\\\]|$)#', $to_norm ) ) {
             throw new \InvalidArgumentException( 'Path outside allowed scope' );
         }
 
-        if ( file_exists( $to_norm ) ) {
-            $this->recursive_remove_directory( $to_norm );
+        if ( !$this->is_within( $from_norm, $base ) ) {
+            throw new \InvalidArgumentException( 'Path outside allowed scope' );
         }
 
-        // Ensure destination parent exists when destination doesn't already exist
-        if ( !file_exists( $to_norm ) && !is_dir( $to_parent_real ) && !wp_mkdir_p( $to_parent_real ) ) {
+        $to_parent = dirname( $to_norm );
+        if ( !is_dir( $to_parent ) && !wp_mkdir_p( $to_parent ) ) {
             throw new \RuntimeException( 'Failed to create destination directory' );
         }
+
+        if ( !$this->is_within( $to_parent, $base ) ) {
+            throw new \InvalidArgumentException( 'Path outside allowed scope' );
+        }
+
+        // Never delete or overwrite something that is already there.
+        $to_norm = $this->unique_path( $to_norm );
 
         if ( !rename( $from_norm, $to_norm ) ) {
             throw new \RuntimeException( 'Failed to move directory' );

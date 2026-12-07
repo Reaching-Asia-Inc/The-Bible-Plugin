@@ -2,6 +2,7 @@
 
 namespace CodeZone\Bible\Settings;
 
+use CodeZone\Bible\Services\Extractor;
 use function CodeZone\Bible\get_plugin_option;
 use function CodeZone\Bible\set_plugin_option;
 
@@ -27,6 +28,11 @@ class LocalBiblesSetting
      */
     public function add( $key, array $data ): bool
     {
+        $key = Extractor::sanitize_folder_name( (string) $key );
+        if ( ! $key ) {
+            return false;
+        }
+
         $bibles = $this->all();
 
         // Check if the Bible already exists

@@ -2,6 +2,7 @@
 
 namespace CodeZone\Bible\Sources\Paratext;
 
+use CodeZone\Bible\Services\Extractor;
 use CodeZone\Bible\Settings\LocalBiblesSetting;
 use CodeZone\Bible\Sources\ArraySource;
 use function CodeZone\Bible\config;
@@ -114,11 +115,23 @@ class ParatextBibles extends ArraySource
         // Use the Paratext instance to extract zip to keep backward compatibility with tests
         $paratext = $this->paratext->factory();
         $path = $paratext->extract_zip( $zip_file, $folder_name );
-        $key = $paratext->get_translation_abbreviation();
         if ( !$path ) {
             return false;
         }
-        return $this->add_dir( $key, $path, $paratext );
+
+        // The option key is the same sanitized name the folder was given, so
+        // a crafted abbreviation can't reach the settings either.
+        $key = Extractor::sanitize_folder_name( $paratext->get_translation_abbreviation() )
+            ?? basename( $path );
+
+        $added = $this->add_dir( $key, $path, $paratext );
+        if ( !$added ) {
+            // Already installed under that key: drop the copy just extracted
+            // rather than leaving an orphaned folder behind.
+            $this->extractor->discard( $path );
+        }
+
+        return $added;
     }
 
     /**
