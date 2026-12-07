@@ -72,8 +72,14 @@ class Bible {
 		}
 
 		$attributes = shortcode_atts( [
-			'reference' => self::DEFAULT_REFERENCE,
+			'reference'        => self::DEFAULT_REFERENCE,
+			'language'         => '',
+			'bible'            => '',
+			'lock_translation' => false,
 		], cast_bool_values( $attributes ) );
+
+		// Accept lock_translation="true", "1", "yes" or "on".
+		$attributes['lock_translation'] = filter_var( $attributes['lock_translation'], FILTER_VALIDATE_BOOLEAN );
 
 		// The reference comes from the shortcode attribute (any contributor) or
 		// the ?reference= query string (anyone), so only a well-formed reference
