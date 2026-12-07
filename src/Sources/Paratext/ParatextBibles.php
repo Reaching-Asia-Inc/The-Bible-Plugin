@@ -110,7 +110,6 @@ class ParatextBibles extends ArraySource
      * @param string|null $folder_name Optional folder name to use when extracting.
      * @return string|false The key of the added directory on success, or false on failure.
      * @throws BiblePluginException When the Bible is already installed.
-     * @throws \Exception
      */
     public function extract_and_add( string $zip_file, ?string $folder_name = null )
     {
