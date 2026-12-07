@@ -43,7 +43,7 @@ class ErrorHandlerTest extends TestCase
     /** @test */
     public function it_only_handles_deprecations_in_plugin_files()
     {
-        $handler = new class extends ErrorHandler {
+        $handler = new class() extends ErrorHandler {
             public function __construct()
             {
                 // Not installed: the test calls handle() directly.
