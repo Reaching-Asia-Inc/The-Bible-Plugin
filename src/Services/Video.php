@@ -3,9 +3,11 @@
 namespace CodeZone\Bible\Services;
 
 use CodeZone\Bible\GuzzleHttp\Client;
+use CodeZone\Bible\GuzzleHttp\Exception\GuzzleException;
 use CodeZone\Bible\Sources\BibleBrains\BibleBrainsBibles;
 use CodeZone\Bible\Sources\BibleBrains\Normalizers\BibleBrainsVideoNormalizer;
 use CodeZone\Bible\Sources\Normalizer;
+use function CodeZone\Bible\public_error_message;
 
 /**
  * Class Video
@@ -109,7 +111,14 @@ class Video {
         if ( !isset( $video['path'] ) ) {
             return $video;
         }
-        $response = $this->http->get( $video['path'] );
+        try {
+            $response = $this->http->get( $video['path'] );
+        } catch ( GuzzleException $e ) {
+            // A failed playlist fetch must not bubble up: its message holds the
+            // request URL. Log it and leave the video as it was.
+            public_error_message( $e, 'video playlist' );
+            return $video;
+        }
 
         if ( !$response || $response->getStatusCode() !== 200 ) {
             return $video;

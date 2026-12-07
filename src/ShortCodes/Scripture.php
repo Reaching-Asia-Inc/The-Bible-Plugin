@@ -9,6 +9,7 @@ use CodeZone\Bible\Services\MediaTypes;
 use CodeZone\Bible\Services\Scripture as ScriptureService;
 use CodeZone\Bible\Services\Video;
 use function CodeZone\Bible\cast_bool_values;
+use function CodeZone\Bible\public_error_message;
 use function CodeZone\Bible\view;
 
 /**
@@ -136,7 +137,7 @@ class Scripture {
                     $result = $this->video->hydrate_content( $result );
                 }
 			} catch ( \Exception $e ) {
-				$error = $e->getMessage();
+				$error = public_error_message( $e, 'tbp-scripture shortcode' );
 			}
 		}
 

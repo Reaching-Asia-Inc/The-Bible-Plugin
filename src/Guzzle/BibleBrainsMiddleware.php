@@ -62,6 +62,19 @@ class BibleBrainsMiddleware
     }
 
     /**
+     * Whether the URI points at the Bible Brains API host.
+     *
+     * @param \CodeZone\Bible\Psr\Http\Message\UriInterface $uri The resolved request URI.
+     * @return bool
+     */
+    protected function is_api_host( $uri ): bool
+    {
+        $api_host = ( new Uri( $this->base_url ) )->getHost();
+
+        return strtolower( $uri->getHost() ) === strtolower( $api_host );
+    }
+
+    /**
      * Invokes the middleware.
      *
      * @param callable $handler Next handler in middleware chain
@@ -74,8 +87,10 @@ class BibleBrainsMiddleware
 
             parse_str( $new_uri->getQuery(), $query );
 
-            // Add the 'key' query parameter
-            if ( empty( $query['key'] ) ) {
+            // Add the 'key' query parameter, but only for the Bible Brains API
+            // itself. Absolute URLs from API responses (CDN, playlists) point at
+            // other hosts, which must never receive the key.
+            if ( empty( $query['key'] ) && $this->is_api_host( $new_uri ) ) {
                 $new_uri = Uri::withQueryValue( $new_uri, 'key', $this->get_key() );
             }
             if ( empty( $query['v'] ) ) {
