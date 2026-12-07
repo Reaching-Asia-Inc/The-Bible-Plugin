@@ -12,10 +12,14 @@ import {$reference} from "../stores/reference.js";
 import {__} from "../helpers.js";
 import {$hasVideo} from "../stores/video.js";
 import {trackEvent} from "../analytics.js";
+import {setPageTranslation} from "../stores/settings.js";
 
 @customElement('tbp-bible')
 export class Bible extends withStores(TBPElement, [$query, $bookName, $chapter, $fullScreen, $message, $error, $hasVideo]) {
     @property({type: String}) reference = 'JHN 1'
+    @property({type: String}) language = ''
+    @property({type: String}) bible = ''
+    @property({type: Boolean, attribute: 'lock-translation'}) lockTranslation = false
     _lastViewKey = '';
 
     static get styles() {
@@ -51,6 +55,19 @@ export class Bible extends withStores(TBPElement, [$query, $bookName, $chapter, 
                 }
             `
         ];
+    }
+
+    connectedCallback() {
+        // Apply the page's translation before connecting to the stores, so the
+        // first scripture request already uses it. Read the attributes directly:
+        // they are always in place by now, whatever order the element upgraded in.
+        setPageTranslation({
+            language: this.getAttribute('language') || '',
+            bible: this.getAttribute('bible') || '',
+            lock: this.hasAttribute('lock-translation'),
+        });
+
+        super.connectedCallback();
     }
 
     firstUpdated(_changedProperties) {
