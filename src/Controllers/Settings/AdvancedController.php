@@ -8,7 +8,6 @@ use CodeZone\Bible\Services\BibleBrainsKeys;
 use CodeZone\Bible\Settings\BibleBrainsKeySetting;
 use CodeZone\Bible\Sources\BibleBrains\BibleBrainsBibles;
 use function CodeZone\Bible\container;
-use function CodeZone\Bible\transaction;
 use function CodeZone\Bible\validate;
 use function CodeZone\Bible\view;
 
@@ -80,12 +79,11 @@ class AdvancedController
             }
         }
 
-        $result = transaction(function () use ( $bible_brains_key, $keys ) {
-            if ( !empty( $bible_brains_key ) && !$keys->has_override() ) {
-                $bible_brains_key_setting = container()->get( BibleBrainsKeySetting::class );
-                $bible_brains_key_setting->save( $bible_brains_key );
-            }
-        });
+        $result = true;
+        if ( !empty( $bible_brains_key ) && !$keys->has_override() ) {
+            $bible_brains_key_setting = container()->get( BibleBrainsKeySetting::class );
+            $result = $bible_brains_key_setting->save( $bible_brains_key );
+        }
 
         if ( $result !== true ) {
             return new \WP_Error(
@@ -116,10 +114,8 @@ class AdvancedController
             );
         }
 
-        $result = transaction(function () {
-            $setting = container()->get( BibleBrainsKeySetting::class );
-            return $setting->delete();
-        });
+        // Already gone counts as removed.
+        $result = container()->get( BibleBrainsKeySetting::class )->delete();
 
         if ( $result !== true ) {
             return new \WP_Error(

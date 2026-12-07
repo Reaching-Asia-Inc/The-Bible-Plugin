@@ -58,26 +58,27 @@ class Extractor
                 return false;
             }
 
+            // The temp folder is removed on every path that doesn't hand it
+            // (or the folder it was moved to) back to the caller.
+            $output_directory = false;
             try {
                 $this->extract_allowed_entries( $zip, $temp_dir );
-            } catch ( \Throwable $e ) {
-                $this->recursive_remove_directory( $temp_dir );
-                throw $e;
-            }
 
-            $safe_folder_name = $folder_name ? self::sanitize_folder_name( $folder_name ) : null;
-            if ( $folder_name && !$safe_folder_name ) {
-                $this->recursive_remove_directory( $temp_dir );
-                return false;
-            }
+                $safe_folder_name = $folder_name ? self::sanitize_folder_name( $folder_name ) : null;
+                if ( $folder_name && !$safe_folder_name ) {
+                    return false;
+                }
 
-            if ( $safe_folder_name ) {
-                $output_directory = $this->move( $temp_dir, $base_dir . '/' . $safe_folder_name );
-            } else {
-                $output_directory = $temp_dir;
-            }
+                $output_directory = $safe_folder_name
+                    ? $this->move( $temp_dir, $base_dir . '/' . $safe_folder_name )
+                    : $temp_dir;
 
-            return $output_directory;
+                return $output_directory;
+            } finally {
+                if ( $output_directory !== $temp_dir && is_dir( $temp_dir ) ) {
+                    $this->recursive_remove_directory( $temp_dir );
+                }
+            }
         } finally {
             $zip->close();
         }

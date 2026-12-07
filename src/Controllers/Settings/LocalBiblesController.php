@@ -71,10 +71,9 @@ class LocalBiblesController
                 return $invalid;
             }
 
-            try {
-                container()->get( ParatextBibles::class )->extract_and_add( $tmp_path );
-            } catch ( \Throwable $e ) {
-                return new \WP_Error( 'upload_failed', $e->getMessage(), [ 'status' => 400 ] );
+            $failed = $this->add_uploaded_bible( $tmp_path );
+            if ( $failed ) {
+                return $failed;
             }
         } else {
             // Branch 2: JSON upload with base64-encoded file content
@@ -148,16 +147,14 @@ class LocalBiblesController
             }
 
             try {
-                container()->get( ParatextBibles::class )->extract_and_add( $tmp );
-            } catch ( \Throwable $e ) {
+                $failed = $this->add_uploaded_bible( $tmp );
+            } finally {
                 // phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.file_ops_unlink
                 @unlink( $tmp );
-                return new \WP_Error( 'upload_failed', $e->getMessage(), [ 'status' => 400 ] );
             }
-
-            // Cleanup temp file
-            // phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.file_ops_unlink
-            @unlink( $tmp );
+            if ( $failed ) {
+                return $failed;
+            }
         }
 
         // Return JSON payload with a refreshed list
@@ -288,6 +285,32 @@ class LocalBiblesController
         ];
     }
 
+
+    /**
+     * Extract an uploaded ZIP and add it as a Bible.
+     *
+     * @param string $zip_path The uploaded file.
+     *
+     * @return \WP_Error|null An error for the admin, or null when the Bible was added.
+     */
+    protected function add_uploaded_bible( string $zip_path ): ?\WP_Error
+    {
+        try {
+            $added = container()->get( ParatextBibles::class )->extract_and_add( $zip_path );
+        } catch ( \Throwable $e ) {
+            return new \WP_Error( 'upload_failed', esc_html( $e->getMessage() ), [ 'status' => 400 ] );
+        }
+
+        if ( !$added ) {
+            return new \WP_Error(
+                'upload_failed',
+                esc_html__( 'The Bible could not be added. Check that the ZIP file is a Paratext Bible.', 'bible-plugin' ),
+                [ 'status' => 400 ]
+            );
+        }
+
+        return null;
+    }
 
     /**
      * The largest ZIP upload accepted, in bytes (services.paratext.limits).
