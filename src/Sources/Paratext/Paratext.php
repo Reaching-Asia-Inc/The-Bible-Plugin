@@ -285,6 +285,7 @@ class Paratext
      * @param string $zip_file
      * @param string|null $folder_name Optional preferred folder name (may be ignored if metadata-driven)
      * @return string|false
+     * @throws BiblePluginException When the upload is refused (over a size cap, not a Bible).
      */
     public function extract_zip( string $zip_file, ?string $folder_name = null )
     {
@@ -300,6 +301,10 @@ class Paratext
             $path = $extractor->extract( $zip_file );
             $this->set_directory( $path );
             return $path;
+        } catch ( BiblePluginException $e ) {
+            // A problem with the upload itself (too large, not a Bible, ...):
+            // let the caller show the admin why.
+            throw $e;
         } catch ( \Throwable $e ) {
             return false;
         }
