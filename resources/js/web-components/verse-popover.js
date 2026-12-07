@@ -1,8 +1,8 @@
 import {customElement, property, state} from "lit/decorators.js";
 import {html, nothing} from "lit";
-import {unsafeHTML} from "lit/directives/unsafe-html.js";
 import {TBPElement} from "./base.js";
 import {apiUrl, reference_from_content} from "../helpers.js";
+import {sanitizeVerse} from "../sanitize-verse.js";
 import {$selectedLanguage, $selectedBible, $availableLanguages} from "../stores/settings.js";
 import {css} from "@spectrum-web-components/base";
 import {trackEvent} from "../analytics.js";
@@ -511,7 +511,7 @@ export class VersePopover extends TBPElement {
         </div>
         <div class="verse-text">
           ${verses.map(item => html`
-            <span class="verse-item">${unsafeHTML(item.verse_text || item.text)}</span>
+            <span class="verse-item">${sanitizeVerse(item.verse_text || item.text)}</span>
           `)}
         </div>
         ${this.fallbackUsed ? html`
