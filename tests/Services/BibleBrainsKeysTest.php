@@ -80,16 +80,19 @@ class BibleBrainsKeysTest extends TestCase {
 
         $expected = [ 'keys' => [ 'key1', 'key2' ], 'revoked' => [], 'version' => null ];
 
-        // Expect the cache to be set with the result for a day
-        $this->cache->expects( $this->once() )
+        // Expect the result to be kept without expiry as the last good list,
+        // and cached for a day.
+        $writes = [];
+        $this->cache->expects( $this->exactly( 2 ) )
             ->method( 'set' )
-            ->with(
-                BibleBrainsKeys::REMOTE_CACHE_KEY,
-                $this->equalTo( $expected ),
-                DAY_IN_SECONDS
-            );
+            ->willReturnCallback( function ( $key, $value, $ttl ) use ( &$writes ) {
+                $writes[ $key ] = [ $value, $ttl ];
+                return true;
+            } );
 
         $this->assertEquals( $expected, $this->service->fetch_remote() );
+        $this->assertEquals( [ $expected, 0 ], $writes[ BibleBrainsKeys::REMOTE_LAST_GOOD_KEY ] );
+        $this->assertEquals( [ $expected, DAY_IN_SECONDS ], $writes[ BibleBrainsKeys::REMOTE_CACHE_KEY ] );
     }
 
     /**

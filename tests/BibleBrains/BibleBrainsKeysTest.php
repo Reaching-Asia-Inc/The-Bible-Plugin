@@ -173,8 +173,9 @@ class BibleBrainsKeysTest extends TestCase
             new Response( 200, [], json_encode( $good ) ),
             new Response( 503, [], 'down' ),
             new Response( 200, [], 'not-json' ),
-            new Response( 200, [], json_encode( [ 'keys' => [], 'revoked' => [], 'version' => '8' ] ) ),
-            new Response( 200, [], json_encode( [ 'keys' => [ 'remote-3' ], 'revoked' => [], 'version' => '9' ] ) )
+            new Response( 200, [], json_encode( [ 'error' => 'oops' ] ) ),
+            new Response( 200, [], json_encode( [ 'keys' => [ 'remote-3' ], 'revoked' => [], 'version' => '9' ] ) ),
+            new Response( 200, [], json_encode( [ 'keys' => [], 'revoked' => [ 'remote-3' ], 'version' => '10' ] ) )
         );
 
         $keys = $this->keys();
@@ -192,6 +193,17 @@ class BibleBrainsKeysTest extends TestCase
         unset( $this->cache->store[ BibleBrainsKeys::REMOTE_CACHE_KEY ] );
         $this->assertEquals( [ 'remote-3' ], $keys->all() );
         $this->assertEquals( DAY_IN_SECONDS, $this->cache->ttls[ BibleBrainsKeys::REMOTE_CACHE_KEY ] );
+
+        // A well-formed list with no keys retires every shared key.
+        unset( $this->cache->store[ BibleBrainsKeys::REMOTE_CACHE_KEY ] );
+        $this->assertEquals( [], $keys->all() );
+        $this->assertEquals( DAY_IN_SECONDS, $this->cache->ttls[ BibleBrainsKeys::REMOTE_CACHE_KEY ] );
+
+        // ...and a later failed fetch keeps that empty list, not the old keys.
+        unset( $this->cache->store[ BibleBrainsKeys::REMOTE_CACHE_KEY ] );
+        $this->client = $this->createMock( Client::class );
+        $this->client->method( 'get' )->willReturn( new Response( 503, [], 'down' ) );
+        $this->assertEquals( [], $this->keys()->all() );
     }
 
     /**

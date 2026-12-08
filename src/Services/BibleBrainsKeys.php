@@ -48,10 +48,11 @@ class BibleBrainsKeys {
      * The list is unauthenticated JSON: { "keys": [], "revoked": [], "version": "" }.
      * A bare JSON array of keys is accepted too. The keys are never shipped in
      * the plugin itself. A good list is cached for a day and also kept without
-     * expiry. Any failure (network, HTTP error, bad JSON, no keys in the list)
-     * keeps using that last good list, so keys and revocations stay in force
-     * while the endpoint is down, and is retried after an hour. With no good
-     * list yet, a failure gives an empty list.
+     * expiry. Any failure (network, HTTP error, bad JSON) keeps using that last
+     * good list, so keys and revocations stay in force while the endpoint is
+     * down, and is retried after an hour. With no good list yet, a failure
+     * gives an empty list. A well-formed list with no keys is not a failure:
+     * it retires every shared key.
      *
      * @return array{keys: array, revoked: array, version: mixed}
      */
@@ -75,9 +76,12 @@ class BibleBrainsKeys {
             ] );
 
             if ( $response->getStatusCode() >= 200 && $response->getStatusCode() < 300 ) {
-                $parsed = $this->parse_remote( json_decode( (string) $response->getBody(), true ) );
+                $data = json_decode( (string) $response->getBody(), true );
 
-                if ( $parsed['keys'] ) {
+                // Any well-formed list is authoritative, even one with no keys:
+                // that is how every shared key gets retired.
+                if ( $this->is_well_formed_remote( $data ) ) {
+                    $parsed = $this->parse_remote( $data );
                     $result = $parsed;
                     $ttl = self::REMOTE_TTL;
                     $this->cache->set( self::REMOTE_LAST_GOOD_KEY, $parsed, 0 );
@@ -268,6 +272,28 @@ class BibleBrainsKeys {
     protected function remote_url(): string
     {
         return self::REMOTE_URL;
+    }
+
+    /**
+     * Whether decoded JSON is a list of keys or an object with a "keys" array.
+     *
+     * Anything else (bad JSON, an error object) is a failed fetch.
+     *
+     * @param mixed $data The decoded JSON.
+     *
+     * @return bool
+     */
+    protected function is_well_formed_remote( $data ): bool
+    {
+        if ( ! is_array( $data ) ) {
+            return false;
+        }
+
+        if ( $data === [] || array_keys( $data ) === range( 0, count( $data ) - 1 ) ) {
+            return true;
+        }
+
+        return isset( $data['keys'] ) && is_array( $data['keys'] );
     }
 
     /**
