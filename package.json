@@ -16,13 +16,9 @@
     "code-security:scan": "node scripts/security-scan/scan.mjs",
     "code-security:scan:patterns": "node scripts/security-scan/scan.mjs --scan-only",
     "test:code-security": "node --test scripts/security-scan/*.test.mjs",
-    "vulnerabilities:scan": "node scripts/zap-scan/scan.mjs",
-    "vulnerabilities:scan:dev": "node scripts/zap-scan/scan.mjs --target=dev",
-    "vulnerabilities:scan:prod": "node scripts/zap-scan/scan.mjs --target=prod",
-    "test:vulnerabilities": "node --test scripts/zap-scan/*.test.mjs",
     "accessibility:scan": "node scripts/a11y-scan/scan.mjs",
     "test:accessibility": "node --test scripts/a11y-scan/",
-    "test:scan-tools": "node --test scripts/security-scan/*.test.mjs scripts/zap-scan/*.test.mjs scripts/a11y-scan/*.test.mjs"
+    "test:scan-tools": "node --test scripts/security-scan/*.test.mjs scripts/a11y-scan/*.test.mjs"
   },
   "author": "",
   "devDependencies": {

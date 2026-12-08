@@ -25,7 +25,6 @@
     "bin/**",
     "develop.svn.wordpress.org/**",
     "security-report/**",
-    "zap-report/**",
     "a11y-report/**",
     "vendor/**",
     "vendor-scoped/**",

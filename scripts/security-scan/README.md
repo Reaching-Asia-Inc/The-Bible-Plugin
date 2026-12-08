@@ -2,8 +2,6 @@
 
 Reviews the plugin's PHP and JavaScript source for security issues with Vercel's open-source [deepsec](https://vercel.com/oss/deepsec), using **your own Claude subscription** (the logged-in `claude` CLI), not an API key. It's a local, on-demand tool for scheduled security audits: it doesn't run in CI, and it only reports, never changes code.
 
-For the running site (headers, cookies, injection against a live WordPress install), use the ZAP scan in [`scripts/zap-scan`](../zap-scan/README.md). The two complement each other.
-
 ## Running it
 
 One-time setup:
