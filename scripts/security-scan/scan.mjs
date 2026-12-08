@@ -57,7 +57,7 @@ const exitWith = (message) => {
 }
 
 const nodeMajor = Number(process.versions.node.split(".")[0])
-if (nodeMajor < 22) exitWith(`deepsec needs Node 22 or later; this is Node ${process.versions.node}. Install Node 22 or later (for example `nvm install 22 && nvm use 22`).`)
+if (nodeMajor < 22) exitWith(`deepsec needs Node 22 or later; this is Node ${process.versions.node}. Install Node 22 or later (for example: nvm install 22 && nvm use 22).`)
 if (!existsSync(join(workspace, "deepsec.config.mjs"))) exitWith(`No deepsec workspace at ${workspace}; it's committed to the repo, so check your checkout.`)
 
 const config = JSON.parse(readFileSync(resolve(flag("config") || join(here, "config.json")), "utf8"))
