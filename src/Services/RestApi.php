@@ -2,6 +2,10 @@
 
 namespace CodeZone\Bible\Services;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use CodeZone\Bible\Exceptions\BiblePluginException;
 use CodeZone\Bible\Requests\RestRequest;
 use function CodeZone\Bible\container;

@@ -2,6 +2,10 @@
 
 namespace CodeZone\Bible\Services;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use function CodeZone\Bible\config;
 
 /**

@@ -2,6 +2,10 @@
 
 namespace CodeZone\Bible\Sources\BibleBrains;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use CodeZone\Bible\Exceptions\BiblePluginException;
 use CodeZone\Bible\Services\References;
 

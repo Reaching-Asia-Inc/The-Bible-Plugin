@@ -2,6 +2,10 @@
 
 namespace CodeZone\Bible\Services;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class FileSets {
 	/**
 	 * Plucks the first matching fileset based on the given conditions.

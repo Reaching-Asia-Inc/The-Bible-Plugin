@@ -2,6 +2,10 @@
 
 namespace CodeZone\Bible\Resources;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use CodeZone\Bible\Exceptions\BiblePluginException;
 use CodeZone\Bible\Sources\Aggregators\BookAggregator;
 

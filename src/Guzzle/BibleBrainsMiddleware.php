@@ -2,6 +2,10 @@
 
 namespace CodeZone\Bible\Guzzle;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use CodeZone\Bible\GuzzleHttp\Psr7\Uri;
 use CodeZone\Bible\GuzzleHttp\Psr7\UriResolver;
 use CodeZone\Bible\GuzzleHttp\Promise\PromiseInterface;

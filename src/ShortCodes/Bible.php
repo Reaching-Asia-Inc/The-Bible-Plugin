@@ -2,6 +2,10 @@
 
 namespace CodeZone\Bible\ShortCodes;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use CodeZone\Bible\Requests\Request;
 use CodeZone\Bible\Services\Assets;
 use CodeZone\Bible\Services\References;
@@ -96,6 +100,10 @@ class Bible {
 		}
 
 		$attributes['reference'] = $reference;
+
+		$this->assets->track_shortcode_load( 'tbp_bible_shortcode_load', [
+			'reference' => $reference,
+		] );
 
 		return view( 'shortcodes/bible', [
 			'attributes' => $attributes
