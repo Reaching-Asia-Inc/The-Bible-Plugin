@@ -195,7 +195,7 @@ class BibleBrainsKeysTest extends TestCase {
      */
     public function it_returns_the_shared_pool_if_no_override_or_option() {
         $service = $this->getMockBuilder( BibleBrainsKeys::class )
-            ->setConstructorArgs( [ $this->options, $this->client, $this->cache, [ 'bundled-key' ] ] )
+            ->setConstructorArgs( [ $this->options, $this->client, $this->cache ] )
             ->onlyMethods( [ 'has_override', 'has_option', 'fetch_remote' ] )
             ->getMock();
 
@@ -207,15 +207,15 @@ class BibleBrainsKeysTest extends TestCase {
             'version' => null,
         ] );
 
-        $this->assertEquals( [ 'bundled-key', 'remote-key1' ], $service->all() );
+        $this->assertEquals( [ 'remote-key1' ], $service->all() );
     }
 
     /**
      * @test
      */
-    public function it_returns_the_bundled_keys_if_the_remote_list_is_empty() {
+    public function it_returns_no_keys_if_the_remote_list_is_empty() {
         $service = $this->getMockBuilder( BibleBrainsKeys::class )
-            ->setConstructorArgs( [ $this->options, $this->client, $this->cache, [ 'bundled-key' ] ] )
+            ->setConstructorArgs( [ $this->options, $this->client, $this->cache ] )
             ->onlyMethods( [ 'has_override', 'has_option', 'fetch_remote' ] )
             ->getMock();
 
@@ -223,7 +223,7 @@ class BibleBrainsKeysTest extends TestCase {
         $service->method( 'has_option' )->willReturn( false );
         $service->method( 'fetch_remote' )->willReturn( BibleBrainsKeys::EMPTY_REMOTE );
 
-        $this->assertEquals( [ 'bundled-key' ], $service->all() );
+        $this->assertEquals( [], $service->all() );
     }
 
     /**

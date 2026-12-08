@@ -52,19 +52,18 @@ class BibleBrainsKeysTest extends TestCase
     }
 
     /**
-     * A keys service with the bundled keys given and no TBP_BIBLE_BRAINS_KEYS
-     * constant (the test environment defines one).
+     * A keys service without the TBP_BIBLE_BRAINS_KEYS constant (the test
+     * environment defines one), unless asked for.
      *
-     * @param array $bundled The bundled keys.
      * @param bool $override Whether the constant is honoured.
      * @param array $override_keys The constant's keys.
      *
      * @return BibleBrainsKeys|\PHPUnit\Framework\MockObject\MockObject
      */
-    protected function keys( array $bundled = [ 'bundled-1', 'bundled-2' ], bool $override = false, array $override_keys = [] )
+    protected function keys( bool $override = false, array $override_keys = [] )
     {
         $keys = $this->getMockBuilder( BibleBrainsKeys::class )
-            ->setConstructorArgs( [ $this->options, $this->client, $this->cache, $bundled ] )
+            ->setConstructorArgs( [ $this->options, $this->client, $this->cache ] )
             ->onlyMethods( [ 'has_override', 'get_override' ] )
             ->getMock();
         $keys->method( 'has_override' )->willReturn( $override );
@@ -93,12 +92,12 @@ class BibleBrainsKeysTest extends TestCase
             )
             ->willReturn( new Response( 200, [], json_encode( [
                 'keys'    => [ 'remote-1' ],
-                'revoked' => [ 'bundled-2' ],
+                'revoked' => [ 'old-1' ],
                 'version' => '7',
             ] ) ) );
 
         $keys = $this->keys();
-        $expected = [ 'keys' => [ 'remote-1' ], 'revoked' => [ 'bundled-2' ], 'version' => '7' ];
+        $expected = [ 'keys' => [ 'remote-1' ], 'revoked' => [ 'old-1' ], 'version' => '7' ];
 
         $this->assertEquals( $expected, $keys->fetch_remote() );
         // Second call comes from the cache.
@@ -122,21 +121,21 @@ class BibleBrainsKeysTest extends TestCase
     /**
      * @test
      */
-    public function it_merges_the_remote_keys_with_the_bundle_and_drops_revoked_keys()
+    public function it_drops_revoked_keys_from_the_shared_pool()
     {
         $this->remote_returns( [
-            'keys'    => [ 'remote-1', 'bundled-1', 'remote-2' ],
-            'revoked' => [ 'bundled-2', 'remote-2' ],
+            'keys'    => [ 'remote-1', 'remote-2', 'remote-3' ],
+            'revoked' => [ 'remote-2', 'old-1' ],
             'version' => 3,
         ] );
 
-        $this->assertEquals( [ 'bundled-1', 'remote-1' ], $this->keys()->all() );
+        $this->assertEquals( [ 'remote-1', 'remote-3' ], $this->keys()->all() );
     }
 
     /**
      * @test
      */
-    public function it_falls_back_to_the_bundle_when_the_fetch_fails()
+    public function it_has_no_shared_keys_when_the_fetch_fails_and_retries_within_the_hour()
     {
         $this->client->method( 'get' )->willThrowException(
             new ConnectException( 'down', new Request( 'GET', BibleBrainsKeys::REMOTE_URL ) )
@@ -144,23 +143,32 @@ class BibleBrainsKeysTest extends TestCase
 
         $keys = $this->keys();
 
-        $this->assertEquals( [ 'bundled-1', 'bundled-2' ], $keys->all() );
-        // The failure is cached too, so the list is fetched at most once a day.
+        $this->assertEquals( [], $keys->all() );
+        $this->assertNull( $keys->random() );
         $this->assertEquals( BibleBrainsKeys::EMPTY_REMOTE, $this->cache->store[ BibleBrainsKeys::REMOTE_CACHE_KEY ] );
+        $this->assertEquals( HOUR_IN_SECONDS, $this->cache->ttls[ BibleBrainsKeys::REMOTE_CACHE_KEY ] );
     }
 
     /**
      * @test
      */
-    public function it_falls_back_to_the_bundle_on_an_error_status_or_bad_json()
+    public function it_has_no_shared_keys_on_an_error_status_or_bad_json()
     {
         $this->remote_returns( [ 'code' => 'rest_forbidden' ], 401 );
-        $this->assertEquals( [ 'bundled-1', 'bundled-2' ], $this->keys()->all() );
+        $this->assertEquals( [], $this->keys()->all() );
 
         $this->cache->store = [];
         $this->client = $this->createMock( Client::class );
         $this->remote_returns( 'not-json' );
-        $this->assertEquals( [ 'bundled-1', 'bundled-2' ], $this->keys()->all() );
+        $this->assertEquals( [], $this->keys()->all() );
+    }
+
+    /**
+     * @test
+     */
+    public function it_ships_no_keys_of_its_own()
+    {
+        $this->assertFileDoesNotExist( dirname( __DIR__, 2 ) . '/config/keys.php' );
     }
 
     /**
@@ -171,12 +179,12 @@ class BibleBrainsKeysTest extends TestCase
         $this->remote_returns( [ 'remote-1' ] );
         $this->options->method( 'get' )->willReturn( 'site-key' );
 
-        $this->assertEquals( [ 'constant-1', 'constant-2' ], $this->keys( [ 'bundled-1' ], true, [ 'constant-1', 'constant-2' ] )->all() );
-        $this->assertEquals( [ 'site-key' ], $this->keys( [ 'bundled-1' ] )->all() );
+        $this->assertEquals( [ 'constant-1', 'constant-2' ], $this->keys( true, [ 'constant-1', 'constant-2' ] )->all() );
+        $this->assertEquals( [ 'site-key' ], $this->keys()->all() );
 
         $this->options = $this->createMock( Options::class );
         $this->options->method( 'get' )->willReturn( '' );
-        $this->assertEquals( [ 'bundled-1', 'remote-1' ], $this->keys( [ 'bundled-1' ] )->all() );
+        $this->assertEquals( [ 'remote-1' ], $this->keys()->all() );
     }
 
     /**
@@ -184,22 +192,22 @@ class BibleBrainsKeysTest extends TestCase
      */
     public function it_skips_bad_keys_and_raises_the_failing_flag_only_when_every_key_is_bad()
     {
-        $this->remote_returns( [] );
+        $this->remote_returns( [ 'remote-1', 'remote-2' ] );
         $keys = $this->keys();
 
-        $keys->mark_bad( 'bundled-1' );
-        $this->assertTrue( $keys->is_bad( 'bundled-1' ) );
-        $this->assertSame( 'bundled-2', $keys->random() );
+        $keys->mark_bad( 'remote-1' );
+        $this->assertTrue( $keys->is_bad( 'remote-1' ) );
+        $this->assertSame( 'remote-2', $keys->random() );
         $this->assertFalse( $keys->is_failing() );
 
-        $keys->mark_bad( 'bundled-2' );
+        $keys->mark_bad( 'remote-2' );
         $this->assertTrue( $keys->is_failing() );
         // Every key is bad: still hand one out so requests keep trying.
-        $this->assertContains( $keys->random(), [ 'bundled-1', 'bundled-2' ] );
+        $this->assertContains( $keys->random(), [ 'remote-1', 'remote-2' ] );
 
-        $keys->mark_working( 'bundled-2' );
+        $keys->mark_working( 'remote-2' );
         $this->assertFalse( $keys->is_failing() );
-        $this->assertFalse( $keys->is_bad( 'bundled-2' ) );
+        $this->assertFalse( $keys->is_bad( 'remote-2' ) );
     }
 
     /**
@@ -229,7 +237,7 @@ class BibleBrainsKeysTest extends TestCase
      */
     public function it_retries_once_with_another_key_when_a_key_is_rejected()
     {
-        $this->remote_returns( [] );
+        $this->remote_returns( [ 'remote-1', 'remote-2' ] );
         $keys = $this->keys();
         $sent = [];
 
@@ -247,7 +255,7 @@ class BibleBrainsKeysTest extends TestCase
      */
     public function it_raises_the_failing_flag_when_every_key_is_rejected_and_clears_it_when_one_works()
     {
-        $this->remote_returns( [] );
+        $this->remote_returns( [ 'remote-1', 'remote-2' ] );
         $keys = $this->keys();
         $sent = [];
 
@@ -268,8 +276,8 @@ class BibleBrainsKeysTest extends TestCase
      */
     public function it_does_not_retry_when_there_is_no_other_key()
     {
-        $this->remote_returns( [] );
-        $keys = $this->keys( [ 'only-key' ] );
+        $this->remote_returns( [ 'only-key' ] );
+        $keys = $this->keys();
         $sent = [];
 
         $response = $this->send( $keys, [ new Response( 401 ), new Response( 200 ) ], $sent );

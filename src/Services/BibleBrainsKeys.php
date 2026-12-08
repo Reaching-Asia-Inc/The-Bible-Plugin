@@ -4,7 +4,6 @@ namespace CodeZone\Bible\Services;
 
 use CodeZone\Bible\CodeZone\WPSupport\Options\OptionsInterface as Options;
 use CodeZone\Bible\GuzzleHttp\ClientInterface;
-use function CodeZone\Bible\config;
 
 /**
  * Bible Brains API Keys Service
@@ -15,6 +14,7 @@ class BibleBrainsKeys {
     const REMOTE_URL = 'https://thebibleplugin.com/wp-json/bible-plugin/v1/keys';
     const REMOTE_CACHE_KEY = 'bible_brains_remote_keys';
     const REMOTE_TTL = DAY_IN_SECONDS;
+    const REMOTE_FAILURE_TTL = HOUR_IN_SECONDS;
     const BAD_KEY_TTL = DAY_IN_SECONDS;
     const FAILING_CACHE_KEY = 'bible_brains_keys_failing';
     const EMPTY_REMOTE = [
@@ -26,49 +26,27 @@ class BibleBrainsKeys {
     protected Cache $cache;
 
     /**
-     * The bundled fallback keys, or null to read them from config/keys.php.
-     *
-     * @var array|null
-     */
-    protected ?array $bundled;
-
-    /**
      * Constructor method for initializing the class instance
      *
      * @param Options $options The options object used for configuring the class
      * @param ClientInterface $client The API keys object used for accessing the endpoints
      * @param Cache $cache The cache service.
-     * @param array|null $bundled The bundled fallback keys; null reads config/keys.php.
      */
-    public function __construct( Options $options, ClientInterface $client, Cache $cache, ?array $bundled = null )
+    public function __construct( Options $options, ClientInterface $client, Cache $cache )
     {
         $this->options = $options;
         $this->client = $client;
         $this->cache = $cache;
-        $this->bundled = $bundled;
-    }
-
-    /**
-     * The bundled fallback keys from config/keys.php.
-     *
-     * @return array
-     */
-    public function bundled(): array
-    {
-        if ( $this->bundled === null ) {
-            $this->bundled = (array) config( 'bible_brains.keys.bundled', [] );
-        }
-
-        return $this->clean_keys( $this->bundled );
     }
 
     /**
      * Fetches the shared key rotation list from thebibleplugin.com.
      *
-     * The list is public, unauthenticated JSON: { "keys": [], "revoked": [], "version": "" }.
-     * A bare JSON array of keys is accepted too. It is fetched at most once a
-     * day, whether the fetch works or not, and any failure (network, HTTP
-     * error, bad JSON) gives an empty list so the bundled keys are used.
+     * The list is unauthenticated JSON: { "keys": [], "revoked": [], "version": "" }.
+     * A bare JSON array of keys is accepted too. The keys are never shipped in
+     * the plugin itself. A good list is cached for a day. Any failure (network,
+     * HTTP error, bad JSON) gives an empty list, cached for an hour so the
+     * endpoint isn't hit on every request while it's down.
      *
      * @return array{keys: array, revoked: array, version: mixed}
      */
@@ -79,6 +57,7 @@ class BibleBrainsKeys {
         }
 
         $result = self::EMPTY_REMOTE;
+        $ttl = self::REMOTE_FAILURE_TTL;
 
         try {
             $response = $this->client->get( $this->remote_url(), [
@@ -88,12 +67,13 @@ class BibleBrainsKeys {
 
             if ( $response->getStatusCode() >= 200 && $response->getStatusCode() < 300 ) {
                 $result = $this->parse_remote( json_decode( (string) $response->getBody(), true ) );
+                $ttl = $result['keys'] ? self::REMOTE_TTL : self::REMOTE_FAILURE_TTL;
             }
         } catch ( \Throwable $e ) {
             $result = self::EMPTY_REMOTE;
         }
 
-        $this->cache->set( self::REMOTE_CACHE_KEY, $result, self::REMOTE_TTL );
+        $this->cache->set( self::REMOTE_CACHE_KEY, $result, $ttl );
 
         return $result;
     }
@@ -107,22 +87,21 @@ class BibleBrainsKeys {
     }
 
     /**
-     * The shared key pool: the bundled keys plus the remote rotation list,
-     * without any key the remote list marks revoked.
+     * The shared key pool: the remote rotation list, without any key it marks revoked.
      *
      * @return array
      */
     public function shared_pool(): array
     {
         $remote = $this->fetch_remote();
-        $keys = array_unique( array_merge( $this->bundled(), $remote['keys'] ) );
 
-        return array_values( array_diff( $keys, $remote['revoked'] ) );
+        return array_values( array_diff( $remote['keys'], $remote['revoked'] ) );
     }
 
     /**
-     * Returns all keys, in priority order: the TBP_BIBLE_BRAINS_KEYS constant,
-     * then the site's own key, then the shared pool.
+     * Returns all keys, in priority order: the TBP_BIBLE_BRAINS_KEYS constant
+     * (a comma-separated list, for admins who have keys of their own), then
+     * the site's own key, then the shared pool.
      *
      * @param bool $override Whether to honour the TBP_BIBLE_BRAINS_KEYS constant.
      *
@@ -257,7 +236,7 @@ class BibleBrainsKeys {
      */
     protected function remote_url(): string
     {
-        return (string) config( 'bible_brains.keys.remote_url', self::REMOTE_URL );
+        return self::REMOTE_URL;
     }
 
     /**
@@ -365,7 +344,7 @@ class BibleBrainsKeys {
      *
      * True when no key is saved in the plugin settings and none is set with
      * the TBP_BIBLE_BRAINS_KEYS constant, so requests use the shared keys
-     * (bundled with the plugin, plus the list from thebibleplugin.com).
+     * fetched from thebibleplugin.com.
      *
      * @return bool
      */
