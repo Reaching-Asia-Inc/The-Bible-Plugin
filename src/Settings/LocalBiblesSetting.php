@@ -88,14 +88,42 @@ class LocalBiblesSetting
         return $this->save( $bibles );
     }
 
+    /**
+     * Find a Bible by its id.
+     *
+     * A plain loop: PHP's own find helpers only exist from 8.4.
+     *
+     * @param string $id The Bible id.
+     * @return array|null The Bible, or null when there is none with that id.
+     */
     public function find( string $id ): ?array
     {
-        return array_find( $this->all(), fn( $item ) => $item['id'] === $id );
+        foreach ( (array) $this->all() as $item ) {
+            if ( ( $item['id'] ?? null ) === $id ) {
+                return $item;
+            }
+        }
+
+        return null;
     }
 
+    /**
+     * Find the option key of a Bible by its id.
+     *
+     * A plain loop: PHP's own find helpers only exist from 8.4.
+     *
+     * @param string $id The Bible id.
+     * @return string|null The key, or null when there is no Bible with that id.
+     */
     public function find_key( string $id ): ?string
     {
-        return array_find_key( $this->all(), fn( $item ) => $item['id'] === $id );
+        foreach ( (array) $this->all() as $key => $item ) {
+            if ( ( $item['id'] ?? null ) === $id ) {
+                return (string) $key;
+            }
+        }
+
+        return null;
     }
 
     /**
