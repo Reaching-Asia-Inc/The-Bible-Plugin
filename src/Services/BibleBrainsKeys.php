@@ -178,6 +178,23 @@ class BibleBrainsKeys {
     }
 
     /**
+     * Whether the site is relying on the shared Bible Brains key pool.
+     *
+     * True when no key is saved in the plugin settings and none is set with
+     * the TBP_BIBLE_BRAINS_KEYS constant, so requests use the shared keys
+     * fetched from thebibleplugin.com.
+     *
+     * @return bool
+     */
+    public function uses_shared_pool(): bool {
+        if ( $this->has_override() ) {
+            return false;
+        }
+
+        return ! ( $this->has_option() && $this->get_option() );
+    }
+
+    /**
      * Check if the field is readonly.
      *
      * @return bool Whether the field is readonly or not.
