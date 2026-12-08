@@ -173,8 +173,8 @@ export class VersePopover extends TBPElement {
 
     if (this.content && !bibleToTry) return;
     if (this.loading && !bibleToTry) return;
-    if (!window.$tbp || !window.$tbp.apiUrl) {
-      console.error('TBP: Plugin configuration not loaded', window.$tbp);
+    if (!window.biblePlugin || !window.biblePlugin.apiUrl) {
+      console.error('TBP: Plugin configuration not loaded', window.biblePlugin);
       this.error = "Plugin configuration not loaded";
       return;
     }
@@ -204,7 +204,7 @@ export class VersePopover extends TBPElement {
       const response = await fetch(endpoint, {
         headers: {
           'Accept': 'application/json',
-          'X-WP-Nonce': window.$tbp?.nonce
+          'X-WP-Nonce': window.biblePlugin?.nonce
         }
       });
 

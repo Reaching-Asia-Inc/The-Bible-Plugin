@@ -12,7 +12,7 @@ $this->layout( 'layouts/settings', compact( 'tab' ) );
 ?>
 
 <form method="post"
-      x-data="br_bible_brains_key_form(<?php echo esc_attr(
+      x-data="bible_plugin_bible_brains_key_form(<?php echo esc_attr(
           wp_json_encode(
               array_merge(
                   [

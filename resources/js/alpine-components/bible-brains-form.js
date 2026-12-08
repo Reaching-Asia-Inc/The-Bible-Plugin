@@ -3,7 +3,7 @@ import form from './form.js'
 /**
  * Represents the settings form for modifying the BibleBrain settings.
  */
-window.br_bible_brains_form = (props) => {
+window.bible_plugin_bible_brains_form = (props) => {
     return {
         ...form(),
         language_options: [],
