@@ -274,7 +274,7 @@ export class OverlayPicker extends LitElement {
             url += '?'
         }
 
-        return fetch(`${url}&search=${searchTerm}`, {
+        return fetch(`${url}&search=${encodeURIComponent(searchTerm)}`, {
             signal,
             method: 'GET',
             headers: {
