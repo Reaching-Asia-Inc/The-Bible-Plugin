@@ -7,7 +7,7 @@ import {$hasSelection} from "../stores/selection.js";
 import {$canShare} from "../stores/share.js";
 import {$hasAudio, $audioOpen, $playAudio} from "../stores/audio.js";
 import {$hasVideo, $videoOpen, $playVideo} from "../stores/video.js";
-import {$availableLanguages, $selectedLanguage, $availableBibles, $selectedBible, $translationOptions, $selectedCombined, setSelectedCombined} from "../stores/settings.js";
+import {$availableLanguages, $selectedLanguage, $availableBibles, $selectedBible, $translationOptions, $selectedCombined, setSelectedCombined, $translationLocked} from "../stores/settings.js";
 import {$fullScreen} from "../stores/full-screen.js";
 import {trackEvent} from "../analytics.js";
 
@@ -17,7 +17,7 @@ import "./language-menu.js";
 import "./social-share.js";
 
 @customElement('tbp-bible-menu')
-export class BibleMenu extends withStores(TBPElement, [$otBooks, $ntBooks, $hasAudio, $audioOpen, $hasVideo, $videoOpen, $hasSelection, $canShare, $availableLanguages, $selectedLanguage, $availableBibles, $selectedBible, $translationOptions, $selectedCombined, $fullScreen]) {
+export class BibleMenu extends withStores(TBPElement, [$otBooks, $ntBooks, $hasAudio, $audioOpen, $hasVideo, $videoOpen, $hasSelection, $canShare, $availableLanguages, $selectedLanguage, $availableBibles, $selectedBible, $translationOptions, $selectedCombined, $translationLocked, $fullScreen]) {
 
     static get styles() {
         return [
@@ -63,7 +63,7 @@ export class BibleMenu extends withStores(TBPElement, [$otBooks, $ntBooks, $hasA
     }
 
     render() {
-        const showPicker = $translationOptions.get().length > 1;
+        const showPicker = !$translationLocked.get() && $translationOptions.get().length > 1;
 
         return html`
             <sp-action-group style="margin-inline-start: auto;">

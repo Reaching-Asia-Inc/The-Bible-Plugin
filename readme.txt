@@ -1,47 +1,113 @@
 === The Bible Plugin ===
 Contributors: thecodezone
-Tags: bible, scripture, reading, digital bible, API
+Tags: bible, scripture, bible reader, audio bible, verse
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 7.4
 Stable tag: 2.0.3
-License: GNU General Public License v2.0 or later
+License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-WordPress Plugin for a Bible Reading interface, initially using the Bible Brain / Digital Bible Platform API.
+Add a full Bible reader, Scripture passages and verse popovers to your site, in hundreds of languages, with text, audio and video.
 
 == Description ==
 
-The Bible Plugin provides a Scripture reading interface for WordPress using the Bible Brain (formerly Digital Bible Platform) API. Designed with flexibility and future expansion in mind, it aims to support local scripture bundles, multilingual content, and lightweight API use.
+The Bible Plugin puts Scripture on your WordPress site. Readers can browse the whole Bible, switch language and translation, listen to audio, watch video and share verses, without leaving your site.
 
-== Requirements ==
+Scripture comes from Bible Brain by Faith Comes By Hearing, which offers text, audio and video Bibles in hundreds of languages. You can also upload your own Bibles in Paratext format.
 
-* PHP 7.4 or higher
-* PHP extensions:
-  * json
-  * gettext
-  * zip
+= Features =
+
+* **Bible reader**: a full reader with book and chapter navigation, a language and translation picker, audio and video players, and sharing.
+* **Scripture passages**: show a verse, a range, a chapter or a whole book anywhere you can add a shortcode.
+* **Verse popovers**: turn links to references into popovers that show the passage in place.
+* **Languages and translations**: choose which languages and Bibles your readers can pick from.
+* **Your own Bibles**: upload Paratext Bibles to serve alongside Bible Brain.
+* **Customization**: set the accent color and light or dark mode to match your theme.
+
+= Shortcodes =
+
+Show the full reader:
+
+`[tbp-bible]`
+
+Options: `reference` (where the reader opens, for example `reference="John 3"`), `language`, `bible`, and `lock_translation="true"` to keep readers on one translation.
+
+Show a passage:
+
+`[tbp-scripture reference="John 3:16-18"]`
+
+Options: `reference`, `language`, `bible`, `media` (`text`, `audio` or `video`), `heading` (`true` or `false`) and `heading_text`.
 
 == Installation ==
 
-1. Upload the plugin folder to the `/wp-content/plugins/` directory.
-2. Activate the plugin through the “Plugins” menu in WordPress.
-3. Navigate to plugin settings and configure any necessary API keys or data source preferences.
+1. Install and activate the plugin from **Plugins → Add New**, or upload the plugin folder to `/wp-content/plugins/` and activate it.
+2. Go to **Bible → The Bible Plugin** in the admin menu.
+3. Under **Advanced**, add your own free Bible Brain API key (recommended; see the FAQ).
+4. Under **Biblical Text Setup**, choose the languages and translations your readers can use.
+5. Add `[tbp-bible]` or `[tbp-scripture]` to a page or post.
 
 == Frequently Asked Questions ==
 
-= Does this plugin work without an internet connection? =
-Not yet. Offline USX/XML support is on the roadmap.
+= Do I need a Bible Brain API key? =
 
-= Can I change Bible versions or languages? =
-Yes, depending on the API and your configuration options.
+It's strongly recommended. Without a key of your own, the plugin uses a shared pool of keys that every site without its own key counts against, so Scripture may load slowly or stop loading when the pool is busy. You can [request a free key](https://4.dbt.io/api_key/request) and add it under **Bible → The Bible Plugin → Advanced**. Developers can also set one or more keys, separated by commas, with the `BIBLE_PLUGIN_BIBLE_BRAINS_KEYS` constant in `wp-config.php`.
+
+= Does it work without an internet connection? =
+
+Bible Brain Scripture needs a connection. Paratext Bibles you upload are served from your own site.
+
+= Does the plugin track my visitors? =
+
+No. The plugin doesn't collect or send visitor data to anyone. If your site already uses Google Analytics or Google Tag Manager, the reader reports events such as page views, audio plays and shares to your own analytics account. See External services.
+
+== External services ==
+
+The plugin connects to the services below, and nothing else.
+
+= Bible Brain (Faith Comes By Hearing) =
+
+The plugin gets Bible text, audio and video, and the lists of languages and translations, from the Bible Brain API (`4.dbt.io`).
+
+* When: your server calls the API when a reader opens a passage or changes language or translation, and when you choose languages and translations in the admin. When a reader plays audio or video, their browser loads the files directly from Bible Brain's media servers.
+* What is sent: the API key in use and what is being requested, such as a translation and a reference. Your server's IP address is visible to the API. For audio and video, the reader's IP address and browser user agent are visible to Bible Brain's media servers.
+* Terms: [Bible Brain license](https://www.faithcomesbyhearing.com/bible-brain/license)
+* Privacy: [Faith Comes By Hearing privacy policy](https://www.faithcomesbyhearing.com/privacy-policy)
+
+= The Bible Plugin key list (thebibleplugin.com) =
+
+If your site has no Bible Brain API key of its own, the plugin downloads the current list of shared keys from `https://thebibleplugin.com/wp-json/bible-plugin/v1/keys`.
+
+* When: at most once a day, and only while your site has no key of its own. Add your own key and the call stops.
+* What is sent: a plain request, with no data about your site or its visitors. Your server's IP address is visible to thebibleplugin.com.
+* Privacy: [The Bible Plugin privacy policy](https://thebibleplugin.com/privacy-policy/)
+
+= The Bible Plugin support (support.thebibleplugin.com) =
+
+The **Support** tab in the plugin's settings shows help pages from `https://support.thebibleplugin.com/` in a frame.
+
+* When: only when an administrator opens the Support tab.
+* What is sent: the administrator's browser loads the page, so their IP address and browser user agent are visible to support.thebibleplugin.com.
+* Privacy: [The Bible Plugin privacy policy](https://thebibleplugin.com/privacy-policy/)
+
+= Plyr (cdn.plyr.io) =
+
+The audio and video player's stylesheet is loaded from `https://cdn.plyr.io/`.
+
+* When: on pages that show the reader.
+* What is sent: the visitor's browser requests the stylesheet, so their IP address and browser user agent are visible to the CDN.
+* More: [Plyr](https://plyr.io/)
+
+= Your own analytics =
+
+If your site already loads Google Analytics (`gtag`) or Google Tag Manager (`dataLayer`), the reader sends events to them, for example `tbp_bible_page_view`, `tbp_player_play` and `tbp_share_click`. They go to your own analytics account, under your own analytics setup and privacy policy. The plugin doesn't load any analytics script itself, and sends nothing if your site has none.
 
 == Changelog ==
 
-= rc1 =
-* Initial public release
+= 2.0.3 =
+* Fix the share link's URL encoding.
 
 == Upgrade Notice ==
 
-= 1.0.0 =
-Initial release version.
+= 2.0.3 =
+Fixes the share link's URL encoding.

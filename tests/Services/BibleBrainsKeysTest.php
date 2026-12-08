@@ -502,4 +502,48 @@ class BibleBrainsKeysTest extends TestCase {
         $service->method( 'get_option' )->willReturn( 'option-key' );
         $this->assertEquals( 'option-key', $service->field_value() );
     }
+
+    /**
+     * Build a partial mock with has_override, has_option and get_option stubbed.
+     *
+     * @param bool $override Whether TBP_BIBLE_BRAINS_KEYS is set.
+     * @param bool $has_option Whether the key option exists.
+     * @param mixed $option The stored option value.
+     *
+     * @return BibleBrainsKeys|\PHPUnit\Framework\MockObject\MockObject
+     */
+    protected function keys_with( bool $override, bool $has_option, $option ) {
+        $service = $this->getMockBuilder( BibleBrainsKeys::class )
+            ->setConstructorArgs( [ $this->options, $this->client, $this->cache ] )
+            ->onlyMethods( [ 'has_override', 'has_option', 'get_option' ] )
+            ->getMock();
+        $service->method( 'has_override' )->willReturn( $override );
+        $service->method( 'has_option' )->willReturn( $has_option );
+        $service->method( 'get_option' )->willReturn( $option );
+
+        return $service;
+    }
+
+    /**
+     * @test
+     */
+    public function it_uses_the_shared_pool_without_a_site_key_or_constant() {
+        $this->assertTrue( $this->keys_with( false, false, null )->uses_shared_pool() );
+        // A saved but empty key (e.g. after "Remove key") still means the shared pool.
+        $this->assertTrue( $this->keys_with( false, true, '' )->uses_shared_pool() );
+    }
+
+    /**
+     * @test
+     */
+    public function it_does_not_use_the_shared_pool_with_a_saved_key() {
+        $this->assertFalse( $this->keys_with( false, true, 'site-key' )->uses_shared_pool() );
+    }
+
+    /**
+     * @test
+     */
+    public function it_does_not_use_the_shared_pool_with_the_constant() {
+        $this->assertFalse( $this->keys_with( true, false, null )->uses_shared_pool() );
+    }
 }

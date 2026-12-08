@@ -30,7 +30,13 @@ $boot_providers = [
     PluginProvider::class
 ];
 
-if ( file_exists( plugin_dir_path( __FILE__ ) . '/.env' ) ) {
+// A .env file is a development convenience only: it's never loaded on a production site, and the WordPress.org
+// build leaves the Dotenv library out (see .distignore).
+$bible_plugin_is_dev = getenv( 'APP_ENV' ) === 'testing'
+    || ( function_exists( 'wp_get_environment_type' ) && in_array( wp_get_environment_type(), [ 'local', 'development' ], true ) );
+if ( $bible_plugin_is_dev
+    && file_exists( plugin_dir_path( __FILE__ ) . '/.env' )
+    && is_file( __DIR__ . '/vendor-scoped/vlucas/phpdotenv/src/Dotenv.php' ) ) {
     $dotenv = Dotenv::createImmutable( __DIR__ );
     $dotenv->load();
 }
