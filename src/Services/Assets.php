@@ -63,8 +63,6 @@ class Assets {
 		);
 
 		wp_localize_script( 'bible-plugin', config( 'assets.javascript_global_scope' ), apply_filters( namespace_string( 'javascript_globals' ), [] ) );
-
-		wp_enqueue_style( 'plyr', 'https://cdn.plyr.io/3.6.8/plyr.css' );
 	}
 
 	/**

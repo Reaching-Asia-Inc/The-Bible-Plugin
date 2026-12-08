@@ -30,6 +30,7 @@ class AdvancedController
             'bible_brains_key' => $keys->field_value(),
             'bible_brains_key_instructions' => $keys->field_instructions(),
             'bible_brains_key_readonly' => $keys->has_override(),
+            'bible_brains_key_shared_pool' => $keys->uses_shared_pool(),
         ];
 
         // Render view

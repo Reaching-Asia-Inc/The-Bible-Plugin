@@ -30,7 +30,7 @@ $this->layout( 'layouts/shortcode', [ 'error' => $error ?? false ] );
       'language' => $attributes['language'] ?? '',
       'media_type' => $fileset_type,
       'direction' => $direction,
-  ] ); ?>;
+  ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ); ?>;
   function fire() {
     try {
       if (typeof window.gtag === 'function') {

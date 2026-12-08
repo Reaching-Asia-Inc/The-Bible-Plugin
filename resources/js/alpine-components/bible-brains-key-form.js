@@ -3,7 +3,7 @@
  */
 import form from "./form.js";
 
-window.br_bible_brains_key_form = (props) => {
+window.bible_plugin_bible_brains_key_form = (props) => {
     return {
         ...form(),
         fields: {

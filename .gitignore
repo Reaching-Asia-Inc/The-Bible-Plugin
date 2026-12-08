@@ -22,3 +22,4 @@ security-report/
 !.deepsec/data/bible-plugin/config.json
 .deepsec/.env*
 .deepsec/node_modules/
+/build/

@@ -57,11 +57,11 @@ class BibleBrainsKeysTest extends TestCase
      */
     public function it_can_fetch_override_keys()
     {
-        if ( !defined( 'TBP_BIBLE_BRAINS_KEYS' ) ) {
+        if ( !defined( 'BIBLE_PLUGIN_BIBLE_BRAINS_KEYS' ) ) {
             $keys = [ 'keys1', 'keys2', 'keys3' ];
-            define( 'TBP_BIBLE_BRAINS_KEYS', 'key1,key2,key3' );
+            define( 'BIBLE_PLUGIN_BIBLE_BRAINS_KEYS', 'key1,key2,key3' );
         } else {
-            $keys = explode( ',', TBP_BIBLE_BRAINS_KEYS );
+            $keys = explode( ',', BIBLE_PLUGIN_BIBLE_BRAINS_KEYS );
         }
 
         $keys_service = new BibleBrainsKeys( $this->options, $this->client, $this->cache );

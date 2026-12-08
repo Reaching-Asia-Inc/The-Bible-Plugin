@@ -24,7 +24,7 @@ $action_base = admin_url( 'admin.php?page=bible-plugin' );
 
 $this->layout( 'layouts/settings', compact( 'tab' ) );
 ?>
-<div class="wrap" x-data="br_local_bibles_form(<?php echo esc_attr( wp_json_encode( [
+<div class="wrap" x-data="bible_plugin_local_bibles_form(<?php echo esc_attr( wp_json_encode( [
         'bibles'     => $local_bibles ?? [],
         'nonce'      => $nonce,
         'actionBase' => $action_base,

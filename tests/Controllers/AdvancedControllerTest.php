@@ -79,7 +79,7 @@ class AdvancedControllerTest extends TestCase
         $this->assertTrue( $response['success'] );
 
         // If there's no override, assert that the key was saved to the plugin options
-        if ( !defined( 'TBP_BIBLE_BRAINS_KEYS' ) ) {
+        if ( !defined( 'BIBLE_PLUGIN_BIBLE_BRAINS_KEYS' ) && !defined( 'TBP_BIBLE_BRAINS_KEYS' ) ) {
             $saved_key = \CodeZone\Bible\get_plugin_option( 'bible_brains_key' );
             $this->assertEquals( $valid_key, $saved_key );
         }

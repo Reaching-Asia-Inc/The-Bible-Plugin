@@ -17,6 +17,16 @@ use Tests\TestCase;
 class BibleControllerTest extends TestCase
 {
     /**
+     * These cover the unrestricted (administrator) behaviour, which the
+     * settings screens use. Visitors are covered in PublicAccessTest.
+     */
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->as_admin();
+    }
+
+    /**
      * @test
      */
     public function it_validates_and_returns_error_if_validation_fails()
