@@ -20,7 +20,7 @@ class ParatextBibleNormalizer implements Normalizer
 
     public function normalize( array $data ): array
     {
-        return [
+        $normalized = [
             'source'      => 'paratext',
             'code'     => $data['id'],
             'name'     => $data['name'],
@@ -29,5 +29,13 @@ class ParatextBibleNormalizer implements Normalizer
             ],
             'books'    => array_map( fn( $data ) => $this->book_normalizer->normalize( $data ), $data['books'] ?? [] )
         ];
+
+        // Keep the script direction so readers can render right-to-left Bibles.
+        $direction = $data['direction'] ?? '';
+        if ( is_string( $direction ) && $direction !== '' ) {
+            $normalized['alphabet'] = [ 'direction' => strtolower( $direction ) ];
+        }
+
+        return $normalized;
     }
 }

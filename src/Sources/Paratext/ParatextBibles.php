@@ -189,12 +189,14 @@ class ParatextBibles extends ArraySource
         $abbreviation = $paratext->get_translation_abbreviation();
         $iso = $paratext->get_language_code();
         $language = $paratext->get_language_name();
+        $direction = $paratext->get_language()['direction'] ?? '';
 
         return [
             'name' => $name,
             'id' => $abbreviation,
             'iso' => $iso,
             'language' => $language,
+            'direction' => is_string( $direction ) ? strtolower( $direction ) : '',
             'path' => $path,
             'books' => $paratext->books()
         ];
