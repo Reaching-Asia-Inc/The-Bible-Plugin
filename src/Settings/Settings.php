@@ -133,11 +133,10 @@ class Settings {
     protected function handle_response( $response ) {
         if ( is_string( $response ) ) {
             // HTML responses are settings pages rendered by our own Plates
-            // views, which escape their output where it's built. Escaping
-            // again (or kses) would strip their web-component and Alpine
-            // attributes. Anything else is plain text and is escaped.
+            // views (see the view() docblock in src/helpers.php for why they
+            // are not escaped again). Anything else is plain text and is escaped.
             if ( str_contains( $response, '<' ) && str_contains( $response, '>' ) ) {
-                echo $response; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Rendered by our own escaped views; see above.
+                echo $response; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Already-escaped view output; see the view() docblock in src/helpers.php.
             } else {
                 echo esc_html( $response );
             }

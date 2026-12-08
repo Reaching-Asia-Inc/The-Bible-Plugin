@@ -105,19 +105,19 @@ $right        = $right ?? '';
             <div id="poststuff">
                 <div id="post-body" class="metabox-holder columns-2">
                     <div id="post-body-content">
-						<?php echo $this->section( 'content' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- A rendered Plates section: the template escaped its own output, and kses would strip its web-component and Alpine attributes. ?>
+						<?php echo $this->section( 'content' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Already-escaped view output; see the view() docblock in src/helpers.php. ?>
                     </div>
                 </div>
             </div>
 
             <div id="postbox-container-1" class="postbox-container">
-				<?php echo $this->section( 'right' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- A rendered Plates section: the template escaped its own output, and kses would strip its web-component and Alpine attributes. ?>
+				<?php echo $this->section( 'right' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Already-escaped view output; see the view() docblock in src/helpers.php. ?>
             </div>
 		<?php else : ?>
             <div id="poststuff">
                 <div id="post-body" class="metabox-holder columns-1">
                     <div id="post-body-content">
-						<?php echo $this->section( 'content' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- A rendered Plates section: the template escaped its own output, and kses would strip its web-component and Alpine attributes. ?>
+						<?php echo $this->section( 'content' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Already-escaped view output; see the view() docblock in src/helpers.php. ?>
                     </div>
                 </div>
             </div>

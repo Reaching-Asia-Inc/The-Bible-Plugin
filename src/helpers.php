@@ -174,6 +174,13 @@ function views_path( string $path = '' ): string {
 /**
  * Renders a view and returns a response.
  *
+ * Output escaping: views escape their own output where it is built (esc_html,
+ * esc_attr and friends). The rendered HTML is therefore echoed as is: layouts
+ * print their Plates sections, and the settings page prints the response. A
+ * second pass, such as wp_kses, would strip the web-component and Alpine
+ * attributes the views rely on. Those echo sites carry a phpcs:ignore that
+ * points here.
+ *
  * @param string $view Optional. The name of the view to render. Defaults to an empty string.
  * @param array $args Optional. An array of data to pass to the view. Defaults to an empty array.
  *
