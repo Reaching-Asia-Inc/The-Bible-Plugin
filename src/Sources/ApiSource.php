@@ -86,7 +86,7 @@ abstract class ApiSource {
         $client = $this->client( $endpoint, $params );
 
         if ( $should_cache ) {
-            $cache_key = $endpoint . '?' . http_build_query( $params );
+            $cache_key = $this->cache_key( $endpoint, $params );
             $cached = $cache->get( $cache_key );
 
             if ( $cached ) {
@@ -126,6 +126,22 @@ abstract class ApiSource {
     }
 
     /**
+     * A bounded cache key for a request: the endpoint and its parameters
+     * (sorted, without the "cache" flag), hashed, so any query string
+     * becomes a fixed-length key.
+     *
+     * @param string $endpoint
+     * @param array $params
+     * @return string
+     */
+    protected function cache_key( string $endpoint, array $params ): string
+    {
+        unset( $params['cache'] );
+        ksort( $params );
+        return 'api_' . md5( $endpoint . '?' . http_build_query( $params ) );
+    }
+
+    /**
      * Search records by name.
      *
      * @param string $name Search query
@@ -135,7 +151,8 @@ abstract class ApiSource {
     public function search( $name, array $params = [] ): array {
         $params = array_merge( $this->default_options, $params );
         try {
-            return $this->get( $this->endpoint . '/search/' . $name, $params );
+            // Encoded, so the search term can't change the upstream path (M2).
+            return $this->get( $this->endpoint . '/search/' . rawurlencode( (string) $name ), $params );
         } catch ( BiblePluginException $e ) {
             return [];
         }

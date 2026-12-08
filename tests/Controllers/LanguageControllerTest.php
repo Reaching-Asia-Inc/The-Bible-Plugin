@@ -17,6 +17,16 @@ use function CodeZone\Bible\container;
 class LanguageControllerTest extends TestCase
 {
     /**
+     * These cover the unrestricted (administrator) behaviour, which the
+     * settings screens use. Visitors are covered in PublicAccessTest.
+     */
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->as_admin();
+    }
+
+    /**
      * @test
      */
     public function it_returns_language_by_id()

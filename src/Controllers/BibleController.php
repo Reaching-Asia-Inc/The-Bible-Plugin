@@ -4,6 +4,7 @@ namespace CodeZone\Bible\Controllers;
 
 use CodeZone\Bible\Requests\RequestInterface as Request;
 use CodeZone\Bible\Resources\Bible;
+use CodeZone\Bible\Services\PublicAccess;
 use CodeZone\Bible\Sources\BibleBrains\BibleBrainsBibles;
 use function CodeZone\Bible\container;
 use function CodeZone\Bible\validate;
@@ -34,6 +35,14 @@ class BibleController {
                 'errors' => $errors,
             ];
         }
+        $access = container()->get( PublicAccess::class );
+        if ( !$access->is_privileged() && !$access->bible_enabled( $request->get( 'id' ) ) ) {
+            return [
+                'code' => 404,
+                'error' => __( 'Bible not found.', 'bible-plugin' ),
+            ];
+        }
+
         return $bibles->find( $request->get( 'id' ) );
     }
 
@@ -82,10 +91,23 @@ class BibleController {
     public function index( Request $request ): array
     {
         $bibles = container()->get( Bible::class );
+        $access = container()->get( PublicAccess::class );
+
+        // Visitors only get the Bibles enabled in the settings (for the
+        // requested language, when one is given).
+        if ( !$access->is_privileged() ) {
+            $language = $request->get( 'language' );
+            if ( $language && !$access->language_enabled( $language ) ) {
+                return [];
+            }
+            $ids = array_slice( $access->enabled_bible_ids( $language ), 0, PublicAccess::MAX_LIMIT );
+            $result = array_filter( $bibles->find_many( $ids ) ?? [] );
+            return $this->filter( $result, $request->get( 'search', '' ) );
+        }
 
         $result = array_filter($bibles->all( [
             'page' => $request->get( 'paged', 1 ),
-            'limit' => $request->get( 'limit', 50 ),
+            'limit' => $access->clamp_limit( $request->get( 'limit', 50 ) ),
             'language_id' => $request->get( 'language' ),
         ] ));
 
