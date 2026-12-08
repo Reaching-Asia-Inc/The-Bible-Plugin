@@ -1,9 +1,15 @@
 {
+  "repositories": [
+    {
+      "type": "vcs",
+      "url": "https://github.com/thecodezone/wp-vite"
+    }
+  ],
   "require": {
     "php": "7.4.27",
-    "codezone/wp-support": "1.1.1",
+    "codezone/wp-support": "1.2.1",
     "guzzlehttp/guzzle": "^7.2",
-    "kucrut/vite-for-wp": "^0.8.0",
+    "codezone/wp-vite": "^1.0",
     "gettext/gettext": "^5.7",
     "psr/log": "^1.1",
     "vlucas/phpdotenv": "^5.4.1",

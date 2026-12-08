@@ -8,6 +8,8 @@
  * Version: 2.0.3
  * Author: Reaching Asia
  * Author URI: https://reachingasia.com
+ * License: GPL-2.0-or-later
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * GitHub Plugin URI: https://github.com/Reaching-Asia-Inc/The-Bible-Plugin
  * Requires at least: 4.7.0
  * Requires PHP: 7.4
