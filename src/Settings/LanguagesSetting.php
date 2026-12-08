@@ -70,11 +70,13 @@ class LanguagesSetting
         // update_option() returns false when the value is unchanged, which
         // is still a successful save (e.g. an unchanged settings form submit).
         try {
-            if ( $this->options->get( self::OPTION_KEY ) === $languages ) {
-                return true;
-            }
+            $stored = $this->options->get( self::OPTION_KEY );
         } catch ( BiblePluginException $e ) {
-            // Nothing stored yet; fall through and save.
+            $stored = null; // Nothing stored yet.
+        }
+
+        if ( $stored !== null && $stored === $languages ) {
+            return true;
         }
 
         return set_plugin_option( self::OPTION_KEY, $languages );
