@@ -8,6 +8,7 @@ use CodeZone\Bible\Services\Scripture;
 use CodeZone\Bible\Services\Video;
 use Exception;
 use function CodeZone\Bible\container;
+use function CodeZone\Bible\public_error_message;
 use function CodeZone\Bible\validate;
 
 /**
@@ -73,7 +74,7 @@ class ScriptureController
         } catch ( Exception $e ) {
             return [
                 'code' => 500,
-                'error' => $e->getMessage()
+                'error' => public_error_message( $e, 'scripture endpoint' ),
             ];
         }
     }
