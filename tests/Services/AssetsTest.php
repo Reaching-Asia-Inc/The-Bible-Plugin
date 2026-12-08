@@ -144,7 +144,7 @@ class AssetsTest extends TestCase {
         $enqueue_asset_called = false;
         \Patchwork\redefine('CodeZone\Bible\CodeZone\WpVite\enqueue_asset', function ( $path, $entry, $options ) use ( &$enqueue_asset_called ) {
             $enqueue_asset_called = true;
-            return true;
+            return null;
         });
 
         // Mock wp_localize_script
@@ -187,7 +187,7 @@ class AssetsTest extends TestCase {
         $enqueue_asset_called = false;
         \Patchwork\redefine('CodeZone\Bible\CodeZone\WpVite\enqueue_asset', function () use ( &$enqueue_asset_called ) {
             $enqueue_asset_called = true;
-            return true;
+            return null;
         });
 
         // Call the method
@@ -205,7 +205,7 @@ class AssetsTest extends TestCase {
         $enqueue_asset_called = false;
         \Patchwork\redefine('CodeZone\Bible\CodeZone\WpVite\enqueue_asset', function ( $path, $entry, $options ) use ( &$enqueue_asset_called ) {
             $enqueue_asset_called = true;
-            return true;
+            return null;
         });
 
         // Mock wp_localize_script
