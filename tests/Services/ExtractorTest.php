@@ -174,4 +174,174 @@ class ExtractorTest extends TestCase
             $this->remove( $outside );
         }
     }
+
+    /**
+     * A zip under uploads with the given entries.
+     *
+     * @param array<string, string> $entries Entry name => contents.
+     */
+    protected function make_zip( array $entries ): string
+    {
+        $path = $this->uploads . '/h4-' . uniqid() . '.zip';
+        $zip = new \ZipArchive();
+        $zip->open( $path, \ZipArchive::CREATE | \ZipArchive::OVERWRITE );
+        foreach ( $entries as $name => $contents ) {
+            $zip->addFromString( $name, $contents );
+        }
+        $zip->close();
+        return $path;
+    }
+
+    /**
+     * An Extractor with smaller caps, so the tests stay fast.
+     */
+    protected function capped_extractor( int $max_files, int $max_bytes ): Extractor
+    {
+        return new class( $max_files, $max_bytes ) extends Extractor {
+            private $caps;
+
+            public function __construct( int $max_files, int $max_bytes )
+            {
+                $this->caps = [ 'max_files' => $max_files, 'max_uncompressed_bytes' => $max_bytes ];
+            }
+
+            public function limits(): array
+            {
+                return $this->caps;
+            }
+        };
+    }
+
+    protected function temp_dirs(): array
+    {
+        return glob( $this->uploads . '/bible-plugin/h4/temp_*' ) ?: [];
+    }
+
+    /**
+     * H4: only Bible text files are extracted; scripts and anything else in
+     * the archive never reach the disk.
+     *
+     * @test
+     */
+    public function it_extracts_only_allowed_file_types()
+    {
+        $zip = $this->make_zip( [
+            'GEN.usx'           => '<usx/>',
+            'metadata.xml'      => '<metadata/>',
+            'versification.vrs' => '# vrs',
+            'shell.php'         => '<?php echo "pwned";',
+            'image.png'         => 'png',
+            '.htaccess'         => 'Allow from all',
+            'GEN.usx.php'       => '<?php',
+        ] );
+
+        $dir = $this->extractor->extract_to( $zip, 'bible-plugin/h4' );
+
+        $this->assertIsString( $dir );
+        $this->assertFileExists( $dir . '/GEN.usx' );
+        $this->assertFileExists( $dir . '/metadata.xml' );
+        $this->assertFileExists( $dir . '/versification.vrs' );
+        $this->assertFileDoesNotExist( $dir . '/shell.php' );
+        $this->assertFileDoesNotExist( $dir . '/image.png' );
+        $this->assertFileDoesNotExist( $dir . '/.htaccess' );
+        $this->assertFileDoesNotExist( $dir . '/GEN.usx.php' );
+
+        $this->remove( $dir );
+        unlink( $zip );
+    }
+
+    /**
+     * H4: a small archive that unzips past the size cap is refused, and
+     * nothing it wrote is left behind.
+     *
+     * @test
+     */
+    public function it_refuses_an_archive_over_the_uncompressed_size_cap()
+    {
+        $zip = $this->make_zip( [ 'big.usx' => str_repeat( 'A', 2 * 1048576 ) ] );
+        $this->assertLessThan( 50000, filesize( $zip ), 'a highly compressible "zip bomb"' );
+        $before = $this->temp_dirs();
+
+        try {
+            $this->capped_extractor( 100, 1048576 )->extract_to( $zip, 'bible-plugin/h4' );
+            $this->fail( 'Expected the archive to be refused' );
+        } catch ( \CodeZone\Bible\Exceptions\BiblePluginException $e ) {
+            $this->assertStringContainsString( 'too large', $e->getMessage() );
+        } finally {
+            unlink( $zip );
+        }
+
+        $this->assertSame( $before, $this->temp_dirs() );
+    }
+
+    /**
+     * H4: an archive with more files than the cap is refused.
+     *
+     * @test
+     */
+    public function it_refuses_an_archive_with_too_many_files()
+    {
+        $entries = [];
+        for ( $i = 0; $i < 6; $i++ ) {
+            $entries[ "BOOK{$i}.usx" ] = '<usx/>';
+        }
+        $zip = $this->make_zip( $entries );
+        $before = $this->temp_dirs();
+
+        try {
+            $this->capped_extractor( 5, 1048576 )->extract_to( $zip, 'bible-plugin/h4' );
+            $this->fail( 'Expected the archive to be refused' );
+        } catch ( \CodeZone\Bible\Exceptions\BiblePluginException $e ) {
+            $this->assertStringContainsString( 'more than 5', $e->getMessage() );
+        } finally {
+            unlink( $zip );
+        }
+
+        $this->assertSame( $before, $this->temp_dirs() );
+    }
+
+    /**
+     * H4: the plugin's uploads folder can't be browsed or served directly.
+     *
+     * @test
+     */
+    public function it_protects_the_uploads_folder()
+    {
+        $zip = $this->make_zip( [ 'GEN.usx' => '<usx/>' ] );
+        $dir = $this->extractor->extract_to( $zip, 'bible-plugin/h4' );
+
+        $this->assertStringContainsString( 'Require all denied', file_get_contents( $this->uploads . '/bible-plugin/.htaccess' ) );
+        $this->assertFileExists( $this->uploads . '/bible-plugin/index.php' );
+        $this->assertFileExists( $this->uploads . '/bible-plugin/h4/index.php' );
+
+        $this->remove( $dir );
+        unlink( $zip );
+    }
+
+    /**
+     * @test
+     * @dataProvider entry_names
+     */
+    public function it_only_accepts_safe_entry_names( string $name, ?string $expected )
+    {
+        $this->assertSame( $expected, $this->extractor->safe_entry_name( $name ) );
+    }
+
+    public function entry_names(): array
+    {
+        return [
+            'plain'           => [ 'GEN.usx', 'GEN.usx' ],
+            'nested'          => [ 'USX_1/GEN.USX', 'USX_1/GEN.USX' ],
+            'backslashes'     => [ 'USX_1\\GEN.usx', 'USX_1/GEN.usx' ],
+            'parent'          => [ '../GEN.usx', null ],
+            'parent inside'   => [ 'a/../GEN.usx', null ],
+            'absolute'        => [ '/etc/GEN.usx', null ],
+            'drive'           => [ 'C:/GEN.usx', null ],
+            'directory'       => [ 'USX_1/', null ],
+            'dotfile'         => [ '.GEN.usx', null ],
+            'resource fork'   => [ '__MACOSX/._GEN.usx', null ],
+            'php'             => [ 'GEN.php', null ],
+            'double ext'      => [ 'GEN.usx.php', null ],
+        ];
+    }
 }

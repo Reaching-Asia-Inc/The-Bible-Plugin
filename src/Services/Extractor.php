@@ -2,10 +2,34 @@
 
 namespace CodeZone\Bible\Services;
 
+use CodeZone\Bible\Exceptions\BiblePluginException;
 use ZipArchive;
+use function CodeZone\Bible\config;
 
 class Extractor
 {
+    /**
+     * File types a Bible upload may put on disk. Anything else in the archive
+     * (scripts, executables, images, ...) is skipped.
+     */
+    const DEFAULT_ALLOWED_EXTENSIONS = [ 'usx', 'usfm', 'sfm', 'xml', 'vrs', 'ldml', 'txt', 'paratext' ];
+
+    /**
+     * Defaults for the extraction caps; config/services.php
+     * (services.paratext.limits) overrides them.
+     */
+    const DEFAULT_MAX_FILES = 1000;
+    const DEFAULT_MAX_UNCOMPRESSED_BYTES = 104857600; // 100 MB
+
+    /**
+     * Files that stop the web server from serving the Bible folders directly;
+     * text is only read by the plugin and served through its REST API.
+     */
+    const DENY_ALL_HTACCESS = "# Bible Plugin: uploaded Bibles are served through the plugin, not directly.\n"
+        . "<IfModule mod_authz_core.c>\n\tRequire all denied\n</IfModule>\n"
+        . "<IfModule !mod_authz_core.c>\n\tOrder deny,allow\n\tDeny from all\n</IfModule>\n";
+    const SILENT_INDEX = "<?php\n// Silence is golden.\n";
+
     public function extract( string $path_to_zip ) {
         return $this->extract_to( $path_to_zip );
     }
@@ -26,33 +50,239 @@ class Extractor
             if ( !file_exists( $base_dir ) && !wp_mkdir_p( $base_dir ) ) {
                 return false;
             }
+            $this->protect_directory( $this->scope_directory( strtok( trim( $to_dir, '/\\' ), '/\\' ) ) );
+            $this->protect_directory( $base_dir );
 
             $temp_dir = $base_dir . '/temp_' . uniqid( '', true );
             if ( !file_exists( $temp_dir ) && !wp_mkdir_p( $temp_dir ) ) {
                 return false;
             }
 
-            if ( !$zip->extractTo( $temp_dir ) ) {
-                $this->recursive_remove_directory( $temp_dir );
-                return false;
-            }
+            // The temp folder is removed on every path that doesn't hand it
+            // (or the folder it was moved to) back to the caller.
+            $output_directory = false;
+            try {
+                $this->extract_allowed_entries( $zip, $temp_dir );
 
-            $safe_folder_name = $folder_name ? self::sanitize_folder_name( $folder_name ) : null;
-            if ( $folder_name && !$safe_folder_name ) {
-                $this->recursive_remove_directory( $temp_dir );
-                return false;
-            }
+                $safe_folder_name = $folder_name ? self::sanitize_folder_name( $folder_name ) : null;
+                if ( $folder_name && !$safe_folder_name ) {
+                    return false;
+                }
 
-            if ( $safe_folder_name ) {
-                $output_directory = $this->move( $temp_dir, $base_dir . '/' . $safe_folder_name );
-            } else {
-                $output_directory = $temp_dir;
-            }
+                $output_directory = $safe_folder_name
+                    ? $this->move( $temp_dir, $base_dir . '/' . $safe_folder_name )
+                    : $temp_dir;
 
-            return $output_directory;
+                return $output_directory;
+            } finally {
+                if ( $output_directory !== $temp_dir && is_dir( $temp_dir ) ) {
+                    $this->recursive_remove_directory( $temp_dir );
+                }
+            }
         } finally {
             $zip->close();
         }
+    }
+
+    /**
+     * Extract only the entries a Bible needs, one at a time, within the
+     * file-count and size caps.
+     *
+     * Each entry's name is checked (no absolute paths, no "..", an allowed
+     * extension) and its bytes are streamed and counted as they are written,
+     * so an archive that under-reports its sizes is still stopped at the cap.
+     *
+     * @param ZipArchive $zip      The open archive.
+     * @param string     $temp_dir The directory to extract into.
+     *
+     * @return int The number of files extracted.
+     *
+     * @throws BiblePluginException When the archive is over a cap or can't be read.
+     */
+    protected function extract_allowed_entries( ZipArchive $zip, string $temp_dir ): int
+    {
+        $limits = $this->limits();
+        $files = 0;
+        $declared = 0; // sizes the archive claims
+        $written = 0;  // bytes actually written
+
+        for ( $index = 0, $count = $zip->count(); $index < $count; $index++ ) {
+            $stat = $zip->statIndex( $index );
+            if ( $stat === false ) {
+                throw new BiblePluginException( 'The ZIP file could not be read.' );
+            }
+
+            $name = $this->safe_entry_name( (string) $stat['name'] );
+            if ( $name === null ) {
+                continue;
+            }
+
+            $files++;
+            if ( $files > $limits['max_files'] ) {
+                throw new BiblePluginException(
+                    esc_html( sprintf( 'The ZIP file has more than %d Bible files. Upload a single Bible.', $limits['max_files'] ) )
+                );
+            }
+
+            // Fail fast on what the archive declares, before writing anything.
+            $declared += (int) $stat['size'];
+            if ( $declared > $limits['max_uncompressed_bytes'] ) {
+                // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- too_large() escapes its message.
+                throw $this->too_large( $limits['max_uncompressed_bytes'] );
+            }
+
+            $target = $temp_dir . '/' . $name;
+            $target_dir = dirname( $target );
+            if ( !is_dir( $target_dir ) && !wp_mkdir_p( $target_dir ) ) {
+                throw new BiblePluginException( 'Could not create a folder for the uploaded Bible.' );
+            }
+
+            $written = $this->stream_entry( $zip, $index, $target, $written, $limits['max_uncompressed_bytes'] );
+        }
+
+        return $files;
+    }
+
+    /**
+     * Copy one entry to $target, counting bytes against the cap.
+     *
+     * @return int The running total of bytes written, including this entry.
+     */
+    protected function stream_entry( ZipArchive $zip, int $index, string $target, int $total, int $max_bytes ): int
+    {
+        $in = $zip->getStream( $zip->getNameIndex( $index ) );
+        if ( !$in ) {
+            throw new BiblePluginException( 'The ZIP file could not be read.' );
+        }
+
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen
+        $out = fopen( $target, 'wb' );
+        if ( !$out ) {
+            fclose( $in ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+            throw new BiblePluginException( 'Could not write the uploaded Bible.' );
+        }
+
+        try {
+            while ( !feof( $in ) ) {
+                $chunk = fread( $in, 65536 ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fread
+                if ( $chunk === false ) {
+                    throw new BiblePluginException( 'The ZIP file could not be read.' );
+                }
+                $total += strlen( $chunk );
+                if ( $total > $max_bytes ) {
+                    throw $this->too_large( $max_bytes );
+                }
+                fwrite( $out, $chunk ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite
+            }
+        } finally {
+            fclose( $in ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+            fclose( $out ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+        }
+
+        return $total;
+    }
+
+    /**
+     * The entry's relative path if it is an allowed Bible file, else null.
+     * Directories, absolute paths, "." / ".." segments, macOS resource forks
+     * and disallowed extensions are all refused.
+     */
+    public function safe_entry_name( string $name ): ?string
+    {
+        $name = str_replace( '\\', '/', $name );
+        if ( $name === '' || substr( $name, -1 ) === '/' || $name[0] === '/' || preg_match( '#^[A-Za-z]:#', $name ) ) {
+            return null;
+        }
+
+        $segments = explode( '/', $name );
+        foreach ( $segments as $segment ) {
+            if ( $segment === '' || $segment === '.' || $segment === '..' || $segment === '__MACOSX' || strpos( $segment, "\0" ) !== false ) {
+                return null;
+            }
+        }
+
+        $basename = end( $segments );
+        if ( $basename[0] === '.' ) {
+            return null;
+        }
+
+        $extension = strtolower( pathinfo( $basename, PATHINFO_EXTENSION ) );
+        if ( !in_array( $extension, $this->allowed_extensions(), true ) ) {
+            return null;
+        }
+
+        return implode( '/', $segments );
+    }
+
+    /**
+     * @return string[] Lower-case extensions a Bible upload may contain.
+     */
+    public function allowed_extensions(): array
+    {
+        $configured = $this->config_value( 'services.paratext.limits.allowed_extensions' );
+        return is_array( $configured ) && $configured ? array_map( 'strtolower', $configured ) : self::DEFAULT_ALLOWED_EXTENSIONS;
+    }
+
+    /**
+     * @return array{max_files: int, max_uncompressed_bytes: int}
+     */
+    public function limits(): array
+    {
+        $max_files = (int) $this->config_value( 'services.paratext.limits.max_files' );
+        $max_bytes = (int) $this->config_value( 'services.paratext.limits.max_uncompressed_bytes' );
+
+        return [
+            'max_files' => $max_files > 0 ? $max_files : self::DEFAULT_MAX_FILES,
+            'max_uncompressed_bytes' => $max_bytes > 0 ? $max_bytes : self::DEFAULT_MAX_UNCOMPRESSED_BYTES,
+        ];
+    }
+
+    /**
+     * A config value, or null when the config isn't available (e.g. in a
+     * unit test without the container).
+     */
+    protected function config_value( string $key )
+    {
+        try {
+            return function_exists( 'CodeZone\\Bible\\config' ) ? config( $key ) : null;
+        } catch ( \Throwable $e ) {
+            return null;
+        }
+    }
+
+    protected function too_large( int $max_bytes ): BiblePluginException
+    {
+        return new BiblePluginException(
+            esc_html( sprintf( 'The ZIP file is too large once unzipped (over %d MB). Upload a single Bible.', (int) ceil( $max_bytes / 1048576 ) ) )
+        );
+    }
+
+    /**
+     * Stop the web server from listing or serving a folder: a deny-all
+     * .htaccess (Apache) and an empty index.php. Existing files are left as
+     * they are.
+     *
+     * Nginx ignores .htaccess; there, the folder needs a deny rule in the
+     * server config (see README.md, "Uploaded Bibles").
+     *
+     * @return bool True when both files are in place.
+     */
+    public function protect_directory( string $dir ): bool
+    {
+        if ( !is_dir( $dir ) ) {
+            return false;
+        }
+
+        $ok = true;
+        foreach ( [ '.htaccess' => self::DENY_ALL_HTACCESS, 'index.php' => self::SILENT_INDEX ] as $file => $contents ) {
+            $path = rtrim( $dir, '/\\' ) . '/' . $file;
+            if ( !file_exists( $path ) ) {
+                // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+                $ok = ( file_put_contents( $path, $contents ) !== false ) && $ok;
+            }
+        }
+
+        return $ok;
     }
 
     protected function recursive_remove_directory( string $dir ): bool

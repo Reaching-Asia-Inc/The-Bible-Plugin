@@ -9,7 +9,6 @@ use CodeZone\Bible\Settings\ColorsSetting;
 use CodeZone\Bible\Settings\TranslationsSetting;
 use function CodeZone\Bible\config;
 use function CodeZone\Bible\container;
-use function CodeZone\Bible\transaction;
 use function CodeZone\Bible\validate;
 use function CodeZone\Bible\view;
 
@@ -82,11 +81,13 @@ class CustomizationFomController {
         $colors_setting = container()->get( ColorsSetting::class );
         $translations_setting = container()->get( TranslationsSetting::class );
 
-        $result = transaction(function () use ( $request, $color_scheme_setting, $colors_setting, $translations_setting ) {
-            $color_scheme_setting->save( $request->color_scheme );
-            $colors_setting->save( $request->colors );
-            $translations_setting->save( $request->translations );
-        });
+        // Each save counts an unchanged value as success (set_plugin_option()).
+        $saved = [
+            $color_scheme_setting->save( $request->color_scheme ),
+            $colors_setting->save( $request->colors ),
+            $translations_setting->save( $request->translations ),
+        ];
+        $result = !in_array( false, $saved, true );
 
         if ( $result !== true ) {
             return [

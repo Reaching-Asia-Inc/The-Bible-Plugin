@@ -284,25 +284,31 @@ class Paratext
      *
      * @param string $zip_file
      * @param string|null $folder_name Optional preferred folder name (may be ignored if metadata-driven)
-     * @return string|false
+     * @return string The extracted directory.
+     * @throws BiblePluginException When the upload is refused or can't be extracted.
      */
     public function extract_zip( string $zip_file, ?string $folder_name = null )
     {
-        try {
-            /** @var ParatextExtractor $extractor */
-            $extractor = container()->get( ParatextExtractor::class );
-            // If folder name provided, use lower-level extract_to to respect it; otherwise use default extract
-            if ( $folder_name ) {
-                // Ensure uploads base relative is from config
-                $base = config( 'services.paratext.uploads_path' );
-                return $extractor->extract_to( $zip_file, $base, $folder_name );
-            }
+        /** @var ParatextExtractor $extractor */
+        $extractor = container()->get( ParatextExtractor::class );
+
+        // If folder name provided, use lower-level extract_to to respect it; otherwise use default extract
+        if ( $folder_name ) {
+            // Ensure uploads base relative is from config
+            $base = config( 'services.paratext.uploads_path' );
+            $path = $extractor->extract_to( $zip_file, $base, $folder_name );
+        } else {
             $path = $extractor->extract( $zip_file );
             $this->set_directory( $path );
-            return $path;
-        } catch ( \Throwable $e ) {
-            return false;
         }
+
+        // Errors bubble up to the caller, which tells the admin what went
+        // wrong instead of reporting a successful upload (M7).
+        if ( !$path ) {
+            throw new BiblePluginException( 'The ZIP file could not be extracted.' );
+        }
+
+        return $path;
     }
 
     /**

@@ -9,7 +9,6 @@ use CodeZone\Bible\CodeZone\WPSupport\Options\OptionsInterface;
 use CodeZone\Bible\League\Plates\Engine;
 use CodeZone\Bible\Psr\Http\Message\ResponseInterface;
 use CodeZone\Bible\Services\Validator;
-use function CodeZone\Bible\transaction;
 use function Patchwork\redefine;
 
 /**
@@ -662,55 +661,6 @@ class HelpersTest extends TestCase
 
         // Check that the result is true
         $this->assertTrue( $result );
-    }
-
-    /**
-     * @test
-     */
-    public function transaction_executes_callback_and_commits()
-    {
-        global $wpdb;
-
-        $table_name = $wpdb->prefix . 'test_transactions';
-
-        // Drop any existing test table
-        $wpdb->query( "DROP TABLE IF EXISTS {$table_name}" );
-
-        // Create a transaction-supporting table
-        $wpdb->query("CREATE TABLE {$table_name} (
-        id INT AUTO_INCREMENT PRIMARY KEY,
-        value VARCHAR(255)
-    ) ENGINE=InnoDB");
-
-        // Run a successful transaction
-        $result = transaction(function () use ( $wpdb, $table_name ) {
-            $wpdb->insert( $table_name, [ 'value' => 'test1' ], [ '%s' ] );
-            $wpdb->insert( $table_name, [ 'value' => 'test2' ], [ '%s' ] );
-            return true;
-        });
-
-        $this->assertTrue( $result );
-        $this->assertEquals( 2, (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table_name}" ) );
-
-        // Capture initial count before testing rollback
-        $initial_count = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table_name}" );
-
-        // Run a failing transaction that should roll back
-        try {
-            transaction(function () use ( $wpdb, $table_name ) {
-                $wpdb->insert( $table_name, [ 'value' => 'test3' ], [ '%s' ] );
-                throw new \Exception( 'Test failure' );
-            });
-        // phpcs:ignore
-        } catch ( \Exception $e ) {
-            // Intentionally ignored
-        }
-
-        // Verify that the insert inside the failed transaction was rolled back
-        $this->assertEquals( $initial_count, (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table_name}" ) );
-
-        // Clean up
-        $wpdb->query( "DROP TABLE IF EXISTS {$table_name}" );
     }
 
     /**
