@@ -7,6 +7,7 @@ use CodeZone\Bible\League\Container\ServiceProvider\AbstractServiceProvider;
 use CodeZone\Bible\League\Container\ServiceProvider\BootableServiceProviderInterface;
 use CodeZone\Bible\Psr\Container\ContainerExceptionInterface;
 use CodeZone\Bible\Settings\BibleBrainsKeyNotice;
+use CodeZone\Bible\Settings\BibleBrainsKeysFailingNotice;
 use CodeZone\Bible\Settings\Settings;
 use function CodeZone\Bible\config;
 
@@ -32,6 +33,7 @@ class SettingsProvider extends AbstractServiceProvider implements BootableServic
         return in_array( $id, [
             Settings::class,
             BibleBrainsKeyNotice::class,
+            BibleBrainsKeysFailingNotice::class,
         ] );
     }
 
@@ -53,6 +55,11 @@ class SettingsProvider extends AbstractServiceProvider implements BootableServic
                 return new BibleBrainsKeyNotice();
             } );
             $this->getContainer()->get( BibleBrainsKeyNotice::class );
+
+            $this->getContainer()->addShared( BibleBrainsKeysFailingNotice::class, function () {
+                return new BibleBrainsKeysFailingNotice();
+            } );
+            $this->getContainer()->get( BibleBrainsKeysFailingNotice::class );
         }
     }
 

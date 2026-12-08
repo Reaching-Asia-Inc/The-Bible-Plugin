@@ -1,0 +1,115 @@
+<?php
+/**
+ * BibleBrainsKeysFailingNotice Class
+ */
+
+namespace CodeZone\Bible\Settings;
+
+use CodeZone\Bible\Services\BibleBrainsKeys;
+use function CodeZone\Bible\container;
+
+/**
+ * Class BibleBrainsKeysFailingNotice
+ *
+ * Tells site admins when Bible Brains has rejected every available API key,
+ * so Scripture can't load, and links them to the key settings tab. It clears
+ * by itself as soon as a key works again. Admins can dismiss it; a dismissal
+ * lasts until the keys recover and then fail again.
+ */
+class BibleBrainsKeysFailingNotice
+{
+    const DISMISS_ACTION = 'tbp_dismiss_bible_brains_keys_failing_notice';
+    const USER_META_KEY = 'tbp_dismissed_bible_brains_keys_failing_notice';
+
+    /**
+     * Register the hooks.
+     */
+    public function __construct()
+    {
+        add_action( 'admin_notices', [ $this, 'render' ] );
+        add_action( 'admin_post_' . self::DISMISS_ACTION, [ $this, 'dismiss' ] );
+    }
+
+    /**
+     * The keys service.
+     *
+     * @return BibleBrainsKeys
+     */
+    protected function keys(): BibleBrainsKeys
+    {
+        return container()->get( BibleBrainsKeys::class );
+    }
+
+    /**
+     * Whether the notice should show for the current user.
+     *
+     * @return bool
+     */
+    public function should_show(): bool
+    {
+        if ( ! current_user_can( 'manage_options' ) ) {
+            return false;
+        }
+
+        $since = $this->keys()->failing_since();
+        if ( $since === false ) {
+            return false;
+        }
+
+        return (int) get_user_meta( get_current_user_id(), self::USER_META_KEY, true ) !== $since;
+    }
+
+    /**
+     * Output the admin notice.
+     *
+     * @return void
+     */
+    public function render(): void
+    {
+        if ( ! $this->should_show() ) {
+            return;
+        }
+
+        $settings_url = admin_url( 'admin.php?page=bible-plugin&tab=advanced' );
+        $dismiss_url = wp_nonce_url(
+            add_query_arg( 'action', self::DISMISS_ACTION, admin_url( 'admin-post.php' ) ),
+            self::DISMISS_ACTION
+        );
+        ?>
+        <div class="notice notice-error">
+            <p>
+                <strong><?php esc_html_e( 'The Bible Plugin: Scripture can\'t load right now', 'bible-plugin' ); ?></strong>
+            </p>
+            <p>
+                <?php esc_html_e( 'Bible Brains has rejected every API key available to your site, so Scripture won\'t load until a key works. Check your key, or add one of your own, in the plugin settings. This notice goes away by itself once a key works again.', 'bible-plugin' ); ?>
+            </p>
+            <p>
+                <a class="button button-primary" href="<?php echo esc_url( $settings_url ); ?>"><?php esc_html_e( 'Check your API key', 'bible-plugin' ); ?></a>
+                <a href="<?php echo esc_url( $dismiss_url ); ?>" style="margin-left: 8px;"><?php esc_html_e( 'Dismiss', 'bible-plugin' ); ?></a>
+            </p>
+        </div>
+        <?php
+    }
+
+    /**
+     * Remember the current user's dismissal of this failure and send them back.
+     *
+     * @return void
+     */
+    public function dismiss(): void
+    {
+        check_admin_referer( self::DISMISS_ACTION );
+
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_die( esc_html__( 'You are not allowed to do that.', 'bible-plugin' ), 403 );
+        }
+
+        $since = $this->keys()->failing_since();
+        if ( $since !== false ) {
+            update_user_meta( get_current_user_id(), self::USER_META_KEY, $since );
+        }
+
+        wp_safe_redirect( wp_get_referer() ?: admin_url() );
+        exit;
+    }
+}

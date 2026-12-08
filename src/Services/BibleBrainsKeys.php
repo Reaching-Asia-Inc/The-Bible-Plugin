@@ -3,10 +3,8 @@
 namespace CodeZone\Bible\Services;
 
 use CodeZone\Bible\CodeZone\WPSupport\Options\OptionsInterface as Options;
-use CodeZone\Bible\Exceptions\BiblePluginException;
 use CodeZone\Bible\GuzzleHttp\ClientInterface;
-use function CodeZone\Bible\namespace_string;
-use function CodeZone\Bible\plugin_path;
+use function CodeZone\Bible\config;
 
 /**
  * Bible Brains API Keys Service
@@ -14,9 +12,25 @@ use function CodeZone\Bible\plugin_path;
 class BibleBrainsKeys {
     protected Options $options;
     const OPTION_KEY = 'bible_brains_key';
+    const REMOTE_URL = 'https://thebibleplugin.com/wp-json/bible-plugin/v1/keys';
+    const REMOTE_CACHE_KEY = 'bible_brains_remote_keys';
+    const REMOTE_TTL = DAY_IN_SECONDS;
+    const BAD_KEY_TTL = DAY_IN_SECONDS;
+    const FAILING_CACHE_KEY = 'bible_brains_keys_failing';
+    const EMPTY_REMOTE = [
+        'keys'    => [],
+        'revoked' => [],
+        'version' => null,
+    ];
     protected ClientInterface $client;
     protected Cache $cache;
-    protected $key = null;
+
+    /**
+     * The bundled fallback keys, or null to read them from config/keys.php.
+     *
+     * @var array|null
+     */
+    protected ?array $bundled;
 
     /**
      * Constructor method for initializing the class instance
@@ -24,62 +38,62 @@ class BibleBrainsKeys {
      * @param Options $options The options object used for configuring the class
      * @param ClientInterface $client The API keys object used for accessing the endpoints
      * @param Cache $cache The cache service.
+     * @param array|null $bundled The bundled fallback keys; null reads config/keys.php.
      */
-    public function __construct( Options $options, ClientInterface $client, Cache $cache )
+    public function __construct( Options $options, ClientInterface $client, Cache $cache, ?array $bundled = null )
     {
         $this->options = $options;
         $this->client = $client;
         $this->cache = $cache;
+        $this->bundled = $bundled;
     }
 
     /**
-     * Generates and retrieves a unique key.
+     * The bundled fallback keys from config/keys.php.
      *
-     * If the key is not already set, it generates the key by encoding the contents
-     * of the specified plugin file and stores it. If the key is already set,
-     * it returns the existing key.
-     *
-     * @return string The generated or existing key.
+     * @return array
      */
-    protected function generate_key(): string
+    public function bundled(): array
     {
-        if ( $this->key === null ) {
-            $this->key = base64_encode( file_get_contents( plugin_path( 'bible-plugin.php' ) ) );
+        if ( $this->bundled === null ) {
+            $this->bundled = (array) config( 'bible_brains.keys.bundled', [] );
         }
-        return $this->key;
+
+        return $this->clean_keys( $this->bundled );
     }
 
     /**
-     * Fetches data from a remote endpoint.
+     * Fetches the shared key rotation list from thebibleplugin.com.
      *
-     * @return array The data fetched from the remote endpoint.
+     * The list is public, unauthenticated JSON: { "keys": [], "revoked": [], "version": "" }.
+     * A bare JSON array of keys is accepted too. It is fetched at most once a
+     * day, whether the fetch works or not, and any failure (network, HTTP
+     * error, bad JSON) gives an empty list so the bundled keys are used.
+     *
+     * @return array{keys: array, revoked: array, version: mixed}
      */
     public function fetch_remote(): array {
-        $endpoint = 'https://thebibleplugin.com/wp-json/bible-plugin/v1/keys';
-        $key = namespace_string( $endpoint );
-        $cached = $this->cache->get( $key );
-        if ( $cached ) {
+        $cached = $this->cache->get( self::REMOTE_CACHE_KEY );
+        if ( is_array( $cached ) && isset( $cached['keys'], $cached['revoked'] ) ) {
             return $cached;
         }
 
-        $response = $this->client->get( $endpoint, [
-            'headers' => [
-               'Authorization' => $this->generate_key()
-            ]
-        ] );
-        $result = json_decode( $response->getBody()->getContents(), true );
+        $result = self::EMPTY_REMOTE;
 
+        try {
+            $response = $this->client->get( $this->remote_url(), [
+                'timeout' => 5,
+                'headers' => [ 'Accept' => 'application/json' ],
+            ] );
 
-        if ( !is_array( $result ) ) {
-            throw new BiblePluginException( 'Invalid response format.' );
+            if ( $response->getStatusCode() >= 200 && $response->getStatusCode() < 300 ) {
+                $result = $this->parse_remote( json_decode( (string) $response->getBody(), true ) );
+            }
+        } catch ( \Throwable $e ) {
+            $result = self::EMPTY_REMOTE;
         }
 
-        if ( ! count( $result ) ) {
-            return $result;
-        }
-
-        // Cache the result for 7 days
-        $this->cache->set( $key, $result, 60 * 60 * 24 * 7 );
+        $this->cache->set( self::REMOTE_CACHE_KEY, $result, self::REMOTE_TTL );
 
         return $result;
     }
@@ -89,53 +103,222 @@ class BibleBrainsKeys {
      */
     public function has_remote_keys(): bool
     {
-        return !empty( $this->fetch_remote() );
+        return ! empty( $this->fetch_remote()['keys'] );
     }
 
     /**
-     * Returns all keys.
+     * The shared key pool: the bundled keys plus the remote rotation list,
+     * without any key the remote list marks revoked.
      *
-     * @param bool $override Whether to override or not.
+     * @return array
+     */
+    public function shared_pool(): array
+    {
+        $remote = $this->fetch_remote();
+        $keys = array_unique( array_merge( $this->bundled(), $remote['keys'] ) );
+
+        return array_values( array_diff( $keys, $remote['revoked'] ) );
+    }
+
+    /**
+     * Returns all keys, in priority order: the TBP_BIBLE_BRAINS_KEYS constant,
+     * then the site's own key, then the shared pool.
      *
-     * @return array An array of items.
+     * @param bool $override Whether to honour the TBP_BIBLE_BRAINS_KEYS constant.
+     *
+     * @return array An array of keys.
      */
     public function all( $override = true ) {
-
-        // Check if the override constant is set and return the override if it is
         if ( $override && $this->has_override() ) {
             return $this->get_override();
         }
 
-        // Check if the keys are set as an option is set and return the option if it is
         if ( $this->has_option() ) {
             $option = $this->get_option();
 
             if ( $option ) {
-                return [ $this->get_option() ];
+                return [ $option ];
             }
         }
 
-        // Fetch the remote keys if no other options are set
-        try {
-            return $this->fetch_remote();
-        } catch ( BiblePluginException $e ) {
-            return [];
+        return $this->shared_pool();
+    }
+
+    /**
+     * Returns a random key, skipping keys marked bad in the last 24 hours.
+     * When every key is marked bad, any key is returned so requests still try.
+     *
+     * @param bool $override Whether to honour the TBP_BIBLE_BRAINS_KEYS constant.
+     * @param array $except Keys to leave out, such as one that just failed.
+     *
+     * @return string|null A random key, or null when there are none.
+     */
+    public function random( $override = true, array $except = [] ) {
+        $keys = $this->all( $override );
+        if ( ! $keys ) {
+            return null;
+        }
+
+        $usable = array_values( array_filter( $keys, function ( $key ) use ( $except ) {
+            return ! in_array( $key, $except, true ) && ! $this->is_bad( $key );
+        } ) );
+
+        if ( $usable ) {
+            return $usable[ array_rand( $usable ) ];
+        }
+
+        if ( $except ) {
+            return null;
+        }
+
+        return $keys[ array_rand( $keys ) ];
+    }
+
+    /**
+     * Mark a key as rejected by Bible Brains (401/403) for 24 hours.
+     *
+     * When this leaves no usable key, the "keys failing" admin notice is raised.
+     *
+     * @param string $key The rejected key.
+     *
+     * @return void
+     */
+    public function mark_bad( string $key ): void
+    {
+        $this->cache->set( $this->bad_key_cache_key( $key ), 1, self::BAD_KEY_TTL );
+
+        foreach ( $this->all() as $candidate ) {
+            if ( ! $this->is_bad( $candidate ) ) {
+                return;
+            }
+        }
+
+        if ( ! $this->is_failing() ) {
+            $this->cache->set( self::FAILING_CACHE_KEY, time(), 0 );
         }
     }
 
     /**
-     * Returns a random key.
+     * Whether a key was rejected by Bible Brains in the last 24 hours.
      *
-     * @param bool $override Whether to override or not.
+     * @param string $key The key.
      *
-     * @return mixed A random key.
+     * @return bool
      */
-    public function random( $override = true ) {
-        $keys = $this->all( $override );
-        if ( !$keys ) {
-            return null;
+    public function is_bad( string $key ): bool
+    {
+        return (bool) $this->cache->get( $this->bad_key_cache_key( $key ) );
+    }
+
+    /**
+     * Record that a key worked: forget it was bad and clear the failing notice.
+     *
+     * @param string $key The key that worked.
+     *
+     * @return void
+     */
+    public function mark_working( string $key ): void
+    {
+        if ( $this->is_bad( $key ) ) {
+            $this->cache->delete( $this->bad_key_cache_key( $key ) );
         }
-        return $keys[ array_rand( $keys ) ];
+
+        if ( $this->is_failing() ) {
+            $this->cache->delete( self::FAILING_CACHE_KEY );
+        }
+    }
+
+    /**
+     * Whether every key has been rejected, and since when.
+     *
+     * @return int|false The Unix time every key was found failing, or false.
+     */
+    public function failing_since()
+    {
+        $since = $this->cache->get( self::FAILING_CACHE_KEY );
+
+        return $since ? (int) $since : false;
+    }
+
+    /**
+     * Whether every key has been rejected.
+     *
+     * @return bool
+     */
+    public function is_failing(): bool
+    {
+        return $this->failing_since() !== false;
+    }
+
+    /**
+     * The URL of the remote key rotation list.
+     *
+     * @return string
+     */
+    protected function remote_url(): string
+    {
+        return (string) config( 'bible_brains.keys.remote_url', self::REMOTE_URL );
+    }
+
+    /**
+     * Normalize the remote key list.
+     *
+     * @param mixed $data The decoded JSON.
+     *
+     * @return array{keys: array, revoked: array, version: mixed}
+     */
+    protected function parse_remote( $data ): array
+    {
+        if ( ! is_array( $data ) ) {
+            return self::EMPTY_REMOTE;
+        }
+
+        // A bare list of keys.
+        if ( $data === [] || array_keys( $data ) === range( 0, count( $data ) - 1 ) ) {
+            return [
+                'keys'    => $this->clean_keys( $data ),
+                'revoked' => [],
+                'version' => null,
+            ];
+        }
+
+        return [
+            'keys'    => $this->clean_keys( $data['keys'] ?? [] ),
+            'revoked' => $this->clean_keys( $data['revoked'] ?? [] ),
+            'version' => isset( $data['version'] ) && is_scalar( $data['version'] ) ? $data['version'] : null,
+        ];
+    }
+
+    /**
+     * Keep only non-empty string keys, trimmed and de-duplicated.
+     *
+     * @param mixed $keys The keys.
+     *
+     * @return array
+     */
+    protected function clean_keys( $keys ): array
+    {
+        if ( ! is_array( $keys ) ) {
+            return [];
+        }
+
+        $keys = array_map( function ( $key ) {
+            return is_string( $key ) ? trim( $key ) : '';
+        }, $keys );
+
+        return array_values( array_unique( array_filter( $keys ) ) );
+    }
+
+    /**
+     * The cache key that flags a key as bad.
+     *
+     * @param string $key The key.
+     *
+     * @return string
+     */
+    protected function bad_key_cache_key( string $key ): string
+    {
+        return 'bad_bible_brains_key_' . md5( $key );
     }
 
     /**
@@ -182,7 +365,7 @@ class BibleBrainsKeys {
      *
      * True when no key is saved in the plugin settings and none is set with
      * the TBP_BIBLE_BRAINS_KEYS constant, so requests use the shared keys
-     * fetched from thebibleplugin.com.
+     * (bundled with the plugin, plus the list from thebibleplugin.com).
      *
      * @return bool
      */
