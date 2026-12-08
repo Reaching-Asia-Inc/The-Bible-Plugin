@@ -52,10 +52,31 @@ class ParatextExtractor extends Extractor
     {
         $base_dir = config( 'services.paratext.uploads_path' );
         $temp_dir = parent::extract( $path_to_zip );
+        if ( !$temp_dir ) {
+            throw new BiblePluginException( 'The ZIP file could not be opened.' );
+        }
+
+        try {
+            return $this->extract_paratext( $path_to_zip, $base_dir, $temp_dir );
+        } finally {
+            // Moved into place on success; anything left is a failed upload.
+            if ( is_dir( $temp_dir ) ) {
+                $this->recursive_remove_directory( $temp_dir );
+            }
+        }
+    }
+
+    /**
+     * Validate an extracted temp folder as a Paratext Bible and move it into
+     * place under a safe folder name.
+     *
+     * @throws BiblePluginException If the contents aren't a Paratext Bible.
+     */
+    protected function extract_paratext( string $path_to_zip, string $base_dir, string $temp_dir ): string
+    {
         $local_files = new FileFinder( $temp_dir );
         if ( ! $this->check( $temp_dir ) ) {
-            $this->recursive_remove_directory( $temp_dir );
-            throw new BiblePluginException( "Invalid Paratext file" );
+            throw new BiblePluginException( 'Invalid Paratext file' );
         }
         $paratext = container()->get( Paratext::class );
         $paratext->set_directory( $temp_dir );
