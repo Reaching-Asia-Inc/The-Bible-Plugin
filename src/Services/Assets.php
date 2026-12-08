@@ -7,8 +7,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 use function CodeZone\Bible\config;
+use function CodeZone\Bible\CodeZone\WpVite\enqueue_asset;
 use function CodeZone\Bible\get_plugin_option;
-use function CodeZone\Bible\Kucrut\Vite\enqueue_asset;
 use function CodeZone\Bible\namespace_string;
 use function CodeZone\Bible\plugin_path;
 
