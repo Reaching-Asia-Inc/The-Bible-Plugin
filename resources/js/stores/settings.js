@@ -1,6 +1,6 @@
 import { atom, computed } from 'nanostores'
 
-const enabledLanguages = window.$tbp?.enabledLanguages || [];
+const enabledLanguages = window.biblePlugin?.enabledLanguages || [];
 
 // Grouping logic to handle cases where same language might have multiple bibles
 export const $availableLanguages = atom([]);

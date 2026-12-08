@@ -9,10 +9,9 @@
  * Author: Reaching Asia
  * Author URI: https://reachingasia.com
  * GitHub Plugin URI: https://github.com/Reaching-Asia-Inc/The-Bible-Plugin
- * Requires at least: 4.7.0
+ * Requires at least: 6.3
  * Requires PHP: 7.4
- * (Requires 4.7+ because of the integration of the REST API at 4.7 and the security requirements of this milestone version.)
- * Tested up to: 5.6
+ * Tested up to: 7.1
  */
 
 use CodeZone\Bible\Dotenv\Dotenv;
@@ -31,7 +30,13 @@ $boot_providers = [
     PluginProvider::class
 ];
 
-if ( file_exists( plugin_dir_path( __FILE__ ) . '/.env' ) ) {
+// A .env file is a development convenience only: it's never loaded on a production site, and the WordPress.org
+// build leaves the Dotenv library out (see .distignore).
+$bible_plugin_is_dev = getenv( 'APP_ENV' ) === 'testing'
+    || ( function_exists( 'wp_get_environment_type' ) && in_array( wp_get_environment_type(), [ 'local', 'development' ], true ) );
+if ( $bible_plugin_is_dev
+    && file_exists( plugin_dir_path( __FILE__ ) . '/.env' )
+    && is_file( __DIR__ . '/vendor-scoped/vlucas/phpdotenv/src/Dotenv.php' ) ) {
     $dotenv = Dotenv::createImmutable( __DIR__ );
     $dotenv->load();
 }

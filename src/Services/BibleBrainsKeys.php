@@ -23,6 +23,8 @@ class BibleBrainsKeys {
         'revoked' => [],
         'version' => null,
     ];
+    const OVERRIDE_CONSTANT = 'BIBLE_PLUGIN_BIBLE_BRAINS_KEYS';
+    const LEGACY_OVERRIDE_CONSTANT = 'TBP_BIBLE_BRAINS_KEYS';
     protected ClientInterface $client;
     protected Cache $cache;
 
@@ -111,11 +113,11 @@ class BibleBrainsKeys {
     }
 
     /**
-     * Returns all keys, in priority order: the TBP_BIBLE_BRAINS_KEYS constant
+     * Returns all keys, in priority order: the BIBLE_PLUGIN_BIBLE_BRAINS_KEYS constant
      * (a comma-separated list, for admins who have keys of their own), then
      * the site's own key, then the shared pool.
      *
-     * @param bool $override Whether to honour the TBP_BIBLE_BRAINS_KEYS constant.
+     * @param bool $override Whether to honour the BIBLE_PLUGIN_BIBLE_BRAINS_KEYS constant.
      *
      * @return array An array of keys.
      */
@@ -139,7 +141,7 @@ class BibleBrainsKeys {
      * Returns a random key, skipping keys marked bad in the last 24 hours.
      * When every key is marked bad, any key is returned so requests still try.
      *
-     * @param bool $override Whether to honour the TBP_BIBLE_BRAINS_KEYS constant.
+     * @param bool $override Whether to honour the BIBLE_PLUGIN_BIBLE_BRAINS_KEYS constant.
      * @param array $except Keys to leave out, such as one that just failed.
      *
      * @return string|null A random key, or null when there are none.
@@ -348,15 +350,21 @@ class BibleBrainsKeys {
     }
 
     /**
-     * Get the override keys.
+     * Get the override keys from the BIBLE_PLUGIN_BIBLE_BRAINS_KEYS constant
+     * (comma-separated), or from TBP_BIBLE_BRAINS_KEYS, its old name.
      *
      * @return array The override keys as an array.
      */
     public function get_override() {
-        return array_filter( explode(
-            ',',
-            defined( 'TBP_BIBLE_BRAINS_KEYS' ) ? constant( 'TBP_BIBLE_BRAINS_KEYS' ) : ''
-        ) );
+        $value = '';
+        foreach ( [ self::OVERRIDE_CONSTANT, self::LEGACY_OVERRIDE_CONSTANT ] as $name ) {
+            if ( defined( $name ) ) {
+                $value = (string) constant( $name );
+                break;
+            }
+        }
+
+        return array_values( array_filter( array_map( 'trim', explode( ',', $value ) ) ) );
     }
 
     /**
@@ -372,7 +380,7 @@ class BibleBrainsKeys {
      * Whether the site is relying on the shared Bible Brains key pool.
      *
      * True when no key is saved in the plugin settings and none is set with
-     * the TBP_BIBLE_BRAINS_KEYS constant, so requests use the shared keys
+     * the BIBLE_PLUGIN_BIBLE_BRAINS_KEYS constant, so requests use the shared keys
      * fetched from thebibleplugin.com.
      *
      * @return bool
@@ -403,7 +411,7 @@ class BibleBrainsKeys {
      * @return string The instructions for the field.
      */
     public function field_instructions() {
-        return $this->is_field_readonly() ? __( 'This field is read-only because the key is set via the TBP_BIBLE_BRAINS_KEYS constant in your wp-config.php file.', 'tbp' ) : '';
+        return $this->is_field_readonly() ? __( 'This field is read-only because the key is set via the BIBLE_PLUGIN_BIBLE_BRAINS_KEYS constant in your wp-config.php file.', 'tbp' ) : '';
     }
 
     /**

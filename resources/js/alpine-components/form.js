@@ -112,8 +112,8 @@ export const form = (props = {}) => {
               if (window.wpApiSettings && window.wpApiSettings.nonce) {
                 return window.wpApiSettings.nonce
               }
-              if (window.$tbp && $tbp.nonce) {
-                return $tbp.nonce
+              if (window.biblePlugin && biblePlugin.nonce) {
+                return biblePlugin.nonce
               }
               const meta = document && document.querySelector ? document.querySelector('meta[name="wp-rest-nonce"]') : null
               if (meta && meta.content) {
@@ -242,6 +242,6 @@ export const form = (props = {}) => {
     }
 }
 
-window.br_form = form
+window.bible_plugin_form = form
 
 export default form

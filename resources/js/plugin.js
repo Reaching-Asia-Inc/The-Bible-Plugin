@@ -61,7 +61,7 @@ import "./web-components/header.js"
 
 import {loaded} from "./helpers.js";
 
-window.tbp = () => {
+window.biblePluginInitPopovers = () => {
     console.log('TBP: Initializing popovers...');
     const links = document.querySelectorAll('a[href^="#tbp"]');
     console.log(`TBP: Found ${links.length} potential links`);
@@ -93,7 +93,7 @@ window.tbp = () => {
 };
 
 loaded(() => {
-    console.log('TBP: Page loaded, checking for cloak and running tbp()');
+    console.log('TBP: Page loaded, checking for cloak and running biblePluginInitPopovers()');
     document.querySelectorAll('.tbp-cloak').forEach((el) => el.classList.remove('tbp-cloak'));
-    window.tbp();
+    window.biblePluginInitPopovers();
 });

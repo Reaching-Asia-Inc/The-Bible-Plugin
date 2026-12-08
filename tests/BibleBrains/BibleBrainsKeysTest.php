@@ -52,7 +52,7 @@ class BibleBrainsKeysTest extends TestCase
     }
 
     /**
-     * A keys service without the TBP_BIBLE_BRAINS_KEYS constant (the test
+     * A keys service without the BIBLE_PLUGIN_BIBLE_BRAINS_KEYS constant (the test
      * environment defines one), unless asked for.
      *
      * @param bool $override Whether the constant is honoured.

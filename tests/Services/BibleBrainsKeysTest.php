@@ -304,11 +304,11 @@ class BibleBrainsKeysTest extends TestCase {
     public function it_returns_override_keys_from_constant() {
         // Mock defined and constant value
         \Patchwork\redefine('defined', function ( $name ) {
-            return $name === 'TBP_BIBLE_BRAINS_KEYS';
+            return $name === 'BIBLE_PLUGIN_BIBLE_BRAINS_KEYS';
         });
 
         \Patchwork\redefine('constant', function ( $name ) {
-            if ( $name === 'TBP_BIBLE_BRAINS_KEYS' ) {
+            if ( $name === 'BIBLE_PLUGIN_BIBLE_BRAINS_KEYS' ) {
                 return 'override-key1,override-key2';
             }
             return constant( $name );
@@ -319,6 +319,24 @@ class BibleBrainsKeysTest extends TestCase {
 
         // Verify the result
         $this->assertEquals( [ 'override-key1', 'override-key2' ], $result );
+    }
+
+    /**
+     * @test
+     */
+    public function it_still_reads_the_old_tbp_constant() {
+        \Patchwork\redefine('defined', function ( $name ) {
+            return $name === 'TBP_BIBLE_BRAINS_KEYS';
+        });
+
+        \Patchwork\redefine('constant', function ( $name ) {
+            if ( $name === 'TBP_BIBLE_BRAINS_KEYS' ) {
+                return 'legacy-key1, legacy-key2';
+            }
+            return constant( $name );
+        });
+
+        $this->assertEquals( [ 'legacy-key1', 'legacy-key2' ], $this->service->get_override() );
     }
 
     /**
@@ -401,7 +419,7 @@ class BibleBrainsKeysTest extends TestCase {
         // Test with readonly field
         $service->method( 'is_field_readonly' )->willReturn( true );
         $this->assertEquals(
-            'This field is read-only because the key is set via the TBP_BIBLE_BRAINS_KEYS constant in your wp-config.php file.',
+            'This field is read-only because the key is set via the BIBLE_PLUGIN_BIBLE_BRAINS_KEYS constant in your wp-config.php file.',
             $service->field_instructions()
         );
 
@@ -444,7 +462,7 @@ class BibleBrainsKeysTest extends TestCase {
     /**
      * Build a partial mock with has_override, has_option and get_option stubbed.
      *
-     * @param bool $override Whether TBP_BIBLE_BRAINS_KEYS is set.
+     * @param bool $override Whether BIBLE_PLUGIN_BIBLE_BRAINS_KEYS is set.
      * @param bool $has_option Whether the key option exists.
      * @param mixed $option The stored option value.
      *
