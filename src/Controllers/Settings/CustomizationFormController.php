@@ -18,7 +18,7 @@ use function CodeZone\Bible\view;
  * Controller handling customization form operations.
  * Manages display and submission of customization settings.
  */
-class CustomizationFomController {
+class CustomizationFormController {
     /**
      * Display the customization settings page.
      *

@@ -2,7 +2,7 @@
 
 namespace Tests\Controllers;
 
-use CodeZone\Bible\Controllers\Settings\CustomizationFomController;
+use CodeZone\Bible\Controllers\Settings\CustomizationFormController;
 use CodeZone\Bible\Requests\Request;
 use CodeZone\Bible\Requests\RequestInterface;
 use CodeZone\Bible\Settings\ColorsSetting;
@@ -17,7 +17,7 @@ use function CodeZone\Bible\get_plugin_option;
 class CustomizationControllerTest extends TestCase
 {
     /**
-     * Test that the CustomizationFomController show method returns the expected view.
+     * Test that the CustomizationFormController show method returns the expected view.
      * @test
      */
     public function it_shows() {
@@ -25,7 +25,7 @@ class CustomizationControllerTest extends TestCase
         $request = $this->createMock( RequestInterface::class );
 
         // Create the controller
-        $controller = new CustomizationFomController();
+        $controller = new CustomizationFormController();
 
         // Call the show method
         $response = $controller->show( $request );
@@ -38,7 +38,7 @@ class CustomizationControllerTest extends TestCase
     }
 
     /**
-     * Test that the CustomizationFomController validates the submission.
+     * Test that the CustomizationFormController validates the submission.
      * @test
      */
     public function it_validates_and_returns_error_if_validation_fails() {
@@ -57,7 +57,7 @@ class CustomizationControllerTest extends TestCase
             ]);
 
         // Create the controller
-        $controller = new CustomizationFomController();
+        $controller = new CustomizationFormController();
 
         // Call the submit method
         $response = $controller->submit( $request );
@@ -70,7 +70,7 @@ class CustomizationControllerTest extends TestCase
     }
 
     /**
-     * Test that the CustomizationFomController saves settings and returns success.
+     * Test that the CustomizationFormController saves settings and returns success.
      * @test
      */
     public function it_saves_customization_settings_and_returns_success() {
@@ -115,7 +115,7 @@ class CustomizationControllerTest extends TestCase
             ]);
 
         // Create the controller
-        $controller = new CustomizationFomController();
+        $controller = new CustomizationFormController();
 
         // Call the submit method
         $response = $controller->submit( $request );

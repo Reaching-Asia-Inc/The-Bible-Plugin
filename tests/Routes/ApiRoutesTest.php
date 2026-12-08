@@ -26,7 +26,7 @@ class ApiRoutesTest extends TestCase
             'CodeZone\Bible\Controllers\ScriptureController',
             'CodeZone\Bible\Controllers\Settings\AdvancedController',
             'CodeZone\Bible\Controllers\Settings\BibleFormController',
-            'CodeZone\Bible\Controllers\Settings\CustomizationFomController'
+            'CodeZone\Bible\Controllers\Settings\CustomizationFormController'
         ];
 
         // Extract the controller classes from the routes
@@ -247,7 +247,7 @@ class ApiRoutesTest extends TestCase
             [
                 'method' => 'POST',
                 'route' => '/customization',
-                'callback' => [ 'CodeZone\Bible\Controllers\Settings\CustomizationFomController', 'submit' ]
+                'callback' => [ 'CodeZone\Bible\Controllers\Settings\CustomizationFormController', 'submit' ]
             ]
         ];
 

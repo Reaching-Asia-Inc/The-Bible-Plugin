@@ -149,13 +149,13 @@ msgid "Visit home"
 msgstr "Visita a casa"
 
 #: src/Controllers/Admin/BibleBrainsFormController.php:100
-#: src/Controllers/Admin/CustomizationFomController.php:73
+#: src/Controllers/Admin/CustomizationFormController.php:73
 msgid "Please complete the required fields."
 msgstr "Por favor, rellene los campos obligatorios."
 
 #: src/Controllers/Admin/BibleBrainsFormController.php:114
 #: src/Controllers/Admin/BibleBrainsFormController.php:161
-#: src/Controllers/Admin/CustomizationFomController.php:86
+#: src/Controllers/Admin/CustomizationFormController.php:86
 msgid "Form could not be submitted."
 msgstr "No se pudo enviar el formulario."
 
@@ -171,11 +171,11 @@ msgstr "No se pudo validar la clave."
 msgid "Invalid."
 msgstr "No válido."
 
-#: src/Controllers/Admin/CustomizationFomController.php:31
+#: src/Controllers/Admin/CustomizationFormController.php:31
 msgid "Light"
 msgstr "Claro"
 
-#: src/Controllers/Admin/CustomizationFomController.php:35
+#: src/Controllers/Admin/CustomizationFormController.php:35
 msgid "Dark"
 msgstr "Oscuro"
 

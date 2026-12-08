@@ -144,13 +144,13 @@ msgid "Visit home"
 msgstr "घर का दौरा करें"
 
 #: src/Controllers/Admin/BibleBrainsFormController.php:100
-#: src/Controllers/Admin/CustomizationFomController.php:73
+#: src/Controllers/Admin/CustomizationFormController.php:73
 msgid "Please complete the required fields."
 msgstr "कृपया आवश्यक फ़ील्ड भरें."
 
 #: src/Controllers/Admin/BibleBrainsFormController.php:114
 #: src/Controllers/Admin/BibleBrainsFormController.php:161
-#: src/Controllers/Admin/CustomizationFomController.php:86
+#: src/Controllers/Admin/CustomizationFormController.php:86
 msgid "Form could not be submitted."
 msgstr "प्रपत्र जमा नहीं किया जा सका."
 
@@ -166,11 +166,11 @@ msgstr "कुंजी को मान्य करने में विफ�
 msgid "Invalid."
 msgstr "अमान्य।"
 
-#: src/Controllers/Admin/CustomizationFomController.php:31
+#: src/Controllers/Admin/CustomizationFormController.php:31
 msgid "Light"
 msgstr "प्रकाश"
 
-#: src/Controllers/Admin/CustomizationFomController.php:35
+#: src/Controllers/Admin/CustomizationFormController.php:35
 msgid "Dark"
 msgstr "अंधेरा"
 
