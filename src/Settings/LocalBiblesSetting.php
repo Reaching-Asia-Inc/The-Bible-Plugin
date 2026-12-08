@@ -2,8 +2,8 @@
 
 namespace CodeZone\Bible\Settings;
 
+use function CodeZone\Bible\config;
 use function CodeZone\Bible\get_plugin_option;
-use function CodeZone\Bible\set_plugin_option;
 
 class LocalBiblesSetting
 {
@@ -127,9 +127,53 @@ class LocalBiblesSetting
     }
 
     /**
-     * Set the option data
+     * The full option name, with the plugin prefix.
+     */
+    public static function option_name(): string {
+        return config( 'options.prefix' ) . '_' . self::OPTION_KEY;
+    }
+
+    /**
+     * Set the option data.
+     *
+     * The list can hold every uploaded Bible's metadata, and it's only needed
+     * when a local Bible is requested, so it's stored with autoload off.
      */
     public function save( array $data ) {
-        return set_plugin_option( self::OPTION_KEY, $data );
+        $name = self::option_name();
+
+        if ( get_option( $name ) === false ) {
+            return add_option( $name, $data, '', false );
+        }
+
+        if ( get_option( $name ) === $data ) {
+            return true;
+        }
+
+        return update_option( $name, $data, false );
+    }
+
+    /**
+     * Turns autoload off for an option saved before save() did, so existing
+     * installs stop loading the list on every request.
+     *
+     * @return bool True if the option exists and is no longer autoloaded.
+     */
+    public static function disable_autoload(): bool {
+        $name = self::option_name();
+        $value = get_option( $name );
+
+        if ( $value === false ) {
+            return false;
+        }
+
+        if ( function_exists( 'wp_set_option_autoload' ) ) {
+            // Returns false when autoload is already off, which is still a success here.
+            wp_set_option_autoload( $name, false );
+            return true;
+        }
+
+        delete_option( $name );
+        return add_option( $name, $value, '', false );
     }
 }
