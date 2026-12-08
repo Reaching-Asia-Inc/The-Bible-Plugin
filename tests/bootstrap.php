@@ -32,7 +32,7 @@ require_once $_tests_dir . '/includes/functions.php';
 function _manually_load_plugin() {
     if ( !empty( $_ENV['TBP_BIBLE_BRAINS_KEYS'] ) ) {
         define(
-            'TBP_BIBLE_BRAINS_KEYS',
+            'BIBLE_PLUGIN_BIBLE_BRAINS_KEYS',
             esc_attr( sanitize_text_field( wp_unslash( $_ENV['TBP_BIBLE_BRAINS_KEYS'] ) ) )
         );
     }

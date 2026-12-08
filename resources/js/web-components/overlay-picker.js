@@ -279,7 +279,7 @@ export class OverlayPicker extends LitElement {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json',
-                'X-WP-Nonce': $tbp.nonce
+                'X-WP-Nonce': biblePlugin.nonce
             }
         })
     }

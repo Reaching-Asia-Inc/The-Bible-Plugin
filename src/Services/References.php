@@ -124,8 +124,11 @@ class References {
 
         // Add space between letters and digits if missing (e.g. John3 -> John 3)
         $reference = preg_replace( '/([a-zA-Z])(\d)/', '$1 $2', $reference );
-        // Add space at start between digit and letters (e.g. 1John -> 1 John)
-        $reference = preg_replace( '/^(\d)([a-zA-Z])/', '$1 $2', $reference );
+        // Add space at start between digit and letters (e.g. 1John -> 1 John),
+        // but leave numbered book codes alone (e.g. 1SA, 2TI, 3JN). A code is a
+        // digit followed by exactly two letters; splitting it ("1 SA") stops it
+        // matching the book's id.
+        $reference = preg_replace( '/^(\d)(?![a-zA-Z]{2}(?:\s|$))([a-zA-Z])/', '$1 $2', $reference );
 
         return $reference;
     }

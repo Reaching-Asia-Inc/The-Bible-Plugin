@@ -1,6 +1,6 @@
 import { atom, computed } from 'nanostores'
 
-const enabledLanguages = window.$tbp?.enabledLanguages || [];
+const enabledLanguages = window.biblePlugin?.enabledLanguages || [];
 
 // Grouping logic to handle cases where same language might have multiple bibles
 export const $availableLanguages = atom([]);
@@ -81,6 +81,11 @@ if (!initialBible || !initialLangConfig?.bibles.find(b => b.value === initialBib
     initialBible = initialLangConfig?.default_bible || initialLangConfig?.bibles[0]?.value || '';
 }
 
+// True when the page pins the reader to one translation (the [tbp-bible]
+// shortcode's lock_translation attribute). The picker is hidden, and the pinned
+// translation is not saved as the reader's preference for other pages.
+export const $translationLocked = atom(false);
+
 export const $selectedLanguage = atom(initialLangConfig?.value || '');
 export const $selectedBible = atom(initialBible);
 
@@ -99,7 +104,9 @@ export const setSelectedCombined = (value) => {
 
 // Update available bibles when language changes
 $selectedLanguage.subscribe(langValue => {
-    localStorage.setItem('tbp_language', langValue);
+    if (!$translationLocked.get()) {
+        localStorage.setItem('tbp_language', langValue);
+    }
     const langConfig = groupedLanguages.find(l => l.value === langValue);
     const bibles = langConfig?.bibles || [];
     $availableBibles.set(bibles);
@@ -111,7 +118,45 @@ $selectedLanguage.subscribe(langValue => {
 });
 
 $selectedBible.subscribe(value => {
-    if (value) {
+    if (value && !$translationLocked.get()) {
         localStorage.setItem('tbp_bible', value);
     }
 });
+
+/**
+ * Point the reader at a page's chosen translation.
+ *
+ * With only a bible, its language is looked up from the enabled languages. With
+ * neither, the site's default language and Bible are used. When `lock` is true
+ * the reader stays on that translation: the picker is hidden and the choice is
+ * not saved as the reader's preference.
+ */
+export const setPageTranslation = ({language = '', bible = '', lock = false} = {}) => {
+    if (lock) {
+        $translationLocked.set(true);
+    }
+
+    if (!language && bible) {
+        language = groupedLanguages.find(l => l.bibles.find(b => b.value === bible))?.value || '';
+    }
+
+    if (!language && !bible) {
+        if (!lock) {
+            return;
+        }
+        language = defaultLangConfig?.value || '';
+    }
+
+    if (language) {
+        $selectedLanguage.set(language);
+    }
+
+    if (!bible && lock) {
+        const langConfig = groupedLanguages.find(l => l.value === $selectedLanguage.get());
+        bible = langConfig?.default_bible || langConfig?.bibles[0]?.value || '';
+    }
+
+    if (bible) {
+        $selectedBible.set(bible);
+    }
+}

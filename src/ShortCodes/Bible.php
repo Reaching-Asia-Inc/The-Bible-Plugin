@@ -66,9 +66,15 @@ class Bible {
 		}
 
 		$attributes = shortcode_atts( [
-			'reference' => 'John 1',
+			'reference'        => 'John 1',
+			'language'         => '',
+			'bible'            => '',
+			'lock_translation' => false,
 		], cast_bool_values( $attributes ) );
-        ;
+
+		// Accept lock_translation="true", "1", "yes" or "on".
+		$attributes['lock_translation'] = filter_var( $attributes['lock_translation'], FILTER_VALIDATE_BOOLEAN );
+
 		if ( $this->request->has( 'reference' ) ) {
 			$attributes['reference'] = $this->request->get( 'reference' );
 		}

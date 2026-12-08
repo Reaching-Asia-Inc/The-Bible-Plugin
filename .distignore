@@ -1,0 +1,76 @@
+# Files left out of the WordPress.org build (bin/build-wporg.sh, rsync --exclude-from).
+# A leading / anchors a pattern to the plugin root; anything else matches at any depth.
+# vite.config.js and bin/setup-scoper.sh ship on purpose, so the minified dist/ can be rebuilt (WP.org guideline 4).
+
+# VCS, CI, editors, assistants
+/.git
+.github
+/.claude
+/.deepsec
+/.idea
+/.vscode
+.editorconfig
+.gitignore
+.gitattributes
+/.distignore
+.DS_Store
+
+# Environment and secrets (the Dotenv loader only runs when a .env exists)
+.env
+.env.*
+/.secrets
+
+# Tests, test config and fixtures, including inside vendor-scoped
+tests/
+/.phpunit.cache
+/.phpunit.result.cache
+phpunit.xml
+phpunit.xml.dist
+/patchwork.json
+phpcs.xml
+
+# Dev tooling and scripts (keep bin/setup-scoper.sh)
+/bin/install-wp-tests.sh
+/bin/test-for-syntax-errors.sh
+/bin/test-phpcs.sh
+/bin/version.sh
+/bin/build-wporg.sh
+/scripts
+/ddev
+/develop.svn.wordpress.org
+/node_modules
+/vendor-scoped/bin
+/vendor-scoped/gettext/languages/bin
+# phpdotenv and its dependencies are only used to load a development .env
+/vendor-scoped/vlucas
+/vendor-scoped/phpoption
+/vendor-scoped/graham-campbell
+/vendor-scoped/kucrut/vite-for-wp/types
+
+# Package manifests and locks, build configs
+/composer.json
+composer.lock
+/composer.scoped.json
+/composer.scoped.lock
+package.json
+package-lock.json
+/package.xml
+/babel.config.json
+/scoper.custom.php
+
+# Source maps
+*.map
+
+# Docs and project files not meant for the zip
+/README.md
+/bible.md
+/SHORTCODE-DOCUMENTATION.md
+/The Bible Plugin SRS.pdf
+/mysite.sql.gz
+/a11y-report
+/zap-report
+/security-report
+
+# Build output
+/build
+/bible-plugin.zip

@@ -120,6 +120,50 @@ class BibleTest extends TestCase
     /**
      * @test
      */
+    public function it_passes_the_page_translation_to_the_reader()
+    {
+        $bible = new Bible( $this->createMock( Assets::class ), $this->createMock( Request::class ) );
+
+        $result = $bible->render( [
+            'language'         => 'eng',
+            'bible'            => 'ENGESV',
+            'lock_translation' => 'true',
+        ] );
+
+        $this->assertStringContainsString( 'language="eng"', $result );
+        $this->assertStringContainsString( 'bible="ENGESV"', $result );
+        $this->assertStringContainsString( 'lock-translation', $result );
+    }
+
+    /**
+     * @test
+     */
+    public function it_accepts_yes_and_1_for_lock_translation()
+    {
+        $bible = new Bible( $this->createMock( Assets::class ), $this->createMock( Request::class ) );
+
+        $this->assertStringContainsString( 'lock-translation', $bible->render( [ 'lock_translation' => 'yes' ] ) );
+        $this->assertStringContainsString( 'lock-translation', $bible->render( [ 'lock_translation' => '1' ] ) );
+    }
+
+    /**
+     * @test
+     */
+    public function it_leaves_the_translation_unlocked_by_default()
+    {
+        $bible = new Bible( $this->createMock( Assets::class ), $this->createMock( Request::class ) );
+
+        $result = $bible->render( [] );
+
+        $this->assertStringNotContainsString( 'lock-translation', $result );
+        $this->assertStringNotContainsString( 'language=', $result );
+        $this->assertStringNotContainsString( 'bible=', $result );
+        $this->assertStringNotContainsString( 'lock-translation', $bible->render( [ 'lock_translation' => 'false' ] ) );
+    }
+
+    /**
+     * @test
+     */
     public function it_enqueues_scripts_when_shortcode_is_used()
     {
         // Create mock dependencies

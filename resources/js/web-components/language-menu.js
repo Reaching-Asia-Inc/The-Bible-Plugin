@@ -54,9 +54,7 @@ export class LanguageMenu extends TBPElement {
         try {
             const possibleGlobals = [
                 // common global placements
-                (window.tbp && window.tbp.languages),
-                (window._tbp && window._tbp.languages),
-                window.tbp_languages
+                (window.biblePlugin && window.biblePlugin.languages)
             ].filter(Boolean)[0];
 
             let raw = possibleGlobals;

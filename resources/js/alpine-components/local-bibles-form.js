@@ -4,13 +4,13 @@
  */
 import form from "./form.js";
 
-window.br_local_bibles_form = function(initial = {}) {
+window.bible_plugin_local_bibles_form = function(initial = {}) {
     return {
         ...form(),
         bibles: initial.bibles || {},
         nonce: initial.nonce || '',
         actionBase: initial.actionBase || '', // legacy; no longer used for REST
-        restBase: initial.restBase || (window.$tbp && $tbp.apiUrl ? $tbp.apiUrl : ''),
+        restBase: initial.restBase || (window.biblePlugin && biblePlugin.apiUrl ? biblePlugin.apiUrl : ''),
         notice: { message: '', type: 'info' },
         messages: {
             upload_success: 'Upload successful.',

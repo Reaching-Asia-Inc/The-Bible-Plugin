@@ -38,8 +38,11 @@ jobs:
       - name: Package release
         run: |
           mkdir bible-plugin
-          cp -r bible-plugin.php config dist includes languages resources routes src vendor vendor-scoped composer.json composer.lock composer.scoped.json composer.scoped.lock LICENSE package.json package-lock.json bible-plugin/
+          cp -r bible-plugin.php config dist languages resources routes src vendor vendor-scoped composer.json composer.lock composer.scoped.json composer.scoped.lock LICENSE package.json package-lock.json bible-plugin/
           zip -r bible-plugin.zip bible-plugin
+
+      - name: Build the WordPress.org zip
+        run: ./bin/build-wporg.sh
 
       - name: Create Release
         id: create_release
@@ -61,4 +64,14 @@ jobs:
           upload_url: ${{ steps.create_release.outputs.upload_url }} # This pulls from the CREATE RELEASE step above, referencing it's ID to get its outputs object, which include a `upload_url`. See this blog post for more info: https://jasonet.co/posts/new-features-of-github-actions/#passing-data-to-future-steps
           asset_path: ./bible-plugin.zip
           asset_name: bible-plugin.zip
+          asset_content_type: application/zip
+
+      - name: Upload WordPress.org zip
+        uses: actions/upload-release-asset@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          upload_url: ${{ steps.create_release.outputs.upload_url }}
+          asset_path: ./build/bible-plugin.zip
+          asset_name: bible-plugin-wporg.zip
           asset_content_type: application/zip
