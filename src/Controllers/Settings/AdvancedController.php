@@ -93,6 +93,8 @@ class AdvancedController
             );
         }
 
+        $keys->forget_failures();
+
         return [
             'success' => true
         ];
@@ -124,6 +126,8 @@ class AdvancedController
                 __( 'Unable to remove key.', 'bible-plugin' )
             );
         }
+
+        $keys->forget_failures();
 
         return [ 'success' => true ];
     }

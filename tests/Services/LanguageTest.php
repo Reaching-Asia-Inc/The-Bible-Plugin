@@ -110,13 +110,6 @@ class LanguageTest extends TestCase
             'media_types' => 'text,audio-video,video',
             'source' => 'bible-brains',
             'default_bible' => 'ENGESV',
-            'bible_name' => 'English Standard Version®',
-            'bibles_data' => [
-                [
-                    'id' => 'ENGESV',
-                    'name' => 'English Standard Version®',
-                ]
-            ],
         ];
 
         // Assert that the result is the expected language config
@@ -185,13 +178,6 @@ class LanguageTest extends TestCase
             'media_types' => 'text,audio-video,video',
             'source' => 'bible-brains',
             'default_bible' => 'ENGESV',
-            'bible_name' => 'English Standard Version®',
-            'bibles_data' => [
-                [
-                    'id' => 'ENGESV',
-                    'name' => 'English Standard Version®',
-                ]
-            ],
         ];
 
         // Assert that the result is the default language config
@@ -458,13 +444,6 @@ class LanguageTest extends TestCase
             'code' => 'eng',
             'media_types' => 'text,audio-video,video',
             'source' => 'bible-brains',
-            'bible_name' => 'English Standard Version®',
-            'bibles_data' => [
-                [
-                    'id' => 'ENGESV',
-                    'name' => 'English Standard Version®',
-                ]
-            ],
         ];
 
         // Assert that the result is the first language in the config
@@ -561,13 +540,6 @@ class LanguageTest extends TestCase
             'media_types' => 'text,audio-video,video',
             'source' => 'bible-brains',
             'default_bible' => 'ENGESV',
-            'bible_name' => 'English Standard Version®',
-            'bibles_data' => [
-                [
-                    'id' => 'ENGESV',
-                    'name' => 'English Standard Version®',
-                ]
-            ],
         ];
 
         // Assert that the result is the default language
@@ -599,5 +571,89 @@ class LanguageTest extends TestCase
 
         // Test with empty array
         $this->assertEquals( 'auto', $locale->guess_text_direction( [] ) );
+    }
+
+    /**
+     * @test
+     */
+    public function reading_languages_makes_no_remote_calls_and_no_writes()
+    {
+        $options = $this->createMock( OptionsInterface::class );
+        $options->method( 'get' )
+            ->with( 'languages', null, true )
+            ->willReturn( [
+                [
+                    'value'  => 'eng',
+                    'bibles' => 'ENGESV',
+                ]
+            ] );
+        $options->expects( $this->never() )->method( 'set' );
+
+        $aggregator = $this->createMock( LanguageAggregator::class );
+        $aggregator->expects( $this->never() )->method( 'find' );
+
+        $language = new LanguagesSetting( container()->get( Locale::class ), $options, $aggregator );
+
+        $this->assertEquals( [
+            [
+                'value'  => 'eng',
+                'bibles' => [ 'ENGESV' ],
+            ]
+        ], $language->all() );
+    }
+
+    /**
+     * @test
+     */
+    public function saving_languages_hydrates_them()
+    {
+        $language = container()->get( LanguagesSetting::class );
+
+        $language->save( [
+            [
+                'value'      => '6414',
+                'itemText'   => 'English',
+                'bibles'     => 'ENGESV',
+                'is_default' => true,
+            ]
+        ] );
+
+        $stored = get_option( 'bible_plugin_languages' );
+
+        $this->assertEquals( [ 'ENGESV' ], $stored[0]['bibles'] );
+        $this->assertEquals( 'ENGESV', $stored[0]['default_bible'] );
+        $this->assertEquals( 'English Standard Version®', $stored[0]['bible_name'] );
+    }
+
+    /**
+     * @test
+     */
+    public function saving_unchanged_languages_reports_success()
+    {
+        $language = container()->get( LanguagesSetting::class );
+
+        $items = [
+            [
+                'value'      => '6414',
+                'itemText'   => 'English',
+                'bibles'     => 'ENGESV',
+                'is_default' => true,
+            ]
+        ];
+
+        $this->assertTrue( $language->save( $items ) );
+        $this->assertTrue( $language->save( get_option( 'bible_plugin_languages' ) ) );
+    }
+
+    /**
+     * @test
+     */
+    public function translation_languages_come_from_the_mo_file_names()
+    {
+        $languages = container()->get( Translations::class )->languages();
+
+        foreach ( [ 'ar', 'es', 'es_mx', 'hi', 'my', 'th', 'ur', 'vi', 'en-us', 'en' ] as $expected ) {
+            $this->assertContains( $expected, $languages );
+        }
     }
 }

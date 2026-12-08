@@ -24,7 +24,8 @@
     ],
     "lint": "phpcs",
     "lint:fix": "phpcbf",
-    "version": "bin/version.sh"
+    "version": "bin/version.sh",
+    "i18n:mo": "wp i18n make-mo languages"
   },
   "require": {
     "php": "^7.4",

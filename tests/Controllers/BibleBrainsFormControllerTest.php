@@ -96,12 +96,18 @@ class BibleBrainsFormControllerTest extends TestCase
                 'media_types'   => 'audio,video,text',
                 'is_default'    => 1,
                 'default_bible' => 'ENGKJV',
-                'id'            => null,
-                'code'          => null,
-                'source'        => null,
+                // Saving hydrates the language from Bible Brains (M8: hydration
+                // moved from read time to save time).
+                'id'            => 17045,
+                'code'          => 'eng',
+                'source'        => 'bible-brains',
+                'bible_name'    => 'King James Version',
             ]
         ];
 
+        $this->assertCount( 1, $saved_languages );
+        $this->assertArrayHasKey( 'bibles_data', $saved_languages[0] );
+        unset( $saved_languages[0]['bibles_data'] );
         $this->assertEquals( $expected_languages, $saved_languages );
     }
 
