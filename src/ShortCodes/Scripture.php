@@ -23,7 +23,7 @@ use function CodeZone\Bible\view;
  * It registers the shortcode 'tbp_scripture' and maps it to the `render` method of the current object.
  * The `render` method processes the shortcode attributes, retrieves the scripture data, and renders the output.
  *
- * @package YourPackage
+ * @package CodeZone\Bible
  */
 class Scripture {
 	/**
