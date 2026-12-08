@@ -165,7 +165,7 @@ class Scripture {
 			'fileset_type' => $fileset['type'] ?? "",
 			'attributes'   => $attributes,
 			'content'      => $content,
-            'direction'    => $result['bible']['alphabet']['direction'] ?? "rtl",
+            'direction'    => $result['bible']['alphabet']['direction'] ?? "ltr",
 			"reference"    => [
 				"verse_start" => $result["verse_start"] ?? "",
 				"verse_end"   => $result["verse_end"] ?? "",
