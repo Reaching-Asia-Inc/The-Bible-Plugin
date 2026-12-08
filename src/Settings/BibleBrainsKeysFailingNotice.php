@@ -18,8 +18,8 @@ use function CodeZone\Bible\container;
  */
 class BibleBrainsKeysFailingNotice
 {
-    const DISMISS_ACTION = 'tbp_dismiss_bible_brains_keys_failing_notice';
-    const USER_META_KEY = 'tbp_dismissed_bible_brains_keys_failing_notice';
+    const DISMISS_ACTION = 'bible_plugin_dismiss_bible_brains_keys_failing_notice';
+    const USER_META_KEY = 'bible_plugin_dismissed_bible_brains_keys_failing_notice';
 
     /**
      * Register the hooks.
