@@ -148,7 +148,7 @@ class ScriptureControllerTest extends TestCase
         $request = $this->getMockBuilder( Request::class )
             ->onlyMethods( [ 'all_get' ] )
             ->getMock();
-        $request->method( 'all_get' )->willReturn( [
+        $request->expects( $this->any() )->method( 'all_get' )->willReturn( [
             'reference' => 'John 3:16',
             'video'     => false,
         ] );

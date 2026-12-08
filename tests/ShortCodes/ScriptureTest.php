@@ -359,8 +359,10 @@ class ScriptureTest extends TestCase
         $this->assertStringContainsString( '<tbp-content', $result );
         $this->assertStringNotContainsString( 'onfocus="alert(1)"', $result );
         $this->assertStringNotContainsString( "onfocus='alert(2)'", $result );
-        $this->assertStringNotContainsString( 'autofocus=', $result );
+        $this->assertStringNotContainsString( 'autofocus="', $result );
+        $this->assertStringNotContainsString( "autofocus='", $result );
         $this->assertStringNotContainsString( '<script>alert(3)', $result );
+        $this->assertStringContainsString( 'language="x&quot; onfocus=&quot;alert(1)&quot;', $result );
     }
 
     /**
