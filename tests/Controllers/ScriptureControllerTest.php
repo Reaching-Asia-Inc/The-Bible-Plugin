@@ -3,8 +3,12 @@
 namespace Tests\Controllers;
 
 use CodeZone\Bible\Controllers\ScriptureController;
+use CodeZone\Bible\League\Container\Container;
 use CodeZone\Bible\Requests\Request;
+use CodeZone\Bible\Services\Scripture;
 use Tests\TestCase;
+use function CodeZone\Bible\container;
+use function Patchwork\redefine;
 
 /**
  * @group controllers
@@ -108,5 +112,53 @@ class ScriptureControllerTest extends TestCase
         $this->assertArrayHasKey( 'code', $response );
         $this->assertArrayHasKey( 'error', $response );
         $this->assertEquals( 500, $response['code'] );
+    }
+
+    /**
+     * H2 regression: a failed Bible Brains request must not hand the API key
+     * or the upstream URL to the visitor in the REST response.
+     *
+     * @test
+     */
+    public function it_never_returns_the_api_key_or_upstream_url_in_errors()
+    {
+        $scripture = $this->getMockBuilder( Scripture::class )
+            ->disableOriginalConstructor()
+            ->onlyMethods( [ 'by_reference' ] )
+            ->getMock();
+        $scripture->method( 'by_reference' )->willThrowException( new \Exception(
+            'Client error: `GET https://4.dbt.io/api/bibles/filesets/ENGKJVN_ET/JHN/3?key=secret-test-key-123&v=4` resulted in a `404 Not Found`',
+            404
+        ) );
+
+        // Serve the failing Scripture service; everything else comes from the
+        // real container.
+        $real = container();
+        $mock = $this->getMockBuilder( Container::class )
+            ->disableOriginalConstructor()
+            ->onlyMethods( [ 'get' ] )
+            ->getMock();
+        $mock->method( 'get' )->willReturnCallback( function ( $id ) use ( $real, $scripture ) {
+            return $id === Scripture::class ? $scripture : $real->get( $id );
+        } );
+        redefine( 'CodeZone\Bible\container', function () use ( $mock ) {
+            return $mock;
+        } );
+
+        $request = $this->getMockBuilder( Request::class )
+            ->onlyMethods( [ 'all_get' ] )
+            ->getMock();
+        $request->method( 'all_get' )->willReturn( [
+            'reference' => 'John 3:16',
+            'video'     => false,
+        ] );
+
+        $response = ( new ScriptureController() )->index( $request );
+        $json     = wp_json_encode( $response );
+
+        $this->assertEquals( 500, $response['code'] );
+        $this->assertStringNotContainsString( 'secret-test-key-123', $json );
+        $this->assertStringNotContainsString( 'key=', $json );
+        $this->assertStringNotContainsString( 'dbt.io', $json );
     }
 }
