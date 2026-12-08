@@ -33,6 +33,18 @@ $this->layout( 'layouts/settings', compact( 'tab' ) );
 
         <?php $this->insert( 'partials/alerts' ); ?>
 
+        <?php if ( ! empty( $fields['bible_brains_key_shared_pool'] ) ) : ?>
+            <div class="tbp-form-group">
+                <sp-help-text size="m" variant="neutral">
+                    <strong><?php esc_html_e( 'Your site is using the shared key pool.', 'bible-plugin' ); ?></strong>
+                    <?php esc_html_e( 'Shared keys have usage limits that every site using them counts against, so Scripture may load slowly or stop loading when the pool is busy. A free key of your own keeps your site independent.', 'bible-plugin' ); ?>
+                    <sp-link href="https://4.dbt.io/api_key/request" target="_blank">
+                        <?php esc_html_e( 'Request a free key, then paste it below.', 'bible-plugin' ); ?>
+                    </sp-link>
+                </sp-help-text>
+            </div>
+        <?php endif; ?>
+
         <div class="tbp-form-group">
             <sp-field-group>
                 <sp-field-label

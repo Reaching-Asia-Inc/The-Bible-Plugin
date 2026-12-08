@@ -6,6 +6,7 @@ use CodeZone\Bible\League\Container\Exception\NotFoundException;
 use CodeZone\Bible\League\Container\ServiceProvider\AbstractServiceProvider;
 use CodeZone\Bible\League\Container\ServiceProvider\BootableServiceProviderInterface;
 use CodeZone\Bible\Psr\Container\ContainerExceptionInterface;
+use CodeZone\Bible\Settings\BibleBrainsKeyNotice;
 use CodeZone\Bible\Settings\Settings;
 use function CodeZone\Bible\config;
 
@@ -29,7 +30,8 @@ class SettingsProvider extends AbstractServiceProvider implements BootableServic
     public function provides( string $id ): bool
     {
         return in_array( $id, [
-            Settings::class
+            Settings::class,
+            BibleBrainsKeyNotice::class,
         ] );
     }
 
@@ -45,6 +47,13 @@ class SettingsProvider extends AbstractServiceProvider implements BootableServic
             return new Settings();
         } );
         $this->getContainer()->get( Settings::class );
+
+        if ( is_admin() ) {
+            $this->getContainer()->addShared( BibleBrainsKeyNotice::class, function () {
+                return new BibleBrainsKeyNotice();
+            } );
+            $this->getContainer()->get( BibleBrainsKeyNotice::class );
+        }
     }
 
     /**
