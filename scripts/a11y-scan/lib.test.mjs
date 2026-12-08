@@ -18,10 +18,10 @@ const componentRules = [
   { name: "Page content", selector: "main" },
 ]
 
-test("topSelector takes the outermost element of iframe and shadow DOM chains", () => {
+test("topSelector stops at an iframe but keeps a shadow DOM chain whole", () => {
   assert.equal(topSelector(["#a"]), "#a")
   assert.equal(topSelector(["iframe", "#inner"]), "iframe")
-  assert.equal(topSelector([["#host", "#inner"]]), "#host")
+  assert.deepEqual(topSelector([["#host", "#inner"]]), ["#host", "#inner"])
 })
 
 test("parseSitemap reads urlsets and sitemap indexes", () => {
@@ -61,6 +61,30 @@ test("attributeInPage names the owning component with the configured rules", () 
       "Unknown (element not found)",
       "Unknown (element not found)",
     ])
+  } finally {
+    delete global.document
+  }
+})
+
+test("attributeInPage follows shadow DOM chains to the deepest component", () => {
+  const { window } = new JSDOM("<body><tbp-bible id=\"host\"></tbp-bible></body>")
+  const doc = window.document
+  const outer = doc.getElementById("host").attachShadow({ mode: "open" })
+  outer.innerHTML = '<tbp-header><button id="menu">Menu</button></tbp-header><tbp-reader id="reader"></tbp-reader>'
+  const inner = outer.getElementById("reader").attachShadow({ mode: "open" })
+  inner.innerHTML = '<p id="verse">Text</p>'
+  const rules = [
+    { name: "Bible reader (tbp-bible)", selector: "tbp-bible" },
+    { name: "Reader header (tbp-header)", selector: "tbp-header" },
+    { name: "Reader (tbp-reader)", selector: "tbp-reader" },
+  ]
+  global.document = doc
+  try {
+    const names = attributeInPage({
+      selectors: ["#host", ["#host", "#menu"], ["#host", "#reader", "#verse"], ["#host", "#missing"]],
+      rules,
+    })
+    assert.deepEqual(names, ["Bible reader (tbp-bible)", "Reader header (tbp-header)", "Reader (tbp-reader)", "Unknown (element not found)"])
   } finally {
     delete global.document
   }

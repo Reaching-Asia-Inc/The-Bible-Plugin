@@ -14,49 +14,65 @@ export function parseSitemap(xml) {
   return { isIndex: /<sitemapindex[\s>]/i.test(xml), urls }
 }
 
-// The selector for the element in the top document that a node lives in. axe gives a chain for iframes and
-// shadow DOM; attributing by the outermost element (the iframe or the shadow host) is what we can trace to a component.
+// The selector chain for the element in the top document that a node lives in. axe gives a chain for iframes and
+// shadow DOM. An iframe boundary can't be crossed from the top document, so the iframe itself is the answer.
+// A shadow DOM chain (an array of selectors, one per shadow root) is kept whole: attributeInPage walks it down to the
+// deepest element, so the components nested inside a shadow root (tbp-header, tbp-reader...) are told apart.
 export function topSelector(target) {
-  const first = Array.isArray(target) ? target[0] : target
-  return Array.isArray(first) ? first[0] : first
+  return Array.isArray(target) ? target[0] : target
 }
 
-// Runs in the browser: names the component each selector belongs to. The nearest ancestor with data-component
-// wins; otherwise the nearest ancestor matching one of the configured rules; otherwise the page section it's in.
+// Runs in the browser: names the component each selector (or shadow DOM selector chain) belongs to. The nearest
+// ancestor with data-component wins; otherwise the nearest ancestor matching one of the configured rules; otherwise
+// the page section it's in. Ancestors are followed out of shadow roots into their hosts.
 // Kept free of closures so Playwright can serialize it.
 export function attributeInPage({ selectors, rules }) {
   const render = (template, el) => template.replace(/\{(\w+)\}/g, (_, attr) => el.getAttribute(attr) || "")
-  return selectors.map((selector) => {
-    let el = null
-    try {
-      el = document.querySelector(selector)
-    } catch {
-      el = null
-    }
-    if (!el) return "Unknown (element not found)"
-    const tagged = el.closest("[data-component]")
-    let best = null
-    let bestDepth = Infinity
-    for (const rule of rules) {
-      let match = null
+  const parentOf = (node) => {
+    if (node.parentElement) return node.parentElement
+    const root = node.getRootNode()
+    return root && root.host ? root.host : null
+  }
+  // Nearest ancestor-or-self matching the selector, and how many steps up it is.
+  const closest = (el, selector) => {
+    let depth = 0
+    for (let node = el; node; node = parentOf(node)) {
+      let hit = false
       try {
-        match = el.closest(rule.selector)
+        hit = node.matches(selector)
       } catch {
-        match = null
+        hit = false
       }
-      if (!match) continue
-      let depth = 0
-      for (let node = el; node && node !== match; node = node.parentElement) depth++
-      if (depth < bestDepth) {
-        best = { rule, match }
-        bestDepth = depth
+      if (hit) return { match: node, depth }
+      depth++
+    }
+    return null
+  }
+  const resolve = (selector) => {
+    const chain = Array.isArray(selector) ? selector : [selector]
+    let root = document
+    let el = null
+    for (const part of chain) {
+      try {
+        el = root.querySelector(part)
+      } catch {
+        return null
       }
+      if (!el) return null
+      root = el.shadowRoot || el
     }
-    if (tagged) {
-      let taggedDepth = 0
-      for (let node = el; node && node !== tagged; node = node.parentElement) taggedDepth++
-      if (taggedDepth <= bestDepth) return tagged.getAttribute("data-component")
+    return el
+  }
+  return selectors.map((selector) => {
+    const el = resolve(selector)
+    if (!el) return "Unknown (element not found)"
+    const tagged = closest(el, "[data-component]")
+    let best = null
+    for (const rule of rules) {
+      const found = closest(el, rule.selector)
+      if (found && (!best || found.depth < best.depth)) best = { rule, ...found }
     }
+    if (tagged && (!best || tagged.depth <= best.depth)) return tagged.match.getAttribute("data-component")
     if (best) return render(best.rule.name, best.match).trim() || best.rule.name.replace(/\s*\{\w+\}/g, "")
     return "Page content (unattributed)"
   })
