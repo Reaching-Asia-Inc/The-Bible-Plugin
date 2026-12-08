@@ -23,7 +23,7 @@ class LocalBiblesControllerTest extends TestCase
         $request = $this->getMockBuilder( Request::class )
             ->onlyMethods( [ 'all_get' ] )
             ->getMock();
-        $request->method( 'all_get' )->willReturn( [
+        $request->expects( $this->any() )->method( 'all_get' )->willReturn( [
             'file_name' => $file_name,
             'file_data' => base64_encode( $binary ),
         ] );

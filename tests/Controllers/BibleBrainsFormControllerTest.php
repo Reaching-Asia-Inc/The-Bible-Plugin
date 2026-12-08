@@ -126,7 +126,7 @@ class BibleBrainsFormControllerTest extends TestCase
         $request = $this->getMockBuilder( Request::class )
             ->onlyMethods( [ 'all_get' ] )
             ->getMock();
-        $request->method( 'all_get' )->willReturn( [ 'languages' => $languages ] );
+        $request->expects( $this->any() )->method( 'all_get' )->willReturn( [ 'languages' => $languages ] );
 
         $controller = new BibleFormController();
         $first = $controller->submit( $request );
