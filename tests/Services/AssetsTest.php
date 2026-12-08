@@ -154,10 +154,10 @@ class AssetsTest extends TestCase {
             return true;
         });
 
-        // Mock wp_enqueue_style
-        $wp_enqueue_style_called = false;
-        \Patchwork\redefine('wp_enqueue_style', function () use ( &$wp_enqueue_style_called ) {
-            $wp_enqueue_style_called = true;
+        // Record any stylesheet enqueued outside the Vite bundle
+        $enqueued_style_urls = [];
+        \Patchwork\redefine('wp_enqueue_style', function ( $handle, $src = '' ) use ( &$enqueued_style_urls ) {
+            $enqueued_style_urls[] = $src;
             return true;
         });
 
@@ -167,7 +167,11 @@ class AssetsTest extends TestCase {
         // Verify the functions were called
         $this->assertTrue( $enqueue_asset_called );
         $this->assertTrue( $wp_localize_script_called );
-        $this->assertTrue( $wp_enqueue_style_called );
+
+        // Plyr's CSS is bundled, so nothing is loaded from a CDN
+        foreach ( $enqueued_style_urls as $url ) {
+            $this->assertStringNotContainsString( 'cdn.plyr.io', (string) $url );
+        }
     }
 
     /**
