@@ -229,7 +229,7 @@ class RestApiTest extends TestCase {
         // Create a mock controller that throws an exception
         $controller = $this->createMock( TestControllerInterface::class );
         $controller->method( 'index' )
-            ->willThrowException( new BiblePluginException( 'Test exception', 400 ) );
+            ->willThrowException( new BiblePluginException( 'HTTP request failed: GET https://4.dbt.io/api/bibles?key=leaked-key', 400 ) );
 
         // Mock container to return the mock controller
         \Patchwork\redefine('CodeZone\Bible\container', function () use ( $controller ) {
@@ -283,12 +283,16 @@ class RestApiTest extends TestCase {
             return $text;
         } );
 
-        // Expect our paratext exception
-        $this->expectException( \Exception::class );
-        $this->expectExceptionMessage( 'Test exception' );
-
-        // Call the callback
-        $callback( $wp_request );
+        // Visitors get a generic message: the exception's own message (which
+        // carries the upstream URL and API key) never reaches them.
+        try {
+            $callback( $wp_request );
+            $this->fail( 'Expected wp_die to be called' );
+        } catch ( \Exception $e ) {
+            $this->assertStringContainsString( 'Scripture could not be loaded', $e->getMessage() );
+            $this->assertStringNotContainsString( 'key=', $e->getMessage() );
+            $this->assertStringNotContainsString( 'leaked-key', $e->getMessage() );
+        }
     }
 
     /**

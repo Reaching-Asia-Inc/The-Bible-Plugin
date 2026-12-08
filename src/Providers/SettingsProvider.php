@@ -9,19 +9,13 @@ use CodeZone\Bible\Psr\Container\ContainerExceptionInterface;
 use CodeZone\Bible\Settings\BibleBrainsKeyNotice;
 use CodeZone\Bible\Settings\BibleBrainsKeysFailingNotice;
 use CodeZone\Bible\Settings\Settings;
-use function CodeZone\Bible\config;
 
 /**
  * Class SettingsProvider
  *
- * This class is responsible for providing admin services and loading necessary plugins using the TGM Plugin Activation library.
+ * This class is responsible for providing the admin settings services.
  */
 class SettingsProvider extends AbstractServiceProvider implements BootableServiceProviderInterface {
-    public function __construct()
-    {
-        add_action( 'wp_loaded', [ $this, 'wp_loaded' ] );
-    }
-
     /**
      * Provide the services that this provider is responsible for.
      *
@@ -71,18 +65,5 @@ class SettingsProvider extends AbstractServiceProvider implements BootableServic
      */
     public function register(): void
     {
-    }
-
-    /**
-     * Loads the necessary plugins using the TGM Plugin Activation library.
-     *
-     * This function should be called on the `wp_loaded` action hook
-     * to ensure that all required plugins are properly loaded.
-     *
-     * @return void
-     */
-    public function wp_loaded(): void
-    {
-        tgmpa( config()->get( 'services.tgmpa.plugins' ), config()->get( 'services.tgmpa.config' ) );
     }
 }

@@ -64,6 +64,19 @@ class BibleBrainsMiddleware
     }
 
     /**
+     * Whether the URI points at the Bible Brains API host.
+     *
+     * @param \CodeZone\Bible\Psr\Http\Message\UriInterface $uri The resolved request URI.
+     * @return bool
+     */
+    protected function is_api_host( $uri ): bool
+    {
+        $api_host = ( new Uri( $this->base_url ) )->getHost();
+
+        return strtolower( $uri->getHost() ) === strtolower( $api_host );
+    }
+
+    /**
      * Invokes the middleware.
      *
      * Resolves the request against the Bible Brains API, adds the key and API
@@ -81,7 +94,9 @@ class BibleBrainsMiddleware
             parse_str( $new_uri->getQuery(), $query );
 
             // Only keys this middleware adds are managed; a caller's own key is left alone.
-            $managed = empty( $query['key'] );
+            // The key goes to the Bible Brains API itself only: absolute URLs from API
+            // responses (CDN, playlists) point at other hosts, which must never receive it.
+            $managed = empty( $query['key'] ) && $this->is_api_host( $new_uri );
             $key = $managed ? $this->get_key() : null;
 
             if ( $managed && $key !== null ) {
