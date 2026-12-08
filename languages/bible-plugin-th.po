@@ -130,11 +130,11 @@ msgstr "เยี่ยมชมหน้าย่อย"
 msgid "Visit home"
 msgstr "เยี่ยมบ้าน"
 
-#: src/Controllers/Admin/BibleBrainsFormController.php:100 src/Controllers/Admin/CustomizationFomController.php:73
+#: src/Controllers/Admin/BibleBrainsFormController.php:100 src/Controllers/Admin/CustomizationFormController.php:73
 msgid "Please complete the required fields."
 msgstr "กรุณากรอกข้อมูลในช่องที่จําเป็น"
 
-#: src/Controllers/Admin/BibleBrainsFormController.php:114 src/Controllers/Admin/BibleBrainsFormController.php:161 src/Controllers/Admin/CustomizationFomController.php:86
+#: src/Controllers/Admin/BibleBrainsFormController.php:114 src/Controllers/Admin/BibleBrainsFormController.php:161 src/Controllers/Admin/CustomizationFormController.php:86
 msgid "Form could not be submitted."
 msgstr "ไม่สามารถส่งแบบฟอร์มได้"
 
@@ -150,11 +150,11 @@ msgstr "ไม่สามารถตรวจสอบคีย์ได้"
 msgid "Invalid."
 msgstr "ไม่ถูกต้อง "
 
-#: src/Controllers/Admin/CustomizationFomController.php:31
+#: src/Controllers/Admin/CustomizationFormController.php:31
 msgid "Light"
 msgstr "สว่าง"
 
-#: src/Controllers/Admin/CustomizationFomController.php:35
+#: src/Controllers/Admin/CustomizationFormController.php:35
 msgid "Dark"
 msgstr "เข้ม"
 

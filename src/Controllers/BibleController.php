@@ -18,7 +18,7 @@ use function CodeZone\Bible\validate;
  *
  * The BibleController class is responsible for handling requests related to Bible operations.
  *
- * @package YourNamespace\YourPackageName
+ * @package CodeZone\Bible
  */
 class BibleController {
     /**

@@ -220,12 +220,6 @@ class RestApiTest extends TestCase {
      * @test
      */
     public function it_handles_exceptions_in_route_callback() {
-        // Define a paratext exception for wp_die
-        // Mock wp_die to throw our paratext exception
-        \Patchwork\redefine('wp_die', function ( $message ) {
-            throw new \Exception( esc_attr( $message ) );
-        });
-
         // Create a mock controller that throws an exception
         $controller = $this->createMock( TestControllerInterface::class );
         $controller->method( 'index' )
@@ -270,29 +264,16 @@ class RestApiTest extends TestCase {
         // Create a mock WP_REST_Request
         $wp_request = $this->createMock( \WP_REST_Request::class );
 
-        // Mock wp_is_json_request to return false to force wp_die path
-        \Patchwork\redefine('wp_is_json_request', function () {
-            return false;
-        });
-
-        // Mock the escaping functions to return the input unchanged
-        \Patchwork\redefine( 'esc_html', function ( $text ) {
-            return $text;
-        } );
-        \Patchwork\redefine( 'esc_attr', function ( $text ) {
-            return $text;
-        } );
-
         // Visitors get a generic message: the exception's own message (which
-        // carries the upstream URL and API key) never reaches them.
-        try {
-            $callback( $wp_request );
-            $this->fail( 'Expected wp_die to be called' );
-        } catch ( \Exception $e ) {
-            $this->assertStringContainsString( 'Scripture could not be loaded', $e->getMessage() );
-            $this->assertStringNotContainsString( 'key=', $e->getMessage() );
-            $this->assertStringNotContainsString( 'leaked-key', $e->getMessage() );
-        }
+        // carries the upstream URL and API key) never reaches them, and the
+        // response keeps the exception's status code.
+        $result = $callback( $wp_request );
+
+        $this->assertInstanceOf( \WP_Error::class, $result );
+        $this->assertEquals( 400, $result->get_error_data()['status'] );
+        $this->assertStringContainsString( 'Scripture could not be loaded', $result->get_error_message() );
+        $this->assertStringNotContainsString( 'key=', $result->get_error_message() );
+        $this->assertStringNotContainsString( 'leaked-key', $result->get_error_message() );
     }
 
     /**

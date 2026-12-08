@@ -17,7 +17,7 @@ use function CodeZone\Bible\config;
  * This class is a service provider responsible for registering the Options class
  * into the container and providing the default options for the application.
  *
- * @package YourPackage
+ * @package CodeZone\Bible
  */
 class OptionsProvider extends AbstractServiceProvider {
     /**

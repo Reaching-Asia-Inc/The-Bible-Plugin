@@ -55,7 +55,11 @@ $config->merge( [
                ],
                'apiUrl' => api_url(),
                'enabledLanguages' => container()->get( \CodeZone\Bible\Settings\LanguagesSetting::class )->all(),
-               'nonce' => wp_create_nonce( 'wp_rest' ),
+               // Only the settings screens send a REST nonce. Public pages make
+               // GET requests that need no login, and a nonce cached into a
+               // public page goes stale and makes those requests fail for
+               // logged-in visitors.
+               'nonce' => is_admin() ? wp_create_nonce( 'wp_rest' ) : '',
                'mediaTypes' => container()->get( MediaTypes::class )->all(),
            ];
         },

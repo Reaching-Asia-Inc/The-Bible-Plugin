@@ -6,7 +6,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 use CodeZone\Bible\Controllers\Settings\AdvancedController;
 use CodeZone\Bible\Controllers\Settings\BibleFormController;
 use CodeZone\Bible\Controllers\Settings\LocalBiblesController;
-use CodeZone\Bible\Controllers\Settings\CustomizationFomController;
+use CodeZone\Bible\Controllers\Settings\CustomizationFormController;
 use CodeZone\Bible\Controllers\ScriptureController;
 use CodeZone\Bible\Controllers\LanguageController;
 use CodeZone\Bible\Controllers\MediaTypesController;
@@ -97,7 +97,7 @@ return [
     [
         'method'  => 'POST',
         'route'   => '/customization',
-        'callback' => [ CustomizationFomController::class, 'submit' ],
+        'callback' => [ CustomizationFormController::class, 'submit' ],
         'permission_callback' => function () {
             return current_user_can( 'manage_options' );
         },

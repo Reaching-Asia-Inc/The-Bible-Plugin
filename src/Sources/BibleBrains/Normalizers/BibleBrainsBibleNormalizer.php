@@ -29,7 +29,7 @@ class BibleBrainsBibleNormalizer implements Normalizer
      */
     public function normalize( array $data ): array
     {
-        return [
+        $normalized = [
             'source'   => 'bible-brains',
             'id'       => $data['abbr'],
             'abbr'     => $data['abbr'],
@@ -38,6 +38,14 @@ class BibleBrainsBibleNormalizer implements Normalizer
             'filesets' => $this->includeFilesets( $data ),
             'books'    => $this->includeBooks( $data )
         ];
+
+        // Keep the script direction so readers can render right-to-left Bibles.
+        $direction = $data['alphabet']['direction'] ?? '';
+        if ( is_string( $direction ) && $direction !== '' ) {
+            $normalized['alphabet'] = [ 'direction' => strtolower( $direction ) ];
+        }
+
+        return $normalized;
     }
 
     /**

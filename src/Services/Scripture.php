@@ -19,7 +19,7 @@ use CodeZone\Bible\Settings\LanguagesSetting;
 /**
  * The Scripture class is responsible for handling scripture references and retrieving scripture content from a Bible object.
  *
- * @package YourPackage
+ * @package CodeZone\Bible
  */
 class Scripture {
 	/**
