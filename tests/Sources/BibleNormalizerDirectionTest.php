@@ -36,4 +36,26 @@ class BibleNormalizerDirectionTest extends TestCase {
 		$none = $normalizer->normalize( [ 'id' => 'KJV', 'name' => 'English', 'direction' => '' ] );
 		$this->assertArrayNotHasKey( 'alphabet', $none );
 	}
+
+	/**
+	 * @test
+	 */
+	public function paratext_reads_the_direction_of_a_bible_stored_without_one() {
+		$dir = sys_get_temp_dir() . '/tbp-direction-' . uniqid();
+		mkdir( $dir );
+		file_put_contents(
+			$dir . '/metadata.xml',
+			'<?xml version="1.0" encoding="UTF-8"?><metadata><identification><name>Hebrew</name><abbreviation>HEB</abbreviation></identification>'
+			. '<language><iso>heb</iso><name>Hebrew</name><scriptDirection>RTL</scriptDirection></language></metadata>'
+		);
+
+		try {
+			$normalizer = container()->get( ParatextBibleNormalizer::class );
+			$bible      = $normalizer->normalize( [ 'id' => 'HEB', 'name' => 'Hebrew', 'path' => $dir ] );
+			$this->assertSame( 'rtl', $bible['alphabet']['direction'] );
+		} finally {
+			array_map( 'unlink', glob( $dir . '/*' ) ?: [] );
+			rmdir( $dir );
+		}
+	}
 }
