@@ -8,6 +8,7 @@ use CodeZone\Bible\GuzzleHttp\Exception\GuzzleException;
 use CodeZone\Bible\Services\Cache;
 use function CodeZone\Bible\container;
 use function CodeZone\Bible\namespace_string;
+use function CodeZone\Bible\redact_secrets;
 
 /**
  * Abstract base class for making HTTP requests to the ApiServices API.
@@ -121,7 +122,7 @@ abstract class ApiSource {
 
             return $result;
         } catch ( GuzzleException $e ) {
-            throw new BiblePluginException( 'HTTP request failed: ' . esc_html( $e->getMessage() ) );
+            throw new BiblePluginException( 'HTTP request failed: ' . esc_html( redact_secrets( $e->getMessage() ) ) );
         }
     }
 
