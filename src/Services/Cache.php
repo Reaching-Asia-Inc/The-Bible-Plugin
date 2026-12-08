@@ -2,6 +2,10 @@
 
 namespace CodeZone\Bible\Services;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Class Cache
  *

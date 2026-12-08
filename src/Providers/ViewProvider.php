@@ -2,6 +2,10 @@
 
 namespace CodeZone\Bible\Providers;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use CodeZone\Bible\League\Container\ServiceProvider\AbstractServiceProvider;
 use CodeZone\Bible\League\Plates\Engine;
 use function CodeZone\Bible\views_path;

@@ -1,3 +1,4 @@
+<?php if ( ! defined( 'ABSPATH' ) ) { exit; } ?>
 <div class="alerts">
     <tbp-alert-banner accent x-ref="success_alert">
         <span x-show="!!success && typeof success !== 'boolean'" x-text="success"></span>

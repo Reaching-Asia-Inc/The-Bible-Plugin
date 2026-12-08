@@ -73,7 +73,7 @@ class AssetsTest extends TestCase {
         $this->assertCount( 2, $add_action_calls );
         $this->assertEquals( 'admin_enqueue_scripts', $add_action_calls[0]['hook'] );
         $this->assertEquals( [ $this->assets, 'admin_enqueue_scripts' ], $add_action_calls[0]['callback'] );
-        $this->assertEquals( 'admin_head', $add_action_calls[1]['hook'] );
+        $this->assertEquals( 'admin_enqueue_scripts', $add_action_calls[1]['hook'] );
         $this->assertEquals( [ $this->assets, 'cloak_style' ], $add_action_calls[1]['callback'] );
     }
 
@@ -103,7 +103,7 @@ class AssetsTest extends TestCase {
         $this->assertCount( 2, $add_action_calls );
         $this->assertEquals( 'wp_enqueue_scripts', $add_action_calls[0]['hook'] );
         $this->assertEquals( [ $this->assets, 'wp_enqueue_scripts' ], $add_action_calls[0]['callback'] );
-        $this->assertEquals( 'wp_head', $add_action_calls[1]['hook'] );
+        $this->assertEquals( 'wp_enqueue_scripts', $add_action_calls[1]['hook'] );
         $this->assertEquals( [ $this->assets, 'cloak_style' ], $add_action_calls[1]['callback'] );
     }
 
@@ -224,18 +224,58 @@ class AssetsTest extends TestCase {
     }
 
     /**
+     * The cloak style is an inline style on its own handle, not a printed
+     * <style> tag (WordPress.org W8).
+     *
      * @test
      */
-    public function it_outputs_cloak_style() {
-        // Capture the output
+    public function it_adds_the_cloak_style_as_an_inline_style() {
         ob_start();
         $this->assets->cloak_style();
         $output = ob_get_clean();
 
-        // Verify the output contains the expected CSS
-        $this->assertStringContainsString( '<style>', $output );
-        $this->assertStringContainsString( '.tbp-cloak', $output );
-        $this->assertStringContainsString( 'visibility: hidden', $output );
-        $this->assertStringContainsString( '</style>', $output );
+        $this->assertSame( '', $output );
+        $this->assertTrue( wp_style_is( 'bible-plugin-cloak', 'enqueued' ) );
+
+        $inline = implode( "\n", wp_styles()->get_data( 'bible-plugin-cloak', 'after' ) ?: [] );
+        $this->assertStringContainsString( '.tbp-cloak', $inline );
+        $this->assertStringContainsString( 'visibility: hidden', $inline );
+    }
+
+    /**
+     * Shortcode load events are inline scripts on a footer handle, with the
+     * data JSON-encoded so it can't close the script tag.
+     *
+     * @test
+     */
+    public function it_attaches_shortcode_load_events_as_inline_scripts() {
+        $this->assets->track_shortcode_load( 'tbp_bible_shortcode_load', [ 'reference' => 'John 1</script><script>alert(1)' ] );
+
+        $this->assertTrue( wp_script_is( 'bible-plugin-shortcode-events', 'enqueued' ) );
+
+        $inline = implode( "\n", wp_scripts()->get_data( 'bible-plugin-shortcode-events', 'after' ) ?: [] );
+        $this->assertStringContainsString( '"tbp_bible_shortcode_load"', $inline );
+        $this->assertStringContainsString( 'John 1', $inline );
+        $this->assertStringNotContainsString( '</script>', $inline );
+    }
+
+    /**
+     * @test
+     */
+    public function it_marks_the_admin_body_for_the_dark_color_scheme() {
+        update_option( 'bible_plugin_color_scheme', 'dark' );
+        $this->assertStringContainsString( 'bible-plugin-dark', $this->assets->admin_body_class( 'wp-admin' ) );
+
+        update_option( 'bible_plugin_color_scheme', 'light' );
+        $this->assertStringNotContainsString( 'bible-plugin-dark', $this->assets->admin_body_class( 'wp-admin' ) );
+    }
+
+    protected function tearDown(): void {
+        wp_dequeue_script( 'bible-plugin-shortcode-events' );
+        wp_deregister_script( 'bible-plugin-shortcode-events' );
+        wp_dequeue_style( 'bible-plugin-cloak' );
+        wp_deregister_style( 'bible-plugin-cloak' );
+
+        parent::tearDown();
     }
 }

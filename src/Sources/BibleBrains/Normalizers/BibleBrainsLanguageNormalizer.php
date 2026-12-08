@@ -2,6 +2,10 @@
 
 namespace CodeZone\Bible\Sources\BibleBrains\Normalizers;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use CodeZone\Bible\Sources\Normalizer;
 
 class BibleBrainsLanguageNormalizer implements Normalizer

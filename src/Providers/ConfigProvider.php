@@ -2,6 +2,10 @@
 
 namespace CodeZone\Bible\Providers;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use CodeZone\Bible\CodeZone\WPSupport\Config\Config;
 use CodeZone\Bible\CodeZone\WPSupport\Config\ConfigInterface;
 use CodeZone\Bible\League\Container\Exception\NotFoundException;

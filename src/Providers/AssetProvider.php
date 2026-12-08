@@ -2,6 +2,10 @@
 
 namespace CodeZone\Bible\Providers;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use CodeZone\Bible\CodeZone\WPSupport\Assets\AssetQueue;
 use CodeZone\Bible\CodeZone\WPSupport\Assets\AssetQueueInterface;
 use CodeZone\Bible\League\Container\ServiceProvider\AbstractServiceProvider;

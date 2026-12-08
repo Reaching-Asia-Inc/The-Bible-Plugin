@@ -2,6 +2,10 @@
 
 namespace CodeZone\Bible\Services;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use CodeZone\Bible\CodeZone\WPSupport\Options\OptionsInterface as Options;
 use CodeZone\Bible\Sources\BibleBrains\BibleBrainsLanguages;
 use CodeZone\Bible\WhiteCube\Lingua\Service as Lingua;

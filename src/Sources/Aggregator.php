@@ -2,6 +2,10 @@
 
 namespace CodeZone\Bible\Sources;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 abstract class Aggregator
 {
     protected Normalizer $bb_normalizer;

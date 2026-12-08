@@ -2,6 +2,10 @@
 
 namespace CodeZone\Bible\Controllers;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use CodeZone\Bible\Requests\RequestInterface as Request;
 use CodeZone\Bible\Resources\Language;
 use CodeZone\Bible\Services\PublicAccess;

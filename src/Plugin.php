@@ -2,6 +2,10 @@
 
 namespace CodeZone\Bible;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use CodeZone\Bible\League\Container\Container;
 use CodeZone\Bible\CodeZone\WPSupport\Config\ConfigInterface as Config;
 

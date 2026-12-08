@@ -2,6 +2,10 @@ body {
     background-color: white;
 }
 
+body.bible-plugin-dark {
+    background-color: #1D2327;
+}
+
 #poststuff h2 {
     padding-left: 0;
 }
@@ -91,4 +95,15 @@ sp-theme[color=dark] .header__logo--dark {
 
 sp-theme[color=light] .header__logo--light {
     display: block;
+}
+
+/* Custom Bibles table (settings/local-bibles-form.php) */
+.br-table-container {
+    width: 100%;
+    overflow-x: auto;
+    margin-bottom: 20px;
+}
+
+.language-id-input {
+    width: 100px !important;
 }
