@@ -15,6 +15,7 @@ class BibleBrainsKeys {
     const REMOTE_CACHE_KEY = 'bible_brains_remote_keys';
     const REMOTE_TTL = DAY_IN_SECONDS;
     const REMOTE_FAILURE_TTL = HOUR_IN_SECONDS;
+    const REMOTE_LAST_GOOD_KEY = 'bible_brains_remote_keys_last_good';
     const BAD_KEY_TTL = DAY_IN_SECONDS;
     const FAILING_CACHE_KEY = 'bible_brains_keys_failing';
     const EMPTY_REMOTE = [
@@ -44,9 +45,11 @@ class BibleBrainsKeys {
      *
      * The list is unauthenticated JSON: { "keys": [], "revoked": [], "version": "" }.
      * A bare JSON array of keys is accepted too. The keys are never shipped in
-     * the plugin itself. A good list is cached for a day. Any failure (network,
-     * HTTP error, bad JSON) gives an empty list, cached for an hour so the
-     * endpoint isn't hit on every request while it's down.
+     * the plugin itself. A good list is cached for a day and also kept without
+     * expiry. Any failure (network, HTTP error, bad JSON, no keys in the list)
+     * keeps using that last good list, so keys and revocations stay in force
+     * while the endpoint is down, and is retried after an hour. With no good
+     * list yet, a failure gives an empty list.
      *
      * @return array{keys: array, revoked: array, version: mixed}
      */
@@ -56,7 +59,11 @@ class BibleBrainsKeys {
             return $cached;
         }
 
-        $result = self::EMPTY_REMOTE;
+        $last_good = $this->cache->get( self::REMOTE_LAST_GOOD_KEY );
+        $fallback = is_array( $last_good ) && isset( $last_good['keys'], $last_good['revoked'] )
+            ? $last_good
+            : self::EMPTY_REMOTE;
+        $result = $fallback;
         $ttl = self::REMOTE_FAILURE_TTL;
 
         try {
@@ -66,11 +73,16 @@ class BibleBrainsKeys {
             ] );
 
             if ( $response->getStatusCode() >= 200 && $response->getStatusCode() < 300 ) {
-                $result = $this->parse_remote( json_decode( (string) $response->getBody(), true ) );
-                $ttl = $result['keys'] ? self::REMOTE_TTL : self::REMOTE_FAILURE_TTL;
+                $parsed = $this->parse_remote( json_decode( (string) $response->getBody(), true ) );
+
+                if ( $parsed['keys'] ) {
+                    $result = $parsed;
+                    $ttl = self::REMOTE_TTL;
+                    $this->cache->set( self::REMOTE_LAST_GOOD_KEY, $parsed, 0 );
+                }
             }
         } catch ( \Throwable $e ) {
-            $result = self::EMPTY_REMOTE;
+            $result = $fallback;
         }
 
         $this->cache->set( self::REMOTE_CACHE_KEY, $result, $ttl );
@@ -173,7 +185,7 @@ class BibleBrainsKeys {
         }
 
         if ( ! $this->is_failing() ) {
-            $this->cache->set( self::FAILING_CACHE_KEY, time(), 0 );
+            $this->cache->set( self::FAILING_CACHE_KEY, time(), self::BAD_KEY_TTL );
         }
     }
 
@@ -205,6 +217,23 @@ class BibleBrainsKeys {
         if ( $this->is_failing() ) {
             $this->cache->delete( self::FAILING_CACHE_KEY );
         }
+    }
+
+    /**
+     * Forget every rejected-key mark and the failing notice.
+     *
+     * Call it when the key set changes (a key is saved or removed), so keys are
+     * tried afresh and the admin notice doesn't outlive the problem.
+     *
+     * @return void
+     */
+    public function forget_failures(): void
+    {
+        foreach ( $this->all() as $key ) {
+            $this->cache->delete( $this->bad_key_cache_key( $key ) );
+        }
+
+        $this->cache->delete( self::FAILING_CACHE_KEY );
     }
 
     /**

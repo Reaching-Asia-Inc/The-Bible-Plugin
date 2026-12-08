@@ -166,6 +166,37 @@ class BibleBrainsKeysTest extends TestCase
     /**
      * @test
      */
+    public function it_keeps_the_last_good_list_when_a_later_fetch_fails()
+    {
+        $good = [ 'keys' => [ 'remote-1', 'remote-2' ], 'revoked' => [ 'remote-2' ], 'version' => '7' ];
+        $this->client->method( 'get' )->willReturnOnConsecutiveCalls(
+            new Response( 200, [], json_encode( $good ) ),
+            new Response( 503, [], 'down' ),
+            new Response( 200, [], 'not-json' ),
+            new Response( 200, [], json_encode( [ 'keys' => [], 'revoked' => [], 'version' => '8' ] ) ),
+            new Response( 200, [], json_encode( [ 'keys' => [ 'remote-3' ], 'revoked' => [], 'version' => '9' ] ) )
+        );
+
+        $keys = $this->keys();
+        $this->assertEquals( [ 'remote-1' ], $keys->all() );
+        $this->assertEquals( 0, $this->cache->ttls[ BibleBrainsKeys::REMOTE_LAST_GOOD_KEY ] );
+
+        // The daily cache expires; each kind of failed fetch keeps the good list.
+        for ( $i = 0; $i < 3; $i++ ) {
+            unset( $this->cache->store[ BibleBrainsKeys::REMOTE_CACHE_KEY ] );
+            $this->assertEquals( [ 'remote-1' ], $keys->all() );
+            $this->assertEquals( HOUR_IN_SECONDS, $this->cache->ttls[ BibleBrainsKeys::REMOTE_CACHE_KEY ] );
+        }
+
+        // A good fetch replaces it.
+        unset( $this->cache->store[ BibleBrainsKeys::REMOTE_CACHE_KEY ] );
+        $this->assertEquals( [ 'remote-3' ], $keys->all() );
+        $this->assertEquals( DAY_IN_SECONDS, $this->cache->ttls[ BibleBrainsKeys::REMOTE_CACHE_KEY ] );
+    }
+
+    /**
+     * @test
+     */
     public function it_ships_no_keys_of_its_own()
     {
         $this->assertFileDoesNotExist( dirname( __DIR__, 2 ) . '/config/keys.php' );
@@ -207,6 +238,26 @@ class BibleBrainsKeysTest extends TestCase
 
         $keys->mark_working( 'remote-2' );
         $this->assertFalse( $keys->is_failing() );
+        $this->assertFalse( $keys->is_bad( 'remote-2' ) );
+    }
+
+    /**
+     * @test
+     */
+    public function it_forgets_failures_when_the_keys_change_and_lets_the_flag_expire()
+    {
+        $this->remote_returns( [ 'remote-1', 'remote-2' ] );
+        $keys = $this->keys();
+
+        $keys->mark_bad( 'remote-1' );
+        $keys->mark_bad( 'remote-2' );
+        $this->assertTrue( $keys->is_failing() );
+        $this->assertEquals( BibleBrainsKeys::BAD_KEY_TTL, $this->cache->ttls[ BibleBrainsKeys::FAILING_CACHE_KEY ] );
+
+        $keys->forget_failures();
+
+        $this->assertFalse( $keys->is_failing() );
+        $this->assertFalse( $keys->is_bad( 'remote-1' ) );
         $this->assertFalse( $keys->is_bad( 'remote-2' ) );
     }
 
