@@ -4,16 +4,24 @@ namespace CodeZone\Bible\Providers;
 
 use CodeZone\Bible\League\Container\ServiceProvider\AbstractServiceProvider;
 use CodeZone\Bible\League\Container\ServiceProvider\BootableServiceProviderInterface;
+use CodeZone\Bible\Services\Extractor;
 use CodeZone\Bible\Settings\LocalBiblesSetting;
 use CodeZone\Bible\Sources\Paratext\Paratext;
 use CodeZone\Bible\Sources\Paratext\ParatextExtractor;
 use CodeZone\Bible\Sources\Paratext\ParatextBibles;
+use function CodeZone\Bible\config;
 
 /**
  *
  */
 class ParatextProvider extends AbstractServiceProvider implements BootableServiceProviderInterface
 {
+    /**
+     * Bump to re-run protect_existing_uploads() on every install.
+     */
+    const STORAGE_VERSION = 1;
+    const STORAGE_VERSION_OPTION = 'bible_plugin_storage_version';
+
     /**
      * Registers Paratext services into the container.
      *
@@ -51,5 +59,32 @@ class ParatextProvider extends AbstractServiceProvider implements BootableServic
                 $this->container->get( ParatextExtractor::class )
             );
         });
+
+        add_action( 'admin_init', [ $this, 'protect_existing_uploads' ] );
+    }
+
+    /**
+     * One-time migration: Bibles uploaded before 2.1 sit in a web-readable
+     * uploads folder. Add the deny-all files to it, so they can no longer be
+     * fetched directly. New uploads get them
+     * when they are extracted (Extractor::extract_to()).
+     *
+     * @return void
+     */
+    public function protect_existing_uploads(): void
+    {
+        if ( (int) get_option( self::STORAGE_VERSION_OPTION, 0 ) >= self::STORAGE_VERSION ) {
+            return;
+        }
+
+        $extractor = new Extractor();
+        $root = $extractor->scope_directory( 'bible-plugin' );
+
+        // The .htaccess applies to every folder below it, so the plugin's
+        // root uploads folder and the Bibles folder are enough.
+        $extractor->protect_directory( $root );
+        $extractor->protect_directory( $extractor->scope_directory( (string) config( 'services.paratext.uploads_path' ) ) );
+
+        update_option( self::STORAGE_VERSION_OPTION, self::STORAGE_VERSION, false );
     }
 }

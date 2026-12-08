@@ -110,4 +110,47 @@ class BibleBrainsFormControllerTest extends TestCase
         unset( $saved_languages[0]['bibles_data'] );
         $this->assertEquals( $expected_languages, $saved_languages );
     }
+
+    /**
+     * M6: saving the languages form without changes is a success, not
+     * "Form could not be submitted".
+     *
+     * @test
+     */
+    public function it_treats_an_unchanged_save_as_success()
+    {
+        $languages = [
+            [
+                'itemText'    => 'English',
+                'value'       => 'eng',
+                'bibles'      => 'ENGKJV',
+                'media_types' => 'audio,video,text',
+                'is_default'  => true
+            ]
+        ];
+
+        $request = $this->getMockBuilder( Request::class )
+            ->onlyMethods( [ 'all_get' ] )
+            ->getMock();
+        $request->expects( $this->any() )->method( 'all_get' )->willReturn( [ 'languages' => $languages ] );
+
+        $controller = new BibleFormController();
+        $first = $controller->submit( $request );
+        $second = $controller->submit( $request );
+
+        $this->assertSame( [ 'success' => true ], $first );
+        $this->assertSame( [ 'success' => true ], $second, 'saving the same languages again still succeeds' );
+    }
+
+    /**
+     * M6: set_plugin_option() treats writing the value already stored as
+     * success (update_option() returns false for it).
+     *
+     * @test
+     */
+    public function set_plugin_option_reports_an_unchanged_value_as_saved()
+    {
+        $this->assertTrue( set_plugin_option( 'm6_test_option', [ 'a' => 1 ] ) );
+        $this->assertTrue( set_plugin_option( 'm6_test_option', [ 'a' => 1 ] ) );
+    }
 }
