@@ -118,7 +118,7 @@ $this->layout( 'layouts/settings', compact( 'tab' ) );
                             placeholder="<?php esc_attr_e( 'Enter a translation...', 'bible-plugin' ); ?>"
                             :name="`translations[`+string+`]`"
                             :value="fields.translations[string]"
-                            @input="console.log('stgring'); fields.translations[string] = $event.target.value"
+                            @input="fields.translations[string] = $event.target.value"
                 </sp-field-group>
             </template>
     </fieldset>

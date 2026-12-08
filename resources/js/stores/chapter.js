@@ -25,7 +25,6 @@ export const $visitChapter = (chapter) => {
 }
 
 export const $visitNextChapter = () => {
-  console.log($chapter.get())
     $visitChapter(parseInt($chapter.get()) + 1)
 }
 
