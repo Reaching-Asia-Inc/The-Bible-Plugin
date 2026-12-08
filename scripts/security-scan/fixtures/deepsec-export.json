@@ -1,0 +1,72 @@
+[
+  {
+    "title": "[CRITICAL] Webhook accepts unsigned requests",
+    "description": "**File:** [`src/Controllers/ScriptureController.php`](https://github.com/Reaching-Asia-Inc/The-Bible-Plugin/blob/main/src/Controllers/ScriptureController.php#L12-L18) (lines 12, 18)\n**Project:** bible-plugin\n**Severity:** CRITICAL  •  **Confidence:** high  •  **Slug:** `missing-auth`\n\n## Finding\n\nThe handler triggers a redeploy without checking the webhook signature, so anyone can call it.\n\n## Recommendation\n\nVerify the `sanity-webhook-signature` header with the shared secret before doing anything.\n\n## Recent committers (`git log`)\n\n- Someone <someone@example.com> (2026-10-01)",
+    "severity": "CRITICAL",
+    "labels": ["security", "project:bible-plugin", "severity:CRITICAL", "slug:missing-auth", "confidence:high", "missing-owner"],
+    "metadata": {
+      "projectId": "bible-plugin",
+      "filePath": "src/Controllers/ScriptureController.php",
+      "lineNumbers": [12, 18],
+      "severity": "CRITICAL",
+      "vulnSlug": "missing-auth",
+      "confidence": "high",
+      "discoveredAt": "2026-10-30T19:30:00.000Z",
+      "runId": "20261030193000-ab12",
+      "githubUrl": "https://github.com/Reaching-Asia-Inc/The-Bible-Plugin/blob/main/src/Controllers/ScriptureController.php#L12-L18",
+      "owners": { "teams": [], "oncall": [], "managers": [], "contributors": [], "recentCommitters": [] }
+    }
+  },
+  {
+    "title": "[HIGH_BUG] Form handler swallows send failures",
+    "description": "**File:** `src/Controllers/LocalBiblesController.php` (lines 40)\n**Project:** bible-plugin\n**Severity:** HIGH_BUG  •  **Confidence:** medium  •  **Slug:** `other-error-handling`\n\n## Finding\n\nA failed email send still returns 200, so the visitor is told the form went through.\n\n## Recommendation\n\nReturn a 502 when Resend rejects the message.",
+    "severity": "HIGH_BUG",
+    "labels": ["security", "project:bible-plugin", "severity:HIGH_BUG", "slug:other-error-handling", "confidence:medium", "missing-owner"],
+    "metadata": {
+      "projectId": "bible-plugin",
+      "filePath": "src/Controllers/LocalBiblesController.php",
+      "lineNumbers": [40],
+      "severity": "HIGH_BUG",
+      "vulnSlug": "other-error-handling",
+      "confidence": "medium",
+      "discoveredAt": "2026-10-30T19:30:00.000Z",
+      "runId": "20261030193000-ab12",
+      "owners": { "teams": [], "oncall": [], "managers": [], "contributors": [], "recentCommitters": [] }
+    }
+  },
+  {
+    "title": "[MEDIUM] Rich text renders raw HTML <script> from the CMS",
+    "description": "**File:** `resources/js/verse-popover.js` (lines 7)\n**Project:** bible-plugin\n**Severity:** MEDIUM  •  **Confidence:** low  •  **Slug:** `dangerous-html`\n\n## Finding\n\nCMS HTML goes through dangerouslySetInnerHTML & isn't sanitized.\n\n## Recommendation\n\nSanitize it, or render Portable Text instead.\n\n## Revalidation\n\n**Verdict:** uncertain\n\nOnly editors can write this field.",
+    "severity": "MEDIUM",
+    "labels": ["security", "project:bible-plugin", "severity:MEDIUM", "slug:dangerous-html", "confidence:low", "revalidation:uncertain", "missing-owner"],
+    "metadata": {
+      "projectId": "bible-plugin",
+      "filePath": "resources/js/verse-popover.js",
+      "lineNumbers": [7],
+      "severity": "MEDIUM",
+      "vulnSlug": "dangerous-html",
+      "confidence": "low",
+      "discoveredAt": "2026-10-30T19:30:00.000Z",
+      "runId": "20261030193000-ab12",
+      "revalidation": { "verdict": "uncertain", "reasoning": "Only editors can write this field." },
+      "owners": { "teams": [], "oncall": [], "managers": [], "contributors": [], "recentCommitters": [] }
+    }
+  },
+  {
+    "title": "[LOW] Deploy script logs the API URL",
+    "description": "**File:** `scripts/old-deploy.mjs` (lines 3)\n**Project:** bible-plugin\n**Severity:** LOW  •  **Confidence:** high  •  **Slug:** `error-message-leak`\n\n## Finding\n\nLeft over from an earlier scan with a wider scope.\n\n## Recommendation\n\nNone needed.",
+    "severity": "LOW",
+    "labels": ["security", "project:bible-plugin", "severity:LOW", "slug:error-message-leak", "confidence:high", "missing-owner"],
+    "metadata": {
+      "projectId": "bible-plugin",
+      "filePath": "scripts/old-deploy.mjs",
+      "lineNumbers": [3],
+      "severity": "LOW",
+      "vulnSlug": "error-message-leak",
+      "confidence": "high",
+      "discoveredAt": "2026-10-29T10:00:00.000Z",
+      "runId": "20261029100000-cd34",
+      "owners": { "teams": [], "oncall": [], "managers": [], "contributors": [], "recentCommitters": [] }
+    }
+  }
+]

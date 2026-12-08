@@ -5,6 +5,7 @@ namespace CodeZone\Bible\Controllers\Settings;
 use CodeZone\Bible\Requests\RequestInterface as Request;
 use CodeZone\Bible\Settings\LocalBiblesSetting;
 use CodeZone\Bible\Sources\Paratext\ParatextBibles;
+use function CodeZone\Bible\config;
 use function CodeZone\Bible\container;
 use function CodeZone\Bible\view;
 
@@ -65,10 +66,14 @@ class LocalBiblesController
                 );
             }
 
-            try {
-                container()->get( ParatextBibles::class )->extract_and_add( $tmp_path );
-            } catch ( \Throwable $e ) {
-                return new \WP_Error( 'upload_failed', $e->getMessage(), [ 'status' => 400 ] );
+            $invalid = $this->validate_zip_file( $tmp_path );
+            if ( $invalid ) {
+                return $invalid;
+            }
+
+            $failed = $this->add_uploaded_bible( $tmp_path );
+            if ( $failed ) {
+                return $failed;
             }
         } else {
             // Branch 2: JSON upload with base64-encoded file content
@@ -97,6 +102,11 @@ class LocalBiblesController
             if ( strpos( $file_data, ',' ) !== false && strpos( $file_data, 'data:' ) === 0 ) {
                 $parts = explode( ',', $file_data, 2 );
                 $file_data = $parts[1];
+            }
+
+            // Refuse an oversized payload before decoding it into memory.
+            if ( strlen( $file_data ) > ( (int) ceil( $this->max_upload_bytes() / 3 ) * 4 ) + 4 ) {
+                return $this->too_large_error();
             }
 
             $binary = base64_decode( $file_data, true );
@@ -129,17 +139,22 @@ class LocalBiblesController
                 );
             }
 
-            try {
-                container()->get( ParatextBibles::class )->extract_and_add( $tmp );
-            } catch ( \Throwable $e ) {
+            $invalid = $this->validate_zip_file( $tmp );
+            if ( $invalid ) {
                 // phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.file_ops_unlink
                 @unlink( $tmp );
-                return new \WP_Error( 'upload_failed', $e->getMessage(), [ 'status' => 400 ] );
+                return $invalid;
             }
 
-            // Cleanup temp file
-            // phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.file_ops_unlink
-            @unlink( $tmp );
+            try {
+                $failed = $this->add_uploaded_bible( $tmp );
+            } finally {
+                // phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.file_ops_unlink
+                @unlink( $tmp );
+            }
+            if ( $failed ) {
+                return $failed;
+            }
         }
 
         // Return JSON payload with a refreshed list
@@ -270,6 +285,86 @@ class LocalBiblesController
         ];
     }
 
+
+    /**
+     * Extract an uploaded ZIP and add it as a Bible.
+     *
+     * @param string $zip_path The uploaded file.
+     *
+     * @return \WP_Error|null An error for the admin, or null when the Bible was added.
+     */
+    protected function add_uploaded_bible( string $zip_path ): ?\WP_Error
+    {
+        try {
+            $added = container()->get( ParatextBibles::class )->extract_and_add( $zip_path );
+        } catch ( \Throwable $e ) {
+            return new \WP_Error( 'upload_failed', esc_html( $e->getMessage() ), [ 'status' => 400 ] );
+        }
+
+        if ( !$added ) {
+            return new \WP_Error(
+                'upload_failed',
+                esc_html__( 'The Bible could not be added. Check that the ZIP file is a Paratext Bible.', 'bible-plugin' ),
+                [ 'status' => 400 ]
+            );
+        }
+
+        return null;
+    }
+
+    /**
+     * The largest ZIP upload accepted, in bytes (services.paratext.limits).
+     */
+    protected function max_upload_bytes(): int
+    {
+        $max = (int) config( 'services.paratext.limits.max_upload_bytes' );
+        return $max > 0 ? $max : 50 * 1024 * 1024;
+    }
+
+    protected function too_large_error(): \WP_Error
+    {
+        return new \WP_Error(
+            'file_too_large',
+            sprintf(
+                /* translators: %d: maximum upload size in megabytes */
+                esc_html__( 'The ZIP file is too large. The maximum is %d MB.', 'bible-plugin' ),
+                (int) ceil( $this->max_upload_bytes() / 1048576 )
+            ),
+            [ 'status' => 413 ]
+        );
+    }
+
+    /**
+     * Check an uploaded file before it is unzipped: within the size cap, and
+     * really a ZIP archive (its first bytes), not just named ".zip".
+     *
+     * @param string $path The uploaded file.
+     *
+     * @return \WP_Error|null An error to return, or null when the file is acceptable.
+     */
+    protected function validate_zip_file( string $path ): ?\WP_Error
+    {
+        $size = @filesize( $path );
+        if ( $size === false || $size === 0 ) {
+            return new \WP_Error( 'no_file', esc_html__( 'No file was uploaded.', 'bible-plugin' ), [ 'status' => 400 ] );
+        }
+
+        if ( $size > $this->max_upload_bytes() ) {
+            return $this->too_large_error();
+        }
+
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+        $magic = file_get_contents( $path, false, null, 0, 4 );
+        if ( $magic !== "PK\x03\x04" ) {
+            return new \WP_Error(
+                'invalid_type',
+                esc_html__( 'Invalid file type. Please upload a ZIP file.', 'bible-plugin' ),
+                [ 'status' => 400 ]
+            );
+        }
+
+        return null;
+    }
 
     /**
      * Recursively remove a directory

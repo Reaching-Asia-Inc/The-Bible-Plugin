@@ -11,10 +11,20 @@
     "preview": "vite preview",
     "ci": "act -j local",
     "phpcs": "vendor/bin/phpcs -s",
-    "phpcbf": "vendor/bin/phpcbf"
+    "phpcbf": "vendor/bin/phpcbf",
+    "plugin-check": "(ddev wp plugin is-installed plugin-check || ddev wp plugin install plugin-check) && ddev wp plugin activate plugin-check && ddev wp plugin check bible-plugin",
+    "code-security:scan": "node scripts/security-scan/scan.mjs",
+    "code-security:scan:patterns": "node scripts/security-scan/scan.mjs --scan-only",
+    "test:code-security": "node --test scripts/security-scan/*.test.mjs",
+    "accessibility:scan": "node scripts/a11y-scan/scan.mjs",
+    "test:accessibility": "node --test scripts/a11y-scan/*.test.mjs",
+    "test:scan-tools": "node --test scripts/security-scan/*.test.mjs scripts/a11y-scan/*.test.mjs"
   },
   "author": "",
   "devDependencies": {
+    "@axe-core/playwright": "^4.13.0",
+    "@playwright/test": "^1.58.2",
+    "deepsec": "^2.3.10",
     "@babel/plugin-proposal-class-properties": "^7.18.6",
     "@babel/plugin-proposal-decorators": "^7.24.0",
     "@babel/plugin-syntax-import-attributes": "^7.23.3",

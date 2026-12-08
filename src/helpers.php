@@ -269,48 +269,18 @@ function get_plugin_option( $option, $default = null, $required = false ) {
  */
 function set_plugin_option( $option, $value ): bool {
 	$options = container()->get( OptionsInterface::class );
-	return $options->set( $option, $value );
-}
+	if ( $options->set( $option, $value ) ) {
+		return true;
+	}
 
-/**
- * Start a database transaction and execute a callback function within the transaction.
- *
- * @param callable $callback The callback function to execute within the transaction.
- *
- * @return bool|string Returns true if the transaction is successful, otherwise returns the last database error or exception message.
- *
- * @throws Exception If there is a database error before starting the transaction.
- */
-function transaction( callable $callback ) {
-    global $wpdb;
+	// update_option() also returns false when the value hasn't changed.
+	// That's a successful save, so compare the stored value the same way
+	// update_option() does.
+	$missing = '__bible_plugin_missing_option__';
+	$stored = $options->get( $option, $missing );
 
-    $wpdb->last_error = ''; // clear old errors
-
-    $previous_suppress_errors = $wpdb->suppress_errors();
-    $wpdb->suppress_errors( false );
-
-    if ( $wpdb->query( 'START TRANSACTION' ) === false ) {
-        $wpdb->suppress_errors( $previous_suppress_errors );
-        return $wpdb->last_error ?: 'Failed to start transaction.';
-    }
-
-    try {
-        $result = $callback();
-
-        if ( $result === false || ! empty( $wpdb->last_error ) ) {
-            $wpdb->query( 'ROLLBACK' );
-            $wpdb->suppress_errors( $previous_suppress_errors );
-            return $wpdb->last_error ?: 'Unknown database error in transaction.';
-        }
-
-        $wpdb->query( 'COMMIT' );
-        $wpdb->suppress_errors( $previous_suppress_errors );
-        return $result === null ? true : $result;
-    } catch ( \Throwable $e ) {
-        $wpdb->query( 'ROLLBACK' );
-        $wpdb->suppress_errors( $previous_suppress_errors );
-        throw $e;
-    }
+	return $stored !== $missing
+		&& ( $stored === $value || maybe_serialize( $stored ) === maybe_serialize( $value ) );
 }
 
 function translate( $text, $context = [] ): string {

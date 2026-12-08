@@ -39,6 +39,15 @@ $config->merge( [
         ],
         'paratext' => [
             'uploads_path' => 'bible-plugin/bibles/paratext',
+            // Caps on uploaded Bible ZIPs (Extractor, LocalBiblesController).
+            // A whole Paratext Bible is typically a few hundred files and
+            // well under 50 MB unzipped.
+            'limits' => [
+                'max_upload_bytes'       => 50 * 1024 * 1024,
+                'max_files'              => 1000,
+                'max_uncompressed_bytes' => 100 * 1024 * 1024,
+                'allowed_extensions'     => [ 'usx', 'usfm', 'sfm', 'xml', 'vrs', 'ldml', 'txt', 'paratext' ],
+            ],
             'dirs' => [
                 //dirname( __DIR__ ) . '/tests/fixtures/paratext/KJV',
                 //dirname( __DIR__ ) . '/tests/fixtures/paratext/SUS',

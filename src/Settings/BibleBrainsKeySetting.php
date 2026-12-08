@@ -35,6 +35,9 @@ class BibleBrainsKeySetting
     public function delete(): bool {
         $prefix = config()->get( 'options.prefix' );
         $option_name = $prefix . '_' . self::OPTION_KEY;
-        return delete_option( $option_name );
+
+        // delete_option() returns false when there was nothing to delete;
+        // the key is gone either way.
+        return delete_option( $option_name ) || get_option( $option_name ) === false;
     }
 }

@@ -8,7 +8,6 @@ use CodeZone\Bible\Services\MediaTypes;
 use CodeZone\Bible\Settings\LanguagesSetting;
 use Exception;
 use function CodeZone\Bible\container;
-use function CodeZone\Bible\transaction;
 use function CodeZone\Bible\validate;
 use function CodeZone\Bible\view;
 
@@ -179,11 +178,8 @@ class BibleFormController {
         $languages_to_save = array_values( $merged );
         $languages_setting = container()->get( LanguagesSetting::class );
 
-        $result = transaction( function () use ( $languages_to_save, $languages_setting ) {
-            return $languages_setting->save( $languages_to_save );
-        } );
-
-        if ( $result !== true ) {
+        // Saving unchanged languages counts as success (see set_plugin_option()).
+        if ( !$languages_setting->save( $languages_to_save ) ) {
             return new \WP_Error(
                 'submission_error',
                 __( 'Form could not be submitted.', 'bible-plugin' )

@@ -25,6 +25,18 @@ WordPress Plugin for a Bible Reading interface initially using the Bible Brain /
 2. Activate the plugin through the “Plugins” menu in WordPress.
 3. Configure the API credentials or data source in the plugin settings.
 
+### Uploaded Bibles (Paratext ZIPs)
+
+Uploaded Bibles are unzipped into `wp-content/uploads/bible-plugin/`. Only Bible text files are kept (`usx`, `usfm`, `sfm`, `xml`, `vrs`, `ldml`, `txt`, `paratext`), within the caps in `config/services.php` (`services.paratext.limits`: 50 MB upload, 1,000 files, 100 MB unzipped). The plugin reads these files itself and serves the text through its REST API, so the folder is never meant to be fetched directly. It holds a deny-all `.htaccess` and an empty `index.php`.
+
+**Nginx ignores `.htaccess`.** On an Nginx host, add a rule to the site's server block:
+
+```nginx
+location ^~ /wp-content/uploads/bible-plugin/ {
+    deny all;
+}
+```
+
 ## License
 
 This plugin is licensed under the **GNU General Public License v2.0 or later**. See the [LICENSE](LICENSE) file for details.
@@ -113,6 +125,20 @@ To lint:
 ```bash
 vendor/bin/phpcs
 ```
+
+### Scans
+
+On-demand code security and accessibility scans, plus the WordPress.org checks. None of them run in CI.
+Reports go to `.deepsec/data/report/` (security) and `a11y-report/` (accessibility), both gitignored.
+
+| What | Command | Needs |
+| --- | --- | --- |
+| Code security review ([deepsec](https://github.com/vercel/deepsec), AI-assisted) | `npm run code-security:scan` (`:patterns` for the regex pass only) | A `claude` CLI login; see `scripts/security-scan/README.md` |
+| Accessibility (axe-core + Playwright) | `BASE_URL=https://bible-plugin.ddev.site npm run accessibility:scan` | The DDEV site running, with a page that uses both shortcodes; see `scripts/a11y-scan/README.md` |
+| PHPCS (WordPress ruleset, `phpcs.xml`) | `npm run phpcs` | `composer install` |
+| WordPress Plugin Check | `npm run plugin-check` | The DDEV site running; installs and activates the Plugin Check plugin there if needed |
+
+The scan tools have their own unit tests: `npm run test:scan-tools`.
 
 ### Structure
 
