@@ -1,4 +1,5 @@
 <?php
+defined( 'ABSPATH' ) || exit;
 
 use CodeZone\Bible\Controllers\Settings\AdvancedController;
 use CodeZone\Bible\Controllers\Settings\BibleFormController;

@@ -2,6 +2,8 @@
 
 namespace CodeZone\Bible\Providers;
 
+defined( 'ABSPATH' ) || exit;
+
 use CodeZone\Bible\CodeZone\WPSupport\Config\ConfigInterface;
 use CodeZone\Bible\League\Container\Exception\NotFoundException;
 use CodeZone\Bible\League\Container\ServiceProvider\AbstractServiceProvider;

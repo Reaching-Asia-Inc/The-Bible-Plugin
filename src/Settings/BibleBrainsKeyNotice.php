@@ -5,6 +5,8 @@
 
 namespace CodeZone\Bible\Settings;
 
+defined( 'ABSPATH' ) || exit;
+
 use CodeZone\Bible\Services\BibleBrainsKeys;
 use function CodeZone\Bible\container;
 

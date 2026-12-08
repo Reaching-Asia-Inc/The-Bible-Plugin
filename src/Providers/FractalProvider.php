@@ -2,6 +2,8 @@
 
 namespace CodeZone\Bible\Providers;
 
+defined( 'ABSPATH' ) || exit;
+
 use CodeZone\Bible\League\Container\ServiceProvider\AbstractServiceProvider;
 use CodeZone\Bible\League\Fractal\Manager;
 use CodeZone\Bible\League\Fractal\Serializer\ArraySerializer;

@@ -2,6 +2,8 @@
 
 namespace CodeZone\Bible\Providers;
 
+defined( 'ABSPATH' ) || exit;
+
 use CodeZone\Bible\CodeZone\WPSupport\Options\OptionsInterface as Options;
 use CodeZone\Bible\Guzzle\BibleBrainsMiddleware;
 use CodeZone\Bible\GuzzleHttp\Client;

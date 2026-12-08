@@ -1,4 +1,5 @@
 <?php
+defined( 'ABSPATH' ) || exit;
 
 use function CodeZone\Bible\get_plugin_option;
 

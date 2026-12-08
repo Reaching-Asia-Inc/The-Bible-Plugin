@@ -2,6 +2,8 @@
 
 namespace CodeZone\Bible\Services;
 
+defined( 'ABSPATH' ) || exit;
+
 use CodeZone\Bible\Settings\LanguagesSetting;
 use CodeZone\Bible\Settings\LocalBiblesSetting;
 use function CodeZone\Bible\container;

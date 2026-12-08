@@ -2,6 +2,8 @@
 
 namespace CodeZone\Bible\Sources;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Provides an interface for normalizing data across sources.
  */

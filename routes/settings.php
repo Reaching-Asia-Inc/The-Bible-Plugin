@@ -1,4 +1,6 @@
 <?php
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Conditions are used to determine if a group of routes should be registered.
  *

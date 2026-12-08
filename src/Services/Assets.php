@@ -2,6 +2,8 @@
 
 namespace CodeZone\Bible\Services;
 
+defined( 'ABSPATH' ) || exit;
+
 use function CodeZone\Bible\config;
 use function CodeZone\Bible\Kucrut\Vite\enqueue_asset;
 use function CodeZone\Bible\namespace_string;

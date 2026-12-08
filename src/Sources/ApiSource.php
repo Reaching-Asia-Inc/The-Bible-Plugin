@@ -2,6 +2,8 @@
 
 namespace CodeZone\Bible\Sources;
 
+defined( 'ABSPATH' ) || exit;
+
 use CodeZone\Bible\Exceptions\BiblePluginException;
 use CodeZone\Bible\GuzzleHttp\Client;
 use CodeZone\Bible\GuzzleHttp\Exception\GuzzleException;

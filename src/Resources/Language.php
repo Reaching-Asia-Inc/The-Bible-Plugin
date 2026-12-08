@@ -2,6 +2,8 @@
 
 namespace CodeZone\Bible\Resources;
 
+defined( 'ABSPATH' ) || exit;
+
 use CodeZone\Bible\CodeZone\WPSupport\Options\OptionsInterface as Options;
 use CodeZone\Bible\Services\Translations;
 use CodeZone\Bible\Sources\Aggregators\LanguageAggregator;

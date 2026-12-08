@@ -2,6 +2,8 @@
 
 namespace CodeZone\Bible\Sources\BibleBrains;
 
+defined( 'ABSPATH' ) || exit;
+
 use CodeZone\Bible\GuzzleHttp\Client;
 use CodeZone\Bible\Sources\ApiSource;
 use function CodeZone\Bible\container;

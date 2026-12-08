@@ -2,6 +2,8 @@
 
 namespace CodeZone\Bible\Services;
 
+defined( 'ABSPATH' ) || exit;
+
 use CodeZone\Bible\Gettext\Loader\PoLoader;
 use CodeZone\Bible\Gettext\Translation;
 use CodeZone\Bible\Gettext\Translations as GettextTranslations;

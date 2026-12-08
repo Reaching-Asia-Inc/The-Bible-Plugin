@@ -2,6 +2,8 @@
 
 namespace CodeZone\Bible\ShortCodes;
 
+defined( 'ABSPATH' ) || exit;
+
 use CodeZone\Bible\Exceptions\BiblePluginException;
 use CodeZone\Bible\Resources\Language;
 use CodeZone\Bible\Services\Assets;

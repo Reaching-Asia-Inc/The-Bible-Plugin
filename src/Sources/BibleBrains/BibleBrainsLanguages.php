@@ -2,6 +2,8 @@
 
 namespace CodeZone\Bible\Sources\BibleBrains;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Class BibleBrainsLanguages
  *

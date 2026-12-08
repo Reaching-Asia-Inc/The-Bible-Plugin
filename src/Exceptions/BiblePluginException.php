@@ -2,6 +2,8 @@
 
 namespace CodeZone\Bible\Exceptions;
 
+defined( 'ABSPATH' ) || exit;
+
 use Exception;
 
 /**

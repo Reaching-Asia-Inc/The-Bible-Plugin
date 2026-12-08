@@ -2,6 +2,8 @@
 
 namespace CodeZone\Bible\Sources\Paratext\Normalizers;
 
+defined( 'ABSPATH' ) || exit;
+
 use CodeZone\Bible\Sources\Normalizer;
 
 class ParatextBookNormalizer implements Normalizer

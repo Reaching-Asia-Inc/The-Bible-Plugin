@@ -5,6 +5,8 @@
 
 namespace CodeZone\Bible\Settings;
 
+defined( 'ABSPATH' ) || exit;
+
 use CodeZone\Bible\Services\Translations;
 use function CodeZone\Bible\container;
 use function CodeZone\Bible\get_plugin_option;

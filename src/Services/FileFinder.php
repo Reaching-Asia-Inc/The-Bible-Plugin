@@ -2,6 +2,8 @@
 
 namespace CodeZone\Bible\Services;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * FileFinder provides reusable recursive file indexing with manifest support.
  */

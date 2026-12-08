@@ -2,6 +2,8 @@
 
 namespace CodeZone\Bible\Sources\Aggregators;
 
+defined( 'ABSPATH' ) || exit;
+
 use CodeZone\Bible\Exceptions\BiblePluginException;
 use CodeZone\Bible\Sources\Aggregator;
 use CodeZone\Bible\Sources\BibleBrains\BibleBrainsBibles;

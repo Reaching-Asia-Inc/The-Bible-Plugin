@@ -2,6 +2,8 @@
 
 namespace CodeZone\Bible\Settings;
 
+defined( 'ABSPATH' ) || exit;
+
 use CodeZone\Bible\Exceptions\BiblePluginException;
 use CodeZone\Bible\Requests\Request;
 use CodeZone\Bible\Services\Assets;

@@ -3,6 +3,8 @@
 
 namespace CodeZone\Bible\Requests;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * WordPress Request handling class
  *

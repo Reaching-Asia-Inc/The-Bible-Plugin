@@ -2,6 +2,8 @@
 
 namespace CodeZone\Bible\Providers;
 
+defined( 'ABSPATH' ) || exit;
+
 use CodeZone\Bible\CodeZone\WPSupport\Options\Options;
 use CodeZone\Bible\League\Container\ServiceProvider\AbstractServiceProvider;
 use CodeZone\Bible\Resources\Bible;

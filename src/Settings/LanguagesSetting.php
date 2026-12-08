@@ -2,6 +2,8 @@
 
 namespace CodeZone\Bible\Settings;
 
+defined( 'ABSPATH' ) || exit;
+
 use CodeZone\Bible\CodeZone\WPSupport\Options\OptionsInterface;
 use CodeZone\Bible\Exceptions\BiblePluginException;
 use CodeZone\Bible\Services\Locale;
