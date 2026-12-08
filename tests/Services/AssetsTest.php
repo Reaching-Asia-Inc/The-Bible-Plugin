@@ -142,9 +142,9 @@ class AssetsTest extends TestCase {
 
         // Mock enqueue_asset to verify it's called with the right parameters
         $enqueue_asset_called = false;
-        \Patchwork\redefine('CodeZone\Bible\Kucrut\Vite\enqueue_asset', function ( $path, $entry, $options ) use ( &$enqueue_asset_called ) {
+        \Patchwork\redefine('CodeZone\Bible\CodeZone\WpVite\enqueue_asset', function ( $path, $entry, $options ) use ( &$enqueue_asset_called ) {
             $enqueue_asset_called = true;
-            return true;
+            return null;
         });
 
         // Mock wp_localize_script
@@ -185,9 +185,9 @@ class AssetsTest extends TestCase {
 
         // Mock enqueue_asset to verify it's NOT called
         $enqueue_asset_called = false;
-        \Patchwork\redefine('CodeZone\Bible\Kucrut\Vite\enqueue_asset', function () use ( &$enqueue_asset_called ) {
+        \Patchwork\redefine('CodeZone\Bible\CodeZone\WpVite\enqueue_asset', function () use ( &$enqueue_asset_called ) {
             $enqueue_asset_called = true;
-            return true;
+            return null;
         });
 
         // Call the method
@@ -203,9 +203,9 @@ class AssetsTest extends TestCase {
     public function it_enqueues_admin_scripts() {
         // Mock enqueue_asset to verify it's called with the right parameters
         $enqueue_asset_called = false;
-        \Patchwork\redefine('CodeZone\Bible\Kucrut\Vite\enqueue_asset', function ( $path, $entry, $options ) use ( &$enqueue_asset_called ) {
+        \Patchwork\redefine('CodeZone\Bible\CodeZone\WpVite\enqueue_asset', function ( $path, $entry, $options ) use ( &$enqueue_asset_called ) {
             $enqueue_asset_called = true;
-            return true;
+            return null;
         });
 
         // Mock wp_localize_script
