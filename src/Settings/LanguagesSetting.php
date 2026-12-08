@@ -67,6 +67,16 @@ class LanguagesSetting
             $languages = $this->format( $languages );
         }
 
+        // update_option() returns false when the value is unchanged, which
+        // is still a successful save (e.g. an unchanged settings form submit).
+        try {
+            if ( $this->options->get( self::OPTION_KEY ) === $languages ) {
+                return true;
+            }
+        } catch ( BiblePluginException $e ) {
+            // Nothing stored yet; fall through and save.
+        }
+
         return set_plugin_option( self::OPTION_KEY, $languages );
     }
 

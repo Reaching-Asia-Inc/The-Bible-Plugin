@@ -628,6 +628,26 @@ class LanguageTest extends TestCase
     /**
      * @test
      */
+    public function saving_unchanged_languages_reports_success()
+    {
+        $language = container()->get( LanguagesSetting::class );
+
+        $items = [
+            [
+                'value'      => '6414',
+                'itemText'   => 'English',
+                'bibles'     => 'ENGESV',
+                'is_default' => true,
+            ]
+        ];
+
+        $this->assertTrue( $language->save( $items ) );
+        $this->assertTrue( $language->save( get_option( 'bible_plugin_languages' ) ) );
+    }
+
+    /**
+     * @test
+     */
     public function translation_languages_come_from_the_mo_file_names()
     {
         $languages = container()->get( Translations::class )->languages();
