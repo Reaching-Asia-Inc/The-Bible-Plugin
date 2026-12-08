@@ -17,8 +17,8 @@ use function CodeZone\Bible\container;
  */
 class BibleBrainsKeyNotice
 {
-    const DISMISS_ACTION = 'tbp_dismiss_bible_brains_key_notice';
-    const USER_META_KEY = 'tbp_dismissed_bible_brains_key_notice';
+    const DISMISS_ACTION = 'bible_plugin_dismiss_bible_brains_key_notice';
+    const USER_META_KEY = 'bible_plugin_dismissed_bible_brains_key_notice';
     const REQUEST_URL = 'https://4.dbt.io/api_key/request';
 
     /**

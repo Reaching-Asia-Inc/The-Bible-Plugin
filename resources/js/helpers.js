@@ -166,7 +166,7 @@ export const reference_from_object = (item) => {
  * @returns {string} - The full URL.
  */
 export const apiUrl = (path, params = {}) => {
-    const url = `${window.$tbp.apiUrl.replace(/\/$/, "").trim()}/${path.replace(/^\/|\/$/g, '').trim()}`
+    const url = `${window.biblePlugin.apiUrl.replace(/\/$/, "").trim()}/${path.replace(/^\/|\/$/g, '').trim()}`
     if (url.includes('?')) {
         return `${url}&${new URLSearchParams(params).toString()}`
     } else {
@@ -183,7 +183,7 @@ export const apiUrl = (path, params = {}) => {
  */
 export const __ = (key, fallback = "") => {
     if (!fallback) fallback = key
-    return window.$tbp.translations[key] ?? fallback
+    return window.biblePlugin.translations[key] ?? fallback
 }
 
 /**
@@ -193,7 +193,7 @@ export const __ = (key, fallback = "") => {
  * @returns {Object} - The media type object that matches the given fileset type, or undefined if not found.
  */
 export const find_media_type = (key) => {
-    return Object.values($tbp.mediaTypes).find((media_type) => {
+    return Object.values(biblePlugin.mediaTypes).find((media_type) => {
         if (media_type.key === key) {
             return true;
         }
