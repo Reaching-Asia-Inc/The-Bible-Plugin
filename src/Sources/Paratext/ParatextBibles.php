@@ -2,6 +2,8 @@
 
 namespace CodeZone\Bible\Sources\Paratext;
 
+use CodeZone\Bible\Exceptions\BiblePluginException;
+use CodeZone\Bible\Services\Extractor;
 use CodeZone\Bible\Settings\LocalBiblesSetting;
 use CodeZone\Bible\Sources\ArraySource;
 use function CodeZone\Bible\config;
@@ -107,18 +109,45 @@ class ParatextBibles extends ArraySource
      * @param string $zip_file Path to the zip file to be extracted.
      * @param string|null $folder_name Optional folder name to use when extracting.
      * @return string|false The key of the added directory on success, or false on failure.
-     * @throws \Exception
+     * @throws BiblePluginException When the Bible is already installed.
      */
     public function extract_and_add( string $zip_file, ?string $folder_name = null )
     {
         // Use the Paratext instance to extract zip to keep backward compatibility with tests
         $paratext = $this->paratext->factory();
         $path = $paratext->extract_zip( $zip_file, $folder_name );
-        $key = $paratext->get_translation_abbreviation();
         if ( !$path ) {
             return false;
         }
-        return $this->add_dir( $key, $path, $paratext );
+
+        // The option key is the sanitized abbreviation only when sanitizing
+        // changed nothing, so distinct abbreviations never share a key. Any
+        // other abbreviation (or name, when there is none) gets a stable hash
+        // key, so re-uploading the same Bible still lands on the same key.
+        $abbreviation = (string) $paratext->get_translation_abbreviation();
+        $key = Extractor::sanitize_folder_name( $abbreviation );
+        if ( $key !== $abbreviation ) {
+            $identity = $abbreviation !== '' ? $abbreviation : (string) $paratext->get_translation_name();
+            $key = $identity !== '' ? 'paratext-' . substr( md5( $identity ), 0, 8 ) : basename( $path );
+        }
+
+        // Already installed (under this key, or under the raw abbreviation an
+        // older version stored): leave it alone, drop the copy just extracted
+        // and tell the admin rather than reporting a successful upload.
+        $installed = array_key_exists( $key, (array) $this->setting->all() )
+            || $this->setting->find( $key ) !== null
+            || ( $abbreviation !== '' && $this->setting->find( $abbreviation ) !== null );
+        if ( $installed ) {
+            $this->extractor->discard( $path );
+            throw new BiblePluginException( 'This Bible is already installed. Delete it first to upload a replacement.' );
+        }
+
+        $added = $this->add_dir( $key, $path, $paratext );
+        if ( !$added ) {
+            $this->extractor->discard( $path );
+        }
+
+        return $added;
     }
 
     /**
@@ -130,7 +159,14 @@ class ParatextBibles extends ArraySource
      * @return string|false The key of the added directory on success, or false on failure.
      */
     public function add_dir( string $key, string $path, ?Paratext $paratext = null ) {
+        $key = Extractor::sanitize_folder_name( $key );
+        if ( !$key ) {
+            return false;
+        }
+
         $data = $this->parse_dir( $path, $paratext );
+        // Readers look Bibles up by id, and the settings by key: keep them equal.
+        $data['id'] = $key;
         if ( $this->setting->add( $key, $data ) ) {
             return $key;
         };

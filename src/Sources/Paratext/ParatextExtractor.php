@@ -52,24 +52,57 @@ class ParatextExtractor extends Extractor
     {
         $base_dir = config( 'services.paratext.uploads_path' );
         $temp_dir = parent::extract( $path_to_zip );
+        if ( !$temp_dir ) {
+            throw new BiblePluginException( 'The ZIP file could not be opened.' );
+        }
+
+        try {
+            return $this->extract_paratext( $path_to_zip, $base_dir, $temp_dir );
+        } finally {
+            // Moved into place on success; anything left is a failed upload.
+            if ( is_dir( $temp_dir ) ) {
+                $this->recursive_remove_directory( $temp_dir );
+            }
+        }
+    }
+
+    /**
+     * Validate an extracted temp folder as a Paratext Bible and move it into
+     * place under a safe folder name.
+     *
+     * @throws BiblePluginException If the contents aren't a Paratext Bible.
+     */
+    protected function extract_paratext( string $path_to_zip, string $base_dir, string $temp_dir ): string
+    {
         $local_files = new FileFinder( $temp_dir );
         if ( ! $this->check( $temp_dir ) ) {
-            $this->recursive_remove_directory( $temp_dir );
-            throw new BiblePluginException( "Invalid Paratext file" );
+            throw new BiblePluginException( 'Invalid Paratext file' );
         }
         $paratext = container()->get( Paratext::class );
         $paratext->set_directory( $temp_dir );
 
-        $folder_name = null;
+        // The folder name comes from the uploaded archive, so it is reduced to a
+        // single safe path segment before it goes anywhere near the filesystem.
+        $candidates = [];
         if ( $local_files->has_filename( "metadata.xml" ) ) {
             $metadata = $paratext->get_metadata();
-            $folder_name = $metadata['abbreviation'] ?? $metadata['name'] ?? null;
+            $candidates[] = $metadata['abbreviation'] ?? null;
+            $candidates[] = $metadata['name'] ?? null;
+        }
+        $candidates[] = pathinfo( $path_to_zip, PATHINFO_FILENAME );
+
+        $folder_name = null;
+        foreach ( $candidates as $candidate ) {
+            $folder_name = self::sanitize_folder_name( $candidate );
+            if ( $folder_name ) {
+                break;
+            }
         }
 
-        if ( empty( $folder_name ) ) {
-            $folder_name = pathinfo( $path_to_zip, PATHINFO_FILENAME );
+        if ( ! $folder_name ) {
+            $folder_name = 'paratext-' . substr( md5( uniqid( '', true ) ), 0, 8 );
         }
 
-        return $this->move( $temp_dir, rtrim( $base_dir ) . '/' . ltrim( $folder_name ) );
+        return $this->move( $temp_dir, rtrim( $base_dir, '/\\' ) . '/' . $folder_name );
     }
 }
