@@ -24,7 +24,7 @@ $error        = $error ?? false;
 				<?php $this->insert( 'partials/error', [ 'error' => $error ] ) ?>
             </div>
 		<?php else : ?>
-			<?php echo $this->section( 'content' ) ?>
+			<?php echo $this->section( 'content' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- A rendered Plates section: the template escaped its own output, and kses would strip its web-component and Alpine attributes. ?>
 		<?php endif; ?>
     </div>
 </sp-theme>

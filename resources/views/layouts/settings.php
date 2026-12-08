@@ -31,14 +31,6 @@ $accent_steps = $colors['accent_steps'] ?? [];
 $right        = $right ?? '';
 ?>
 
-<style>
-    <?php if ( $color_scheme === 'dark' ): ?>
-    body {
-        background-color: #1D2327;
-    }
-
-    <?php endif; ?>
-</style>
 <sp-theme scale="medium" color="<?php esc_attr_e( $color_scheme ); ?>" style="
 <?php if ( ! empty( $accent_steps['600'] ) ): ?>
         --spectrum-accent-color-default: <?php echo esc_attr( $accent_steps['600'] ?? '' ) ?>;
@@ -111,19 +103,19 @@ $right        = $right ?? '';
             <div id="poststuff">
                 <div id="post-body" class="metabox-holder columns-2">
                     <div id="post-body-content">
-						<?php echo $this->section( 'content' ) ?>
+						<?php echo $this->section( 'content' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- A rendered Plates section: the template escaped its own output, and kses would strip its web-component and Alpine attributes. ?>
                     </div>
                 </div>
             </div>
 
             <div id="postbox-container-1" class="postbox-container">
-				<?php echo $this->section( 'right' ) ?>
+				<?php echo $this->section( 'right' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- A rendered Plates section: the template escaped its own output, and kses would strip its web-component and Alpine attributes. ?>
             </div>
 		<?php else : ?>
             <div id="poststuff">
                 <div id="post-body" class="metabox-holder columns-1">
                     <div id="post-body-content">
-						<?php echo $this->section( 'content' ) ?>
+						<?php echo $this->section( 'content' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- A rendered Plates section: the template escaped its own output, and kses would strip its web-component and Alpine attributes. ?>
                     </div>
                 </div>
             </div>

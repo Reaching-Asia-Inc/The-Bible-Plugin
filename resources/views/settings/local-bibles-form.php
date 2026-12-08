@@ -97,16 +97,6 @@ $this->layout( 'layouts/settings', compact( 'tab' ) );
     <hr />
 
     <h2><?php echo esc_html__( 'Custom Bibles', 'bible-plugin' ); ?></h2>
-    <style>
-        .br-table-container {
-            width: 100%;
-            overflow-x: auto;
-            margin-bottom: 20px;
-        }
-        .language-id-input {
-            width: 100px !important;
-        }
-    </style>
     <div class="br-table-container">
         <table class="widefat striped">
             <thead>

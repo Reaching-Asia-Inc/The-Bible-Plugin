@@ -99,6 +99,10 @@ class Bible {
 
 		$attributes['reference'] = $reference;
 
+		$this->assets->track_shortcode_load( 'tbp_bible_shortcode_load', [
+			'reference' => $reference,
+		] );
+
 		return view( 'shortcodes/bible', [
 			'attributes' => $attributes
 		] );

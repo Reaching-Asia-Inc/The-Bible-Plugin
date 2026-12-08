@@ -158,7 +158,7 @@ class Scripture {
 		$content = $media['content'] ?? [];
 		$fileset = $media['fileset'] ?? [];
 
-		return view( 'shortcodes/scripture', [
+		$args = [
 			'error'        => $error,
 			'fileset_type' => $fileset['type'] ?? "",
 			'attributes'   => $attributes,
@@ -170,6 +170,15 @@ class Scripture {
 				"chapter"     => $result["chapter"] ?? "",
 				"book"        => $result["book"]["name"] ?? "",
 			]
+		];
+
+		$this->assets->track_shortcode_load( 'tbp_scripture_shortcode_load', [
+			'reference'  => $args['reference'],
+			'language'   => $attributes['language'] ?? '',
+			'media_type' => $args['fileset_type'],
+			'direction'  => $args['direction'],
 		] );
+
+		return view( 'shortcodes/scripture', $args );
 	}
 }
