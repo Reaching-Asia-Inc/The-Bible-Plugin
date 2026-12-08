@@ -202,7 +202,7 @@ export class VersePopover extends TBPElement {
       const response = await fetch(endpoint, {
         headers: {
           'Accept': 'application/json',
-          'X-WP-Nonce': window.biblePlugin?.nonce
+          ...(window.biblePlugin?.nonce ? {'X-WP-Nonce': window.biblePlugin.nonce} : {})
         }
       });
 
