@@ -2,6 +2,10 @@
 
 namespace CodeZone\Bible\Sources\Aggregators;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use CodeZone\Bible\Sources\Aggregator;
 use CodeZone\Bible\Sources\BibleBrains\BibleBrainsBibles;
 use CodeZone\Bible\Sources\BibleBrains\Normalizers\BibleBrainsContentNormalizer;

@@ -2,8 +2,13 @@
 
 namespace CodeZone\Bible\ShortCodes;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use CodeZone\Bible\Requests\Request;
 use CodeZone\Bible\Services\Assets;
+use CodeZone\Bible\Services\References;
 use function CodeZone\Bible\cast_bool_values;
 use function CodeZone\Bible\view;
 
@@ -13,6 +18,11 @@ use function CodeZone\Bible\view;
  * This class represents a Bible shortcode handler.
  */
 class Bible {
+	/**
+	 * The reference shown when none is given, or the one given is invalid.
+	 */
+	const DEFAULT_REFERENCE = 'John 1';
+
 	/**
 	 * The assets service.
 	 *
@@ -66,7 +76,7 @@ class Bible {
 		}
 
 		$attributes = shortcode_atts( [
-			'reference'        => 'John 1',
+			'reference'        => self::DEFAULT_REFERENCE,
 			'language'         => '',
 			'bible'            => '',
 			'lock_translation' => false,
@@ -75,9 +85,25 @@ class Bible {
 		// Accept lock_translation="true", "1", "yes" or "on".
 		$attributes['lock_translation'] = filter_var( $attributes['lock_translation'], FILTER_VALIDATE_BOOLEAN );
 
-		if ( $this->request->has( 'reference' ) ) {
-			$attributes['reference'] = $this->request->get( 'reference' );
+		// The reference comes from the shortcode attribute (any contributor) or
+		// the ?reference= query string (anyone), so only a well-formed reference
+		// is passed through. An unusable query value keeps the shortcode's own
+		// reference; an unusable attribute falls back to the default.
+		$reference = self::DEFAULT_REFERENCE;
+
+		if ( References::is_valid( $attributes['reference'] ) ) {
+			$reference = trim( $attributes['reference'] );
 		}
+
+		if ( $this->request->has( 'reference' ) && References::is_valid( $this->request->get( 'reference' ) ) ) {
+			$reference = trim( $this->request->get( 'reference' ) );
+		}
+
+		$attributes['reference'] = $reference;
+
+		$this->assets->track_shortcode_load( 'tbp_bible_shortcode_load', [
+			'reference' => $reference,
+		] );
 
 		return view( 'shortcodes/bible', [
 			'attributes' => $attributes

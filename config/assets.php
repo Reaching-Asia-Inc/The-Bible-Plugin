@@ -1,4 +1,7 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 /**
  * @var $config CodeZone\Bible\CodeZone\WPSupport\Config\ConfigInterface
@@ -19,7 +22,7 @@ $config->merge( [
             'bible-plugin',
             'bible-plugin-admin',
         ],
-        'javascript_global_scope' => '$tbp',
+        'javascript_global_scope' => 'biblePlugin',
         'javascript_globals' => function () {
            return [
                'translations' => [

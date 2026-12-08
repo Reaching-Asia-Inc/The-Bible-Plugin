@@ -1,4 +1,8 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Bible Brains Setup Form
  *
@@ -22,7 +26,7 @@ $this->layout( 'layouts/settings', compact( 'tab' ) );
 <form method="post"
       id="bible-brains-form"
       @submit="submit"
-      x-data="br_form(<?php echo esc_attr(
+      x-data="bible_plugin_form(<?php echo esc_attr(
 	      wp_json_encode(
 		      [
 			      'fields' => $fields,

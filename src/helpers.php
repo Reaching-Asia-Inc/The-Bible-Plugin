@@ -174,6 +174,13 @@ function views_path( string $path = '' ): string {
 /**
  * Renders a view and returns a response.
  *
+ * Output escaping: views escape their own output where it is built (esc_html,
+ * esc_attr and friends). The rendered HTML is therefore echoed as is: layouts
+ * print their Plates sections, and the settings page prints the response. A
+ * second pass, such as wp_kses, would strip the web-component and Alpine
+ * attributes the views rely on. Those echo sites carry a phpcs:ignore that
+ * points here.
+ *
  * @param string $view Optional. The name of the view to render. Defaults to an empty string.
  * @param array $args Optional. An array of data to pass to the view. Defaults to an empty array.
  *
@@ -382,4 +389,44 @@ function transform( League\Fractal\Resource\ResourceAbstract $resource, $include
     $manager = \CodeZone\Bible\container()->get( League\Fractal\Manager::class );
     $manager->parseIncludes( $includes );
     return $manager->createData( $resource )->toArray();
+}
+
+/**
+ * Strip Bible Brains API keys (key=...) out of a message, e.g. a Guzzle
+ * exception message, which carries the full request URL.
+ *
+ * @param string $message The message to clean.
+ *
+ * @return string The message with every key= value replaced.
+ */
+function redact_secrets( string $message ): string {
+    return (string) preg_replace( '/([?&]key=)[^&#\s"\'<>]+/i', '$1[redacted]', $message );
+}
+
+/**
+ * Log an exception server-side (only when WP_DEBUG_LOG is on, and with any
+ * API key redacted) and return a generic, translatable message that is safe
+ * to show to visitors.
+ *
+ * Use this wherever an exception would otherwise reach the front end or a
+ * public REST response: exception messages can include upstream URLs and
+ * the API key in their query string.
+ *
+ * @param \Throwable $e       The exception.
+ * @param string     $context Where it happened, for the log line.
+ *
+ * @return string The message for visitors.
+ */
+function public_error_message( \Throwable $e, string $context = '' ): string {
+    if ( defined( 'WP_DEBUG_LOG' ) && WP_DEBUG_LOG ) {
+        // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+        error_log( sprintf(
+            '[bible-plugin]%s %s: %s',
+            $context ? ' ' . $context : '',
+            get_class( $e ),
+            redact_secrets( $e->getMessage() )
+        ) );
+    }
+
+    return __( 'Scripture could not be loaded right now. Please try again later.', 'bible-plugin' );
 }

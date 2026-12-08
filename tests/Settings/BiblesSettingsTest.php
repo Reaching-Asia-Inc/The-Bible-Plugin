@@ -52,18 +52,18 @@ class BiblesSettingsTest extends TestCase
             ]
         ];
 
-        // 5. Patch plugin option functions
-        \Patchwork\redefine('CodeZone\Bible\get_plugin_option', function ( $option, $default = null ) {
-            return $option === LocalBiblesSetting::OPTION_KEY ? $this->test_bibles : $default;
-        });
+        // 4. Start each test from the two test Bibles in real option storage,
+        // since save() writes the option directly (with autoload off).
+        delete_option( LocalBiblesSetting::option_name() );
+        $this->service->save( $this->test_bibles );
+    }
 
-        \Patchwork\redefine('CodeZone\Bible\set_plugin_option', function ( $option, $value ) {
-            if ( $option === LocalBiblesSetting::OPTION_KEY ) {
-                $this->test_bibles = $value;
-                return true;
-            }
-            return false;
-        });
+    /**
+     * The local Bibles as currently stored.
+     */
+    private function stored_bibles(): array
+    {
+        return get_option( LocalBiblesSetting::option_name(), [] );
     }
 
     /**
@@ -86,9 +86,9 @@ class BiblesSettingsTest extends TestCase
 
         // Verify that the bible was added
         $this->assertTrue( $result );
-        $this->assertCount( 3, $this->test_bibles );
-        $this->assertArrayHasKey( 'ESV', $this->test_bibles );
-        $this->assertEquals( 'English Standard Version', $this->test_bibles['ESV']['name'] );
+        $this->assertCount( 3, $this->stored_bibles() );
+        $this->assertArrayHasKey( 'ESV', $this->stored_bibles() );
+        $this->assertEquals( 'English Standard Version', $this->stored_bibles()['ESV']['name'] );
 
         // Test adding a bible with an existing key
         $result = $this->service->add( 'ESV', $new_bible );
@@ -110,9 +110,9 @@ class BiblesSettingsTest extends TestCase
 
         // Verify that the bible was updated
         $this->assertTrue( $result );
-        $this->assertEquals( 'Updated King James Version', $this->test_bibles['KJV']['name'] );
-        $this->assertEquals( 'OT', $this->test_bibles['KJV']['scope'] );
-        $this->assertEquals( 'KJV', $this->test_bibles['KJV']['abbreviation'] ); // Unchanged
+        $this->assertEquals( 'Updated King James Version', $this->stored_bibles()['KJV']['name'] );
+        $this->assertEquals( 'OT', $this->stored_bibles()['KJV']['scope'] );
+        $this->assertEquals( 'KJV', $this->stored_bibles()['KJV']['abbreviation'] ); // Unchanged
 
         // Test updating a non-existent bible
         $result = $this->service->update( 'non_existent', $updated_data );
@@ -129,11 +129,39 @@ class BiblesSettingsTest extends TestCase
 
         // Verify that the bible was deleted
         $this->assertTrue( $result );
-        $this->assertCount( 1, $this->test_bibles );
-        $this->assertArrayNotHasKey( 'KJV', $this->test_bibles );
+        $this->assertCount( 1, $this->stored_bibles() );
+        $this->assertArrayNotHasKey( 'KJV', $this->stored_bibles() );
 
         // Test deleting a non-existent bible
         $result = $this->service->delete( 'non_existent' );
         $this->assertFalse( $result );
+    }
+
+    /**
+     * @test
+     */
+    public function local_bibles_are_not_autoloaded()
+    {
+        delete_option( LocalBiblesSetting::option_name() );
+        $this->service->save( $this->test_bibles );
+
+        wp_cache_delete( 'alloptions', 'options' );
+        $this->assertArrayNotHasKey( LocalBiblesSetting::option_name(), wp_load_alloptions() );
+        $this->assertEquals( $this->test_bibles, $this->service->all() );
+    }
+
+    /**
+     * @test
+     */
+    public function existing_local_bibles_stop_autoloading_after_the_upgrade()
+    {
+        delete_option( LocalBiblesSetting::option_name() );
+        add_option( LocalBiblesSetting::option_name(), $this->test_bibles, '', true );
+
+        $this->assertTrue( LocalBiblesSetting::disable_autoload() );
+
+        wp_cache_delete( 'alloptions', 'options' );
+        $this->assertArrayNotHasKey( LocalBiblesSetting::option_name(), wp_load_alloptions() );
+        $this->assertEquals( $this->test_bibles, get_option( LocalBiblesSetting::option_name() ) );
     }
 }

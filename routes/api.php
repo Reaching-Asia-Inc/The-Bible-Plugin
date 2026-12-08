@@ -1,4 +1,7 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 use CodeZone\Bible\Controllers\Settings\AdvancedController;
 use CodeZone\Bible\Controllers\Settings\BibleFormController;
@@ -8,62 +11,64 @@ use CodeZone\Bible\Controllers\ScriptureController;
 use CodeZone\Bible\Controllers\LanguageController;
 use CodeZone\Bible\Controllers\MediaTypesController;
 use CodeZone\Bible\Controllers\BibleController;
+use CodeZone\Bible\Services\PublicAccess;
 
 return [
-    // Public GET routes
+    // Public GET routes: rate limited per IP, and visitors only get the
+    // languages and Bibles enabled in the settings (PublicAccess).
     [
         'method'  => 'GET',
         'route'   => '/languages',
         'callback' => [ LanguageController::class, 'index' ],
-        'permission_callback' => '__return_true',
+        'permission_callback' => [ PublicAccess::class, 'permit' ],
     ],
     [
         'method'  => 'GET',
         'route'   => '/languages/options',
         'callback' => [ LanguageController::class, 'options' ],
-        'permission_callback' => '__return_true',
+        'permission_callback' => [ PublicAccess::class, 'permit' ],
     ],
     [
         'method'  => 'GET',
         'route'   => '/languages/(?P<id>[\d]+)',
         'callback' => [ LanguageController::class, 'show' ],
-        'permission_callback' => '__return_true',
+        'permission_callback' => [ PublicAccess::class, 'permit' ],
     ],
     [
         'method'  => 'GET',
         'route'   => '/bibles',
         'callback' => [ BibleController::class, 'index' ],
-        'permission_callback' => '__return_true',
+        'permission_callback' => [ PublicAccess::class, 'permit' ],
     ],
     [
         'method'  => 'GET',
         'route'   => '/bibles/options',
         'callback' => [ BibleController::class, 'options' ],
-        'permission_callback' => '__return_true',
+        'permission_callback' => [ PublicAccess::class, 'permit' ],
     ],
     [
         'method'  => 'GET',
         'route'   => '/bibles/(?P<id>[\w-]+)',
         'callback' => [ BibleController::class, 'show' ],
-        'permission_callback' => '__return_true',
+        'permission_callback' => [ PublicAccess::class, 'permit' ],
     ],
     [
         'method'  => 'GET',
         'route'   => '/media-types',
         'callback' => [ MediaTypesController::class, 'index' ],
-        'permission_callback' => '__return_true',
+        'permission_callback' => [ PublicAccess::class, 'permit' ],
     ],
     [
         'method'  => 'GET',
         'route'   => '/media-types/options',
         'callback' => [ MediaTypesController::class, 'options' ],
-        'permission_callback' => '__return_true',
+        'permission_callback' => [ PublicAccess::class, 'permit' ],
     ],
     [
         'method'  => 'GET',
         'route'   => '/scripture',
         'callback' => [ ScriptureController::class, 'index' ],
-        'permission_callback' => '__return_true',
+        'permission_callback' => [ PublicAccess::class, 'permit' ],
     ],
     [
         'method'  => 'POST',

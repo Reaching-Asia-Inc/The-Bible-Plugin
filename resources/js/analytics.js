@@ -1,6 +1,6 @@
 // Analytics utility for The Bible Plugin
 // Attempts to fire GA4 (gtag), dataLayer, or Universal Analytics events if available.
-// Exposes trackEvent and also window.tbpTrackEvent for non-module access.
+// Exposes trackEvent and also window.biblePluginTrackEvent for non-module access.
 
 export function trackEvent(name, params = {}) {
   const destinations = [];
@@ -51,8 +51,8 @@ export function trackEvent(name, params = {}) {
     const timestamp = new Date().toISOString();
 
     // Add to global list
-    window.tbpAnalyticsEvents = window.tbpAnalyticsEvents || [];
-    window.tbpAnalyticsEvents.push({ name, params, timestamp, destinations, errors });
+    window.biblePluginAnalyticsEvents = window.biblePluginAnalyticsEvents || [];
+    window.biblePluginAnalyticsEvents.push({ name, params, timestamp, destinations, errors });
 
     // Console log
     const logPrefix = `[TBP Analytics]`;
@@ -70,14 +70,14 @@ export function trackEvent(name, params = {}) {
 
 // Global verification helper
 if (typeof window !== 'undefined') {
-  window.tbpTrackEvent = trackEvent;
-  window.tbpVerifyAnalytics = () => {
+  window.biblePluginTrackEvent = trackEvent;
+  window.biblePluginVerifyAnalytics = () => {
     console.group('TBP Analytics Verification');
     console.log('gtag function:', typeof window.gtag);
     console.log('dataLayer array:', Array.isArray(window.dataLayer));
     console.log('ga function:', typeof window.ga);
-    console.log('Recent Events:', window.tbpAnalyticsEvents || []);
-    console.log('To test an event, run: tbpTrackEvent("test_event", {status: "verifying"})');
+    console.log('Recent Events:', window.biblePluginAnalyticsEvents || []);
+    console.log('To test an event, run: biblePluginTrackEvent("test_event", {status: "verifying"})');
     console.groupEnd();
     return true;
   };

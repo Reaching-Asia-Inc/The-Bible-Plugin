@@ -1,4 +1,8 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * @var string $nonce
  * @var string $fields
@@ -13,7 +17,7 @@ use function CodeZone\Bible\api_url;
 $this->layout( 'layouts/settings', compact( 'tab' ) );
 ?>
 <form method="post"
-      x-data="br_form(<?php echo esc_attr(
+      x-data="bible_plugin_form(<?php echo esc_attr(
 	wp_json_encode(
 		array_merge(
 			[

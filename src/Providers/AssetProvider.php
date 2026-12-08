@@ -2,6 +2,10 @@
 
 namespace CodeZone\Bible\Providers;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use CodeZone\Bible\CodeZone\WPSupport\Assets\AssetQueue;
 use CodeZone\Bible\CodeZone\WPSupport\Assets\AssetQueueInterface;
 use CodeZone\Bible\League\Container\ServiceProvider\AbstractServiceProvider;
@@ -45,8 +49,22 @@ class AssetProvider extends AbstractServiceProvider {
             return array_merge( $allowed_js, config( 'assets.allowed_scripts' ) );
         } );
 
+        // The globals (translations, enabled languages, nonce, media types) are
+        // only built when a plugin script is localized, not on every request.
         add_filter( namespace_string( 'javascript_globals' ), function ( $data ) {
-            return array_merge( $data, config( 'assets.javascript_globals' ) );
+            static $globals = null;
+
+            if ( $globals === null ) {
+                $globals = config( 'assets.javascript_globals', [] );
+                if ( is_callable( $globals ) ) {
+                    $globals = $globals();
+                }
+                if ( !is_array( $globals ) ) {
+                    $globals = [];
+                }
+            }
+
+            return array_merge( $data, $globals );
         });
 
         $this->getContainer()->add( AssetQueueInterface::class, function () {

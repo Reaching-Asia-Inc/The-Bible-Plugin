@@ -2,6 +2,10 @@
 
 namespace CodeZone\Bible\Requests;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Interface for handling HTTP requests and accessing request parameters.
  */

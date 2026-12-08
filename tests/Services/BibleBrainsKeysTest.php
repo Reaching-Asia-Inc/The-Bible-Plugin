@@ -3,14 +3,11 @@
 namespace Tests\Services;
 
 use CodeZone\Bible\CodeZone\WPSupport\Options\OptionsInterface;
-use CodeZone\Bible\Exceptions\BiblePluginException;
 use CodeZone\Bible\GuzzleHttp\Client;
-use CodeZone\Bible\Psr\Http\Message\ResponseInterface;
-use CodeZone\Bible\Psr\Http\Message\StreamInterface;
+use CodeZone\Bible\GuzzleHttp\Psr7\Response;
 use CodeZone\Bible\Services\BibleBrainsKeys;
 use CodeZone\Bible\Services\Cache;
 use Tests\TestCase;
-use function CodeZone\Bible\plugin_path;
 
 /**
  * @group services
@@ -63,105 +60,66 @@ class BibleBrainsKeysTest extends TestCase {
     /**
      * @test
      */
-    public function it_generates_key_from_plugin_file() {
-        // Mock file_get_contents to return a known value
-        \Patchwork\redefine('file_get_contents', function ( $path ) {
-            if ( $path === plugin_path( 'bible-plugin.php' ) ) {
-                return 'test-plugin-content';
-            }
-            return file_get_contents( $path );
-        });
-
-        // Use reflection to access the protected method
-        $reflection = new \ReflectionClass( BibleBrainsKeys::class );
-        $method = $reflection->getMethod( 'generate_key' );
-        $method->setAccessible( true );
-
-        // Call the method
-        $result = $method->invoke( $this->service );
-
-        // Verify the result is the base64 encoded plugin content
-        $this->assertEquals( base64_encode( 'test-plugin-content' ), $result );
-    }
-
-    /**
-     * @test
-     */
-    public function it_fetches_remote_keys_and_caches_them() {
-        // Mock the cache to return null (cache miss)
-        $this->cache->method( 'get' )->willReturn( null );
+    public function it_fetches_remote_keys_without_authentication_and_caches_them() {
+        // Mock the cache to return false (cache miss)
+        $this->cache->method( 'get' )->willReturn( false );
 
         // Mock the client response
-        $response = $this->createMock( ResponseInterface::class );
-        $body = $this->createMock( StreamInterface::class );
-        $body->method( 'getContents' )->willReturn( json_encode( [ 'key1', 'key2' ] ) );
-        $response->method( 'getBody' )->willReturn( $body );
+        $response = new Response( 200, [], json_encode( [ 'key1', 'key2' ] ) );
 
-        // Expect the client to be called with correct Authorization header
+        // The list is requested with the plugin's bundled key
         $this->client->expects( $this->once() )
             ->method( 'get' )
             ->with(
                 $this->equalTo( 'https://thebibleplugin.com/wp-json/bible-plugin/v1/keys' ),
                 $this->callback( function ( $options ) {
-                    return isset( $options['headers']['Authorization'] ) &&
-                           $options['headers']['Authorization'] === base64_encode( file_get_contents( plugin_path( 'bible-plugin.php' ) ) );
+                    return ( $options['headers']['Authorization'] ?? null )
+                        === base64_encode( file_get_contents( \CodeZone\Bible\plugin_path( 'bible-plugin.php' ) ) );
                 } )
             )
             ->willReturn( $response );
 
-        // Expect the cache to be set with the result
-        $this->cache->expects( $this->once() )
+        $expected = [ 'keys' => [ 'key1', 'key2' ], 'revoked' => [], 'version' => null ];
+
+        // Expect the result to be kept without expiry as the last good list,
+        // and cached for a day.
+        $writes = [];
+        $this->cache->expects( $this->exactly( 2 ) )
             ->method( 'set' )
-            ->with(
-                $this->anything(),
-                $this->equalTo( [ 'key1', 'key2' ] )
-            );
+            ->willReturnCallback( function ( $key, $value, $ttl ) use ( &$writes ) {
+                $writes[ $key ] = [ $value, $ttl ];
+                return true;
+            } );
 
-        // Call the method
-        $result = $this->service->fetch_remote();
-
-        // Verify the result
-        $this->assertEquals( [ 'key1', 'key2' ], $result );
+        $this->assertEquals( $expected, $this->service->fetch_remote() );
+        $this->assertEquals( [ $expected, 0 ], $writes[ BibleBrainsKeys::REMOTE_LAST_GOOD_KEY ] );
+        $this->assertEquals( [ $expected, DAY_IN_SECONDS ], $writes[ BibleBrainsKeys::REMOTE_CACHE_KEY ] );
     }
 
     /**
      * @test
      */
     public function it_returns_cached_keys_if_available() {
-        // Mock the cache to return a cached value
-        $this->cache->method( 'get' )->willReturn( [ 'cached-key1', 'cached-key2' ] );
+        $cached = [ 'keys' => [ 'cached-key1', 'cached-key2' ], 'revoked' => [], 'version' => 1 ];
+        $this->cache->method( 'get' )->willReturn( $cached );
 
         // The client should not be called
         $this->client->expects( $this->never() )->method( 'get' );
 
-        // Call the method
-        $result = $this->service->fetch_remote();
-
-        // Verify the result is the cached value
-        $this->assertEquals( [ 'cached-key1', 'cached-key2' ], $result );
+        $this->assertEquals( $cached, $this->service->fetch_remote() );
     }
 
     /**
      * @test
      */
-    public function it_throws_exception_for_invalid_response_format() {
-        // Mock the cache to return null (cache miss)
-        $this->cache->method( 'get' )->willReturn( null );
+    public function it_returns_no_remote_keys_for_invalid_response_format() {
+        $this->cache->method( 'get' )->willReturn( false );
 
-        // Mock the client response with invalid JSON
-        $response = $this->createMock( ResponseInterface::class );
-        $body = $this->createMock( StreamInterface::class );
-        $body->method( 'getContents' )->willReturn( 'not-json' );
-        $response->method( 'getBody' )->willReturn( $body );
+        $response = new Response( 200, [], 'not-json' );
 
         $this->client->method( 'get' )->willReturn( $response );
 
-        // Expect an exception
-        $this->expectException( BiblePluginException::class );
-        $this->expectExceptionMessage( 'Invalid response format.' );
-
-        // Call the method
-        $this->service->fetch_remote();
+        $this->assertEquals( BibleBrainsKeys::EMPTY_REMOTE, $this->service->fetch_remote() );
     }
 
     /**
@@ -175,7 +133,7 @@ class BibleBrainsKeysTest extends TestCase {
             ->getMock();
 
         // Test with empty remote keys
-        $service->method( 'fetch_remote' )->willReturn( [] );
+        $service->method( 'fetch_remote' )->willReturn( BibleBrainsKeys::EMPTY_REMOTE );
         $this->assertFalse( $service->has_remote_keys() );
 
         // Test with remote keys
@@ -183,7 +141,7 @@ class BibleBrainsKeysTest extends TestCase {
             ->setConstructorArgs( [ $this->options, $this->client, $this->cache ] )
             ->onlyMethods( [ 'fetch_remote' ] )
             ->getMock();
-        $service->method( 'fetch_remote' )->willReturn( [ 'key1' ] );
+        $service->method( 'fetch_remote' )->willReturn( [ 'keys' => [ 'key1' ], 'revoked' => [], 'version' => null ] );
         $this->assertTrue( $service->has_remote_keys() );
     }
 
@@ -239,53 +197,37 @@ class BibleBrainsKeysTest extends TestCase {
     /**
      * @test
      */
-    public function it_returns_remote_keys_if_no_override_or_option() {
-        // Create a partial mock to mock has_override, has_option, and fetch_remote
+    public function it_returns_the_shared_pool_if_no_override_or_option() {
         $service = $this->getMockBuilder( BibleBrainsKeys::class )
             ->setConstructorArgs( [ $this->options, $this->client, $this->cache ] )
             ->onlyMethods( [ 'has_override', 'has_option', 'fetch_remote' ] )
             ->getMock();
 
-        // Mock has_override to return false
         $service->method( 'has_override' )->willReturn( false );
-
-        // Mock has_option to return false
         $service->method( 'has_option' )->willReturn( false );
+        $service->method( 'fetch_remote' )->willReturn( [
+            'keys'    => [ 'remote-key1', 'remote-key2' ],
+            'revoked' => [ 'remote-key2' ],
+            'version' => null,
+        ] );
 
-        // Mock fetch_remote to return remote keys
-        $service->method( 'fetch_remote' )->willReturn( [ 'remote-key1', 'remote-key2' ] );
-
-        // Call the method
-        $result = $service->all();
-
-        // Verify the result is the remote keys
-        $this->assertEquals( [ 'remote-key1', 'remote-key2' ], $result );
+        $this->assertEquals( [ 'remote-key1' ], $service->all() );
     }
 
     /**
      * @test
      */
-    public function it_returns_empty_array_if_fetch_remote_throws_exception() {
-        // Create a partial mock to mock has_override, has_option, and fetch_remote
+    public function it_returns_no_keys_if_the_remote_list_is_empty() {
         $service = $this->getMockBuilder( BibleBrainsKeys::class )
             ->setConstructorArgs( [ $this->options, $this->client, $this->cache ] )
             ->onlyMethods( [ 'has_override', 'has_option', 'fetch_remote' ] )
             ->getMock();
 
-        // Mock has_override to return false
         $service->method( 'has_override' )->willReturn( false );
-
-        // Mock has_option to return false
         $service->method( 'has_option' )->willReturn( false );
+        $service->method( 'fetch_remote' )->willReturn( BibleBrainsKeys::EMPTY_REMOTE );
 
-        // Mock fetch_remote to throw an exception
-        $service->method( 'fetch_remote' )->willThrowException( new BiblePluginException( 'Test exception' ) );
-
-        // Call the method
-        $result = $service->all();
-
-        // Verify the result is an empty array
-        $this->assertEquals( [], $result );
+        $this->assertEquals( [], $service->all() );
     }
 
     /**
@@ -366,11 +308,11 @@ class BibleBrainsKeysTest extends TestCase {
     public function it_returns_override_keys_from_constant() {
         // Mock defined and constant value
         \Patchwork\redefine('defined', function ( $name ) {
-            return $name === 'TBP_BIBLE_BRAINS_KEYS';
+            return $name === 'BIBLE_PLUGIN_BIBLE_BRAINS_KEYS';
         });
 
         \Patchwork\redefine('constant', function ( $name ) {
-            if ( $name === 'TBP_BIBLE_BRAINS_KEYS' ) {
+            if ( $name === 'BIBLE_PLUGIN_BIBLE_BRAINS_KEYS' ) {
                 return 'override-key1,override-key2';
             }
             return constant( $name );
@@ -381,6 +323,24 @@ class BibleBrainsKeysTest extends TestCase {
 
         // Verify the result
         $this->assertEquals( [ 'override-key1', 'override-key2' ], $result );
+    }
+
+    /**
+     * @test
+     */
+    public function it_still_reads_the_old_tbp_constant() {
+        \Patchwork\redefine('defined', function ( $name ) {
+            return $name === 'TBP_BIBLE_BRAINS_KEYS';
+        });
+
+        \Patchwork\redefine('constant', function ( $name ) {
+            if ( $name === 'TBP_BIBLE_BRAINS_KEYS' ) {
+                return 'legacy-key1, legacy-key2';
+            }
+            return constant( $name );
+        });
+
+        $this->assertEquals( [ 'legacy-key1', 'legacy-key2' ], $this->service->get_override() );
     }
 
     /**
@@ -463,7 +423,7 @@ class BibleBrainsKeysTest extends TestCase {
         // Test with readonly field
         $service->method( 'is_field_readonly' )->willReturn( true );
         $this->assertEquals(
-            'This field is read-only because the key is set via the TBP_BIBLE_BRAINS_KEYS constant in your wp-config.php file.',
+            'This field is read-only because the key is set via the BIBLE_PLUGIN_BIBLE_BRAINS_KEYS constant in your wp-config.php file.',
             $service->field_instructions()
         );
 
@@ -506,7 +466,7 @@ class BibleBrainsKeysTest extends TestCase {
     /**
      * Build a partial mock with has_override, has_option and get_option stubbed.
      *
-     * @param bool $override Whether TBP_BIBLE_BRAINS_KEYS is set.
+     * @param bool $override Whether BIBLE_PLUGIN_BIBLE_BRAINS_KEYS is set.
      * @param bool $has_option Whether the key option exists.
      * @param mixed $option The stored option value.
      *

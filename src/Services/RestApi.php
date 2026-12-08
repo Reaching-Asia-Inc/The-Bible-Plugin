@@ -2,9 +2,14 @@
 
 namespace CodeZone\Bible\Services;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use CodeZone\Bible\Exceptions\BiblePluginException;
 use CodeZone\Bible\Requests\RestRequest;
 use function CodeZone\Bible\container;
+use function CodeZone\Bible\public_error_message;
 use function CodeZone\Bible\routes_path;
 
 /**
@@ -77,16 +82,24 @@ class RestApi
      */
     public function handle_exception( \Exception $e )
     {
+        // The exception message can carry an upstream URL with the API key in
+        // it, so visitors only ever get a generic message; details are logged.
+        $message = public_error_message( $e, 'REST API' );
+        $status = (int) $e->getCode();
+        if ( $status < 400 || $status > 599 ) {
+            $status = 500;
+        }
+
         if ( wp_is_json_request() ) {
             wp_send_json([
-                'message' => $e->getMessage(),
-            ], $e->getCode());
+                'message' => $message,
+            ], $status);
            $this->die();
         }
 
         wp_die(
-            esc_html( $e->getMessage() ),
-            esc_attr( $e->getCode() )
+            esc_html( $message ),
+            esc_attr( $status )
         );
     }
 

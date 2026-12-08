@@ -2,6 +2,10 @@
 
 namespace CodeZone\Bible\ShortCodes;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use CodeZone\Bible\Exceptions\BiblePluginException;
 use CodeZone\Bible\Resources\Language;
 use CodeZone\Bible\Services\Assets;
@@ -9,6 +13,7 @@ use CodeZone\Bible\Services\MediaTypes;
 use CodeZone\Bible\Services\Scripture as ScriptureService;
 use CodeZone\Bible\Services\Video;
 use function CodeZone\Bible\cast_bool_values;
+use function CodeZone\Bible\public_error_message;
 use function CodeZone\Bible\view;
 
 /**
@@ -136,7 +141,7 @@ class Scripture {
                     $result = $this->video->hydrate_content( $result );
                 }
 			} catch ( \Exception $e ) {
-				$error = $e->getMessage();
+				$error = public_error_message( $e, 'tbp-scripture shortcode' );
 			}
 		}
 
@@ -155,7 +160,7 @@ class Scripture {
 		$content = $media['content'] ?? [];
 		$fileset = $media['fileset'] ?? [];
 
-		return view( 'shortcodes/scripture', [
+		$args = [
 			'error'        => $error,
 			'fileset_type' => $fileset['type'] ?? "",
 			'attributes'   => $attributes,
@@ -167,6 +172,18 @@ class Scripture {
 				"chapter"     => $result["chapter"] ?? "",
 				"book"        => $result["book"]["name"] ?? "",
 			]
-		] );
+		];
+
+		// Error renders never printed the load event, so they don't queue one.
+		if ( ! $error ) {
+			$this->assets->track_shortcode_load( 'tbp_scripture_shortcode_load', [
+				'reference'  => $args['reference'],
+				'language'   => $attributes['language'] ?? '',
+				'media_type' => $args['fileset_type'],
+				'direction'  => $args['direction'],
+			] );
+		}
+
+		return view( 'shortcodes/scripture', $args );
 	}
 }

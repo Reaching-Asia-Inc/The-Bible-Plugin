@@ -151,7 +151,10 @@ class ScriptureTest extends TestCase
         $this->assertIsString( $result );
 
         // Assert that the result contains error message
-        $this->assertStringContainsString( 'Invalid reference', $result );
+        // Visitors get a generic message rather than the exception's own,
+        // which can carry the upstream URL and API key.
+        $this->assertStringContainsString( 'Scripture could not be loaded', $result );
+        $this->assertStringNotContainsString( 'Invalid reference', $result );
     }
 
     /**

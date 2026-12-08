@@ -2,6 +2,10 @@
 
 namespace CodeZone\Bible\Requests;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use WP_REST_Request;
 
 /**

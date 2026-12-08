@@ -2,6 +2,10 @@
 
 namespace CodeZone\Bible\Services;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use function CodeZone\Bible\container;
 
 /**
@@ -106,6 +110,39 @@ class References {
             'verse_end'   => $verses[1],
         ] );
 	}
+
+    /**
+     * Whether the given string looks like a scripture reference: an optional
+     * leading book number (with an optional period), a book name in any script
+     * (apostrophes and hyphens allowed), and an optional chapter, verse and
+     * verse range (e.g. "John", "1 John 3", "5. Mose 6:4", "Romans 8:28-30",
+     * "约翰福音 3:16").
+     *
+     * This is an allowlist for untrusted input (shortcode attributes and the
+     * ?reference= query string). Anything with quotes, angle brackets,
+     * ampersands or other markup characters is rejected.
+     *
+     * @param mixed $reference The candidate reference.
+     *
+     * @return bool True when the reference matches the pattern.
+     */
+    public static function is_valid( $reference ): bool
+    {
+        if ( ! is_string( $reference ) ) {
+            return false;
+        }
+
+        $reference = trim( $reference );
+
+        if ( $reference === '' || mb_strlen( $reference ) > 100 ) {
+            return false;
+        }
+
+        return (bool) preg_match(
+            '/^(?:\d{1,2}\.?\s*)?[\p{L}\p{M}][\p{L}\p{M}.\s\'’-]*?(?:\s*\d{1,3}(?:\s*[:.]\s*\d{1,3}(?:\s*[-–—]\s*\d{1,3})?)?)?$/u',
+            $reference
+        );
+    }
 
     /**
      * Normalize the given string reference by replacing double spaces with single space,

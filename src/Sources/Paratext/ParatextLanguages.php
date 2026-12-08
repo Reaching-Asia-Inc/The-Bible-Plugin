@@ -2,6 +2,10 @@
 
 namespace CodeZone\Bible\Sources\Paratext;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class ParatextLanguages
 {
     private ParatextBibles $local_bibles;
