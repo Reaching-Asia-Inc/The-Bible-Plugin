@@ -90,7 +90,9 @@ class Scripture {
     }
 
 	/**
-	 * Enqueues the scripts and styles for the shortcode.
+	 * Enqueues the scripts and styles early when the post content uses the
+	 * shortcode, so the styles land in the head. Shortcodes elsewhere
+	 * (widgets, blocks, page builders) are covered by render().
 	 *
 	 * @return void
 	 */
@@ -116,6 +118,9 @@ class Scripture {
 		if ( ! $attributes ) {
 			$attributes = [];
 		}
+
+		// Assets is a no-op when the scripts are already enqueued.
+		$this->assets->wp_enqueue_scripts();
 
 		$attributes = shortcode_atts( [
 			'language'     => '',

@@ -363,4 +363,23 @@ class BibleTest extends TestCase
         $result = ( new Bible( $assets, $request ) )->render( [ 'reference' => 'Psalm 23' ] );
         $this->assertStringContainsString( 'reference="5. Mose 6:4"', $result );
     }
+
+    /**
+     * L11: a shortcode outside the post content (a widget, a block) still
+     * gets its assets, because render() enqueues them.
+     *
+     * @test
+     */
+    public function it_enqueues_scripts_when_it_renders()
+    {
+        $assets = $this->createMock( Assets::class );
+        $assets->expects( $this->once() )->method( 'wp_enqueue_scripts' );
+        $request = new class() extends Request {
+            public function has( string $key ): bool {
+                return false;
+            }
+        };
+
+        ( new Bible( $assets, $request ) )->render( [] );
+    }
 }
