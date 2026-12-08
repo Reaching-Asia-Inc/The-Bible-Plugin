@@ -148,13 +148,13 @@ msgid "Visit home"
 msgstr "Thăm nhà"
 
 #: src/Controllers/Admin/BibleBrainsFormController.php:100
-#: src/Controllers/Admin/CustomizationFomController.php:73
+#: src/Controllers/Admin/CustomizationFormController.php:73
 msgid "Please complete the required fields."
 msgstr "Vui lòng điền vào các trường bắt buộc."
 
 #: src/Controllers/Admin/BibleBrainsFormController.php:114
 #: src/Controllers/Admin/BibleBrainsFormController.php:161
-#: src/Controllers/Admin/CustomizationFomController.php:86
+#: src/Controllers/Admin/CustomizationFormController.php:86
 msgid "Form could not be submitted."
 msgstr "Không thể gửi biểu mẫu."
 
@@ -170,11 +170,11 @@ msgstr "Không thể xác thực khóa."
 msgid "Invalid."
 msgstr "Không hợp lệ."
 
-#: src/Controllers/Admin/CustomizationFomController.php:31
+#: src/Controllers/Admin/CustomizationFormController.php:31
 msgid "Light"
 msgstr "Sáng"
 
-#: src/Controllers/Admin/CustomizationFomController.php:35
+#: src/Controllers/Admin/CustomizationFormController.php:35
 msgid "Dark"
 msgstr "Tối"
 

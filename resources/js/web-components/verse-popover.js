@@ -38,7 +38,6 @@ export class VersePopover extends TBPElement {
       while (this.childNodes.length > 0) {
         this._initialContent.appendChild(this.childNodes[0]);
       }
-      console.log('TBP: Captured initial content for Light DOM', this.reference);
     }
 
     // Add event listeners to the host element itself for better reliability in Light DOM
@@ -183,7 +182,6 @@ export class VersePopover extends TBPElement {
     this.error = null;
 
     const reference = this.getNormalizedReference();
-    console.log(`TBP: Fetching verse for ${reference}`);
     const language = languageToTry || this.language || $selectedLanguage.get();
     const bible = bibleToTry || this.bible || $selectedBible.get();
 
@@ -204,7 +202,7 @@ export class VersePopover extends TBPElement {
       const response = await fetch(endpoint, {
         headers: {
           'Accept': 'application/json',
-          'X-WP-Nonce': window.biblePlugin?.nonce
+          ...(window.biblePlugin?.nonce ? {'X-WP-Nonce': window.biblePlugin.nonce} : {})
         }
       });
 
@@ -252,27 +250,23 @@ export class VersePopover extends TBPElement {
       }
     }
 
-    console.log('TBP: showPopover triggered', e?.type, 'Open:', this.open, 'Reference:', this.reference, 'Target:', e?.target?.tagName);
     if (e && e.type === 'mouseenter' && e.buttons !== 0) return; // Ignore mouseenter if buttons are pressed (drag)
     if (this._hideTimeout) {
       clearTimeout(this._hideTimeout);
       this._hideTimeout = null;
     }
     if (this.open) {
-      console.log('TBP: Already open, keeping open');
       return;
     }
     this.open = true;
     this.fetchVerse();
     // Use requestAnimationFrame to ensure the element is visible before calculating position
     requestAnimationFrame(() => {
-      console.log('TBP: RAF updatePosition');
       this.updatePosition();
     });
   }
 
   handleTriggerClick(e) {
-    console.log('TBP: handleTriggerClick triggered');
     e.preventDefault();
     e.stopPropagation();
     if (this.open) {
@@ -290,7 +284,6 @@ export class VersePopover extends TBPElement {
         return;
       }
     }
-    console.log('TBP: hidePopover (delayed)');
     this._hideTimeout = setTimeout(() => {
       this.open = false;
       this._hideTimeout = null;
@@ -298,7 +291,6 @@ export class VersePopover extends TBPElement {
   }
 
   hidePopoverImmediately() {
-    console.log('TBP: hidePopoverImmediately');
     if (this._hideTimeout) {
       clearTimeout(this._hideTimeout);
       this._hideTimeout = null;
@@ -320,7 +312,6 @@ export class VersePopover extends TBPElement {
       return;
     }
 
-    console.log('TBP: Updating position for', this.reference);
     try {
       const {x, y, placement, middlewareData} = await computePosition(trigger, popoverTheme, {
         strategy: 'fixed',

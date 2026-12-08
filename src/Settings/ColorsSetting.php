@@ -60,6 +60,16 @@ class ColorsSetting
             $colors['accent_steps'] = $colors[1];
         }
 
+        // These end up in an inline style attribute, so only plain color
+        // values are kept; anything else falls back to the defaults.
+        if ( !$this->is_color( $colors['accent'] ?? null ) ) {
+            $colors['accent'] = null;
+        }
+
+        if ( !$this->are_steps( $colors['accent_steps'] ?? null ) ) {
+            $colors['accent_steps'] = null;
+        }
+
         if ( empty( $colors['accent_steps'] ) ) {
             $colors['accent_steps'] = config( 'options.defaults.colors.accent_steps' );
         }
@@ -72,5 +82,34 @@ class ColorsSetting
             'accent'         => $colors['accent'],
             'accent_steps'   => $colors['accent_steps'],
         ];
+    }
+
+    /**
+     * Whether a value is a hex, rgb() or rgba() color.
+     *
+     * @param mixed $value The value to check.
+     */
+    public function is_color( $value ): bool {
+        return is_string( $value )
+            && (bool) preg_match( '/^(#[0-9a-f]{3,8}|rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(,\s*(0|1|0?\.\d+)\s*)?\))$/i', trim( $value ) );
+    }
+
+    /**
+     * Whether a value is a list of accent steps: numeric step => color.
+     *
+     * @param mixed $steps The value to check.
+     */
+    public function are_steps( $steps ): bool {
+        if ( !is_array( $steps ) || empty( $steps ) ) {
+            return false;
+        }
+
+        foreach ( $steps as $step => $color ) {
+            if ( !is_numeric( $step ) || !$this->is_color( $color ) ) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

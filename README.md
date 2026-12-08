@@ -140,6 +140,12 @@ Reports go to `.deepsec/data/report/` (security) and `a11y-report/` (accessibili
 
 The scan tools have their own unit tests: `npm run test:scan-tools`.
 
+### Caching and locale
+
+- Public pages don't carry a REST nonce. The shortcodes' REST calls are GET requests that need no login, so pages stay safe to cache in full. A nonce cached into a page would go stale and make those calls fail for logged-in visitors. Only the settings screens send one.
+- The reader's interface strings, enabled languages and media types are printed into each page in the locale WordPress used to render it. A full-page cache serves them in the language of the cached copy, so on a multilingual site, vary the page cache by language (most multilingual plugins do this already).
+- Bible Brains responses are cached in transients (`_transient_bible_plugin_*`) regardless of locale, since the Bible and language are part of each request. Uninstalling the plugin removes them.
+
 ### Structure
 
 Important files:

@@ -149,13 +149,13 @@ msgid "Visit home"
 msgstr "گھر کا دورہ کریں"
 
 #: src/Controllers/Admin/BibleBrainsFormController.php:100
-#: src/Controllers/Admin/CustomizationFomController.php:73
+#: src/Controllers/Admin/CustomizationFormController.php:73
 msgid "Please complete the required fields."
 msgstr "براہ کرم مطلوبہ فیلڈز کو مکمل کریں۔"
 
 #: src/Controllers/Admin/BibleBrainsFormController.php:114
 #: src/Controllers/Admin/BibleBrainsFormController.php:161
-#: src/Controllers/Admin/CustomizationFomController.php:86
+#: src/Controllers/Admin/CustomizationFormController.php:86
 msgid "Form could not be submitted."
 msgstr "فارم جمع نہیں کرایا جا سکا۔"
 
@@ -171,11 +171,11 @@ msgstr "کلید کی توثیق کرنے میں ناکام رہا۔"
 msgid "Invalid."
 msgstr "اپاہج."
 
-#: src/Controllers/Admin/CustomizationFomController.php:31
+#: src/Controllers/Admin/CustomizationFormController.php:31
 msgid "Light"
 msgstr "روشنی"
 
-#: src/Controllers/Admin/CustomizationFomController.php:35
+#: src/Controllers/Admin/CustomizationFormController.php:35
 msgid "Dark"
 msgstr "اندھیرا"
 

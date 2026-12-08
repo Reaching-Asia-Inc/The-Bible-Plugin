@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 use CodeZone\Bible\Controllers\Settings\AdvancedController;
 use CodeZone\Bible\Controllers\Settings\BibleFormController;
-use CodeZone\Bible\Controllers\Settings\CustomizationFomController;
+use CodeZone\Bible\Controllers\Settings\CustomizationFormController;
 use CodeZone\Bible\Controllers\Settings\SupportController;
 use CodeZone\Bible\Controllers\Settings\LocalBiblesController;
 
@@ -27,6 +27,6 @@ return [
     'support'        => [ SupportController::class, 'show' ],
     'bible_brains_key' => [ BibleFormController::class, 'add_key' ],
     'bible'          => [ BibleFormController::class, 'show' ],
-    'customization'  => [ CustomizationFomController::class, 'show' ],
+    'customization'  => [ CustomizationFormController::class, 'show' ],
     'local_bibles'        => [ LocalBiblesController::class, 'show' ],
 ];

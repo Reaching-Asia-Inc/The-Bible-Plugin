@@ -23,7 +23,7 @@ use function CodeZone\Bible\view;
  * It registers the shortcode 'tbp_scripture' and maps it to the `render` method of the current object.
  * The `render` method processes the shortcode attributes, retrieves the scripture data, and renders the output.
  *
- * @package YourPackage
+ * @package CodeZone\Bible
  */
 class Scripture {
 	/**
@@ -90,7 +90,9 @@ class Scripture {
     }
 
 	/**
-	 * Enqueues the scripts and styles for the shortcode.
+	 * Enqueues the scripts and styles early when the post content uses the
+	 * shortcode, so the styles land in the head. Shortcodes elsewhere
+	 * (widgets, blocks, page builders) are covered by render().
 	 *
 	 * @return void
 	 */
@@ -116,6 +118,9 @@ class Scripture {
 		if ( ! $attributes ) {
 			$attributes = [];
 		}
+
+		// Assets is a no-op when the scripts are already enqueued.
+		$this->assets->wp_enqueue_scripts();
 
 		$attributes = shortcode_atts( [
 			'language'     => '',
@@ -165,7 +170,7 @@ class Scripture {
 			'fileset_type' => $fileset['type'] ?? "",
 			'attributes'   => $attributes,
 			'content'      => $content,
-            'direction'    => $result['bible']['alphabet']['direction'] ?? "rtl",
+            'direction'    => $result['bible']['alphabet']['direction'] ?? "ltr",
 			"reference"    => [
 				"verse_start" => $result["verse_start"] ?? "",
 				"verse_end"   => $result["verse_end"] ?? "",

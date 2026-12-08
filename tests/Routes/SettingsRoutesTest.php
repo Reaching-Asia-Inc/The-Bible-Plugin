@@ -22,7 +22,7 @@ class SettingsRoutesTest extends TestCase
         $expected_controllers = [
             'CodeZone\Bible\Controllers\Settings\AdvancedController',
             'CodeZone\Bible\Controllers\Settings\BibleFormController',
-            'CodeZone\Bible\Controllers\Settings\CustomizationFomController',
+            'CodeZone\Bible\Controllers\Settings\CustomizationFormController',
             'CodeZone\Bible\Controllers\Settings\SupportController'
         ];
 
@@ -124,9 +124,9 @@ class SettingsRoutesTest extends TestCase
         // Load the routes file
         $routes = include __DIR__ . '/../../routes/settings.php';
 
-        // Define the expected routes for CustomizationFomController
+        // Define the expected routes for CustomizationFormController
         $expected_routes = [
-            'customization' => [ 'CodeZone\Bible\Controllers\Settings\CustomizationFomController', 'show' ]
+            'customization' => [ 'CodeZone\Bible\Controllers\Settings\CustomizationFormController', 'show' ]
         ];
 
         // Check each expected route

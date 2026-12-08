@@ -385,4 +385,26 @@ class ScriptureTest extends TestCase
         $this->assertStringNotContainsString( 'dbt.io', $result );
         $this->assertStringContainsString( 'Scripture could not be loaded right now.', $result );
     }
+
+    /**
+     * L11: a shortcode outside the post content (a widget, a block) still
+     * gets its assets, because render() enqueues them.
+     *
+     * @test
+     */
+    public function it_enqueues_scripts_when_it_renders()
+    {
+        $assets = $this->createMock( Assets::class );
+        $assets->expects( $this->once() )->method( 'wp_enqueue_scripts' );
+        $media_types = $this->createMock( MediaTypes::class );
+        $media_types->method( 'exists' )->willReturn( false );
+
+        ( new Scripture(
+            $this->createMock( ScriptureService::class ),
+            $assets,
+            $media_types,
+            $this->createMock( Language::class ),
+            $this->createMock( Video::class )
+        ) )->render( [ 'reference' => 'John 3:16' ] );
+    }
 }

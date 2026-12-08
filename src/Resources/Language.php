@@ -17,7 +17,7 @@ use CodeZone\Bible\Traits\Optionable;
  * Represents a language and provides methods for resolving the language code,
  * finding supported languages, and resolving the default language.
  *
- * @package YourPackage
+ * @package CodeZone\Bible
  */
 class Language {
     protected LanguageAggregator $aggregator;

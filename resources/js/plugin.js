@@ -62,16 +62,13 @@ import "./web-components/header.js"
 import {loaded} from "./helpers.js";
 
 window.biblePluginInitPopovers = () => {
-    console.log('TBP: Initializing popovers...');
     const links = document.querySelectorAll('a[href^="#tbp"]');
-    console.log(`TBP: Found ${links.length} potential links`);
 
     links.forEach((link) => {
         if (link.closest('tbp-verse-popover')) return; // Avoid double processing
 
         const href = link.getAttribute('href');
         const reference = decodeURIComponent(href.replace(/^#tbp-?/, ''));
-        console.log(`TBP: Creating popover for ${reference}`);
         const popover = document.createElement('tbp-verse-popover');
 
         // Transfer all attributes (bible, language, etc.)
@@ -93,7 +90,6 @@ window.biblePluginInitPopovers = () => {
 };
 
 loaded(() => {
-    console.log('TBP: Page loaded, checking for cloak and running biblePluginInitPopovers()');
     document.querySelectorAll('.tbp-cloak').forEach((el) => el.classList.remove('tbp-cloak'));
     window.biblePluginInitPopovers();
 });

@@ -71,14 +71,13 @@ export function trackEvent(name, params = {}) {
 // Global verification helper
 if (typeof window !== 'undefined') {
   window.biblePluginTrackEvent = trackEvent;
-  window.biblePluginVerifyAnalytics = () => {
-    console.group('TBP Analytics Verification');
-    console.log('gtag function:', typeof window.gtag);
-    console.log('dataLayer array:', Array.isArray(window.dataLayer));
-    console.log('ga function:', typeof window.ga);
-    console.log('Recent Events:', window.biblePluginAnalyticsEvents || []);
-    console.log('To test an event, run: biblePluginTrackEvent("test_event", {status: "verifying"})');
-    console.groupEnd();
-    return true;
-  };
+  // Run biblePluginVerifyAnalytics() in the browser console: it returns what
+  // the plugin can see, and the console prints it. To test an event, run
+  // biblePluginTrackEvent("test_event", {status: "verifying"}).
+  window.biblePluginVerifyAnalytics = () => ({
+    gtag: typeof window.gtag,
+    dataLayer: Array.isArray(window.dataLayer),
+    ga: typeof window.ga,
+    recentEvents: window.biblePluginAnalyticsEvents || [],
+  });
 }

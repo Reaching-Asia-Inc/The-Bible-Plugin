@@ -133,12 +133,12 @@ msgstr "လည်ပတ်ကြည့်ရှုပါ"
 msgid "Visit home"
 msgstr "အိမ်သို့ လည်ပတ်ရန် လည်"
 
-#: src/Controllers/Admin/BibleBrainsFormController.php:100 src/Controllers/Admin/CustomizationFomController.php:73
+#: src/Controllers/Admin/BibleBrainsFormController.php:100 src/Controllers/Admin/CustomizationFormController.php:73
 msgid "Please complete the required fields."
 msgstr "ကျေးဇူးပြု၍ လိုအပ်သောလယ်ကွင်းများကို ပြီးအောင်လုပ်ပါ။"
 
 #: src/Controllers/Admin/BibleBrainsFormController.php:114 src/Controllers/Admin/BibleBrainsFormController.php:161
-#: src/Controllers/Admin/CustomizationFomController.php:86
+#: src/Controllers/Admin/CustomizationFormController.php:86
 msgid "Form could not be submitted."
 msgstr "ပုံစံကို တင်သွင်းလို့မရဘူး။"
 
@@ -154,11 +154,11 @@ msgstr "သော့ချက်ကို အကဲဖြတ်ရန် ပျ�
 msgid "Invalid."
 msgstr "၁၉ ။"
 
-#: src/Controllers/Admin/CustomizationFomController.php:31
+#: src/Controllers/Admin/CustomizationFormController.php:31
 msgid "Light"
 msgstr "အလင်းရောင်"
 
-#: src/Controllers/Admin/CustomizationFomController.php:35
+#: src/Controllers/Admin/CustomizationFormController.php:35
 msgid "Dark"
 msgstr "အမှောင်"
 

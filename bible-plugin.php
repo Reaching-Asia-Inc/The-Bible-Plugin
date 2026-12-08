@@ -51,8 +51,6 @@ require_once plugin_dir_path( __FILE__ ) . 'src/helpers.php';
 
 $container = ContainerFactory::singleton();
 
-require_once plugin_dir_path( __FILE__ ) . 'src/helpers.php';
-
 $container->get( ErrorHandler::class );
 
 

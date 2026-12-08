@@ -53,7 +53,7 @@ class RestApi
                         try {
                             $response = $controller->$method( $request );
                         } catch ( BiblePluginException $e ) {
-                            $this->handle_exception( $e );
+                            return $this->handle_exception( $e );
                         }
 
                         if ( is_array( $response ) && ( isset( $response['error'] ) || isset( $response['errors'] ) || isset( $response['code'] ) ) ) {
@@ -75,12 +75,13 @@ class RestApi
     }
 
     /**
-     * Handles exceptions thrown during API request processing
+     * Turns an exception thrown by a controller into a REST error response
+     * with the exception's status code (500 when it isn't an HTTP error code).
      *
      * @param \Exception $e The exception to handle
-     * @return array|void Returns error array for JSON requests, calls wp_die() otherwise
+     * @return \WP_Error The error for WordPress to send
      */
-    public function handle_exception( \Exception $e )
+    public function handle_exception( \Exception $e ): \WP_Error
     {
         // The exception message can carry an upstream URL with the API key in
         // it, so visitors only ever get a generic message; details are logged.
@@ -90,17 +91,7 @@ class RestApi
             $status = 500;
         }
 
-        if ( wp_is_json_request() ) {
-            wp_send_json([
-                'message' => $message,
-            ], $status);
-           $this->die();
-        }
-
-        wp_die(
-            esc_html( $message ),
-            esc_attr( $status )
-        );
+        return new \WP_Error( 'bible_plugin_error', $message, [ 'status' => $status ] );
     }
 
     /**
@@ -109,9 +100,5 @@ class RestApi
     public function routes()
     {
         return include routes_path( 'api.php' );
-    }
-
-    public function die() {
-        exit;
     }
 }
