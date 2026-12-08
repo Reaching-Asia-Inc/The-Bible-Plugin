@@ -2,7 +2,9 @@
 
 namespace CodeZone\Bible\Sources\Paratext;
 
-defined( 'ABSPATH' ) || exit;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 class ParatextLanguages
 {

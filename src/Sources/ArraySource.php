@@ -2,7 +2,9 @@
 
 namespace CodeZone\Bible\Sources;
 
-defined( 'ABSPATH' ) || exit;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 abstract class ArraySource
 {

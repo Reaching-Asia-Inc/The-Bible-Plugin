@@ -5,7 +5,9 @@
 
 namespace CodeZone\Bible\Settings;
 
-defined( 'ABSPATH' ) || exit;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 use function CodeZone\Bible\config;
 use function CodeZone\Bible\get_plugin_option;

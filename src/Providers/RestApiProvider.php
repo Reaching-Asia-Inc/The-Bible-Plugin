@@ -2,7 +2,9 @@
 
 namespace CodeZone\Bible\Providers;
 
-defined( 'ABSPATH' ) || exit;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 use CodeZone\Bible\Services\RestApi;
 use CodeZone\Bible\League\Container\ServiceProvider\AbstractServiceProvider;

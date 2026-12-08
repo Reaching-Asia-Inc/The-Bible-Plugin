@@ -2,7 +2,9 @@
 
 namespace CodeZone\Bible\Sources\Aggregators;
 
-defined( 'ABSPATH' ) || exit;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 use CodeZone\Bible\Sources\Aggregator;
 use CodeZone\Bible\Sources\BibleBrains\BibleBrainsLanguages;

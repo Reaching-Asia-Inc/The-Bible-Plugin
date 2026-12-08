@@ -2,7 +2,9 @@
 
 namespace CodeZone\Bible\Controllers\Settings;
 
-defined( 'ABSPATH' ) || exit;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 use CodeZone\Bible\Requests\RequestInterface as Request;
 use function CodeZone\Bible\view;

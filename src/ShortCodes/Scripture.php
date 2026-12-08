@@ -2,7 +2,9 @@
 
 namespace CodeZone\Bible\ShortCodes;
 
-defined( 'ABSPATH' ) || exit;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 use CodeZone\Bible\Exceptions\BiblePluginException;
 use CodeZone\Bible\Resources\Language;
@@ -172,12 +174,15 @@ class Scripture {
 			]
 		];
 
-		$this->assets->track_shortcode_load( 'tbp_scripture_shortcode_load', [
-			'reference'  => $args['reference'],
-			'language'   => $attributes['language'] ?? '',
-			'media_type' => $args['fileset_type'],
-			'direction'  => $args['direction'],
-		] );
+		// Error renders never printed the load event, so they don't queue one.
+		if ( ! $error ) {
+			$this->assets->track_shortcode_load( 'tbp_scripture_shortcode_load', [
+				'reference'  => $args['reference'],
+				'language'   => $attributes['language'] ?? '',
+				'media_type' => $args['fileset_type'],
+				'direction'  => $args['direction'],
+			] );
+		}
 
 		return view( 'shortcodes/scripture', $args );
 	}

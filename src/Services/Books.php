@@ -2,7 +2,9 @@
 
 namespace CodeZone\Bible\Services;
 
-defined( 'ABSPATH' ) || exit;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 /**
  * Class representing a collection of books from the Old Testament and New Testament.

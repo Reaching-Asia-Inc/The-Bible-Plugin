@@ -1,5 +1,7 @@
 <?php
-defined( 'ABSPATH' ) || exit;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 /**
  * @var $config CodeZone\Bible\CodeZone\WPSupport\Config\ConfigInterface

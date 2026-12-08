@@ -2,7 +2,9 @@
 
 namespace CodeZone\Bible\Sources;
 
-defined( 'ABSPATH' ) || exit;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 use CodeZone\Bible\Exceptions\BiblePluginException;
 use CodeZone\Bible\GuzzleHttp\Client;

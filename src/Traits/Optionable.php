@@ -2,7 +2,9 @@
 
 namespace CodeZone\Bible\Traits;
 
-defined( 'ABSPATH' ) || exit;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 trait Optionable
 {

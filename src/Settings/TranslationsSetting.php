@@ -5,7 +5,9 @@
 
 namespace CodeZone\Bible\Settings;
 
-defined( 'ABSPATH' ) || exit;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 use CodeZone\Bible\Services\Translations;
 use function CodeZone\Bible\container;

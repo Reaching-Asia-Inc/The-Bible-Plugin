@@ -2,7 +2,9 @@
 
 namespace CodeZone\Bible\Sources\BibleBrains\Normalizers;
 
-defined( 'ABSPATH' ) || exit;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 use CodeZone\Bible\Sources\Normalizer;
 

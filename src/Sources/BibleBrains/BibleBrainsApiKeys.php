@@ -2,7 +2,9 @@
 
 namespace CodeZone\Bible\Sources\BibleBrains;
 
-defined( 'ABSPATH' ) || exit;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 class BibleBrainsApiKeys extends BibleBrainsSource
 {

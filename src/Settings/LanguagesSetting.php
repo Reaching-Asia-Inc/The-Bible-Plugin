@@ -2,7 +2,9 @@
 
 namespace CodeZone\Bible\Settings;
 
-defined( 'ABSPATH' ) || exit;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 use CodeZone\Bible\CodeZone\WPSupport\Options\OptionsInterface;
 use CodeZone\Bible\Exceptions\BiblePluginException;

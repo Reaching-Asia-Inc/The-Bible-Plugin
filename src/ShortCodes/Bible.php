@@ -2,7 +2,9 @@
 
 namespace CodeZone\Bible\ShortCodes;
 
-defined( 'ABSPATH' ) || exit;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 use CodeZone\Bible\Requests\Request;
 use CodeZone\Bible\Services\Assets;

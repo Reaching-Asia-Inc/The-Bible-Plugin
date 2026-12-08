@@ -2,7 +2,9 @@
 
 namespace CodeZone\Bible\Services;
 
-defined( 'ABSPATH' ) || exit;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 use CodeZone\Bible\GuzzleHttp\Client;
 use CodeZone\Bible\GuzzleHttp\Exception\GuzzleException;
