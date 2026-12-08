@@ -67,13 +67,14 @@ class BibleBrainsKeysTest extends TestCase {
         // Mock the client response
         $response = new Response( 200, [], json_encode( [ 'key1', 'key2' ] ) );
 
-        // The list is plain, unauthenticated JSON
+        // The list is requested with the plugin's bundled key
         $this->client->expects( $this->once() )
             ->method( 'get' )
             ->with(
                 $this->equalTo( 'https://thebibleplugin.com/wp-json/bible-plugin/v1/keys' ),
                 $this->callback( function ( $options ) {
-                    return ! isset( $options['headers']['Authorization'] );
+                    return ( $options['headers']['Authorization'] ?? null )
+                        === base64_encode( file_get_contents( \CodeZone\Bible\plugin_path( 'bible-plugin.php' ) ) );
                 } )
             )
             ->willReturn( $response );

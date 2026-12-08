@@ -80,14 +80,15 @@ class BibleBrainsKeysTest extends TestCase
     /**
      * @test
      */
-    public function it_fetches_the_remote_list_without_authentication_and_caches_it_for_a_day()
+    public function it_fetches_the_remote_list_with_the_plugin_key_and_caches_it_for_a_day()
     {
         $this->client->expects( $this->once() )
             ->method( 'get' )
             ->with(
                 'https://thebibleplugin.com/wp-json/bible-plugin/v1/keys',
                 $this->callback( function ( $options ) {
-                    return ! isset( $options['headers']['Authorization'] );
+                    return ( $options['headers']['Authorization'] ?? null )
+                        === base64_encode( file_get_contents( \CodeZone\Bible\plugin_path( 'bible-plugin.php' ) ) );
                 } )
             )
             ->willReturn( new Response( 200, [], json_encode( [

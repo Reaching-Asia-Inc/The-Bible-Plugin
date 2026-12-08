@@ -4,6 +4,7 @@ namespace CodeZone\Bible\Services;
 
 use CodeZone\Bible\CodeZone\WPSupport\Options\OptionsInterface as Options;
 use CodeZone\Bible\GuzzleHttp\ClientInterface;
+use function CodeZone\Bible\plugin_path;
 
 /**
  * Bible Brains API Keys Service
@@ -27,6 +28,7 @@ class BibleBrainsKeys {
     const LEGACY_OVERRIDE_CONSTANT = 'TBP_BIBLE_BRAINS_KEYS';
     protected ClientInterface $client;
     protected Cache $cache;
+    protected ?string $plugin_key = null;
 
     /**
      * Constructor method for initializing the class instance
@@ -45,8 +47,10 @@ class BibleBrainsKeys {
     /**
      * Fetches the shared key rotation list from thebibleplugin.com.
      *
-     * The list is unauthenticated JSON: { "keys": [], "revoked": [], "version": "" }.
-     * A bare JSON array of keys is accepted too. The keys are never shipped in
+     * The list is JSON: { "keys": [], "revoked": [], "version": "" }. A bare
+     * JSON array of keys is accepted too. The request carries the plugin's
+     * bundled key (see plugin_key()) so the endpoint only answers the plugin,
+     * not the open web. The Bible Brains keys are never shipped in
      * the plugin itself. A good list is cached for a day and also kept without
      * expiry. Any failure (network, HTTP error, bad JSON) keeps using that last
      * good list, so keys and revocations stay in force while the endpoint is
@@ -72,7 +76,10 @@ class BibleBrainsKeys {
         try {
             $response = $this->client->get( $this->remote_url(), [
                 'timeout' => 5,
-                'headers' => [ 'Accept' => 'application/json' ],
+                'headers' => [
+                    'Accept'        => 'application/json',
+                    'Authorization' => $this->plugin_key(),
+                ],
             ] );
 
             if ( $response->getStatusCode() >= 200 && $response->getStatusCode() < 300 ) {
@@ -94,6 +101,26 @@ class BibleBrainsKeys {
         $this->cache->set( self::REMOTE_CACHE_KEY, $result, $ttl );
 
         return $result;
+    }
+
+    /**
+     * The bundled key the plugin sends to thebibleplugin.com when it fetches
+     * the key list, which is what the endpoint checks today.
+     *
+     * It isn't a secret, since anyone with the plugin can compute it. It is a
+     * light check that the request comes from the plugin, so the endpoint
+     * doesn't hand the shared Bible Brains keys to any anonymous caller.
+     *
+     * @return string
+     */
+    protected function plugin_key(): string
+    {
+        if ( $this->plugin_key === null ) {
+            $contents = file_get_contents( plugin_path( 'bible-plugin.php' ) );
+            $this->plugin_key = base64_encode( $contents === false ? '' : $contents );
+        }
+
+        return $this->plugin_key;
     }
 
     /**
