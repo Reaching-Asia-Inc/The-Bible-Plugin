@@ -43,7 +43,7 @@ class TranslationsProvider extends AbstractServiceProvider implements BootableSe
 	public function boot(): void {
 
         $this->container->addShared( GetText::class, function () {
-            return $this->container->get( PoLoader::class )->loadFile( languages_path( 'bible-plugin-es_MX.po' ) );
+            return $this->container->get( PoLoader::class )->loadFile( languages_path( 'scripture-reader-es_MX.po' ) );
         } );
 
         $this->container->addShared( Translations::class, function () {

@@ -3,7 +3,7 @@
  * Plugin Name: The Bible Plugin
  * Plugin URI: https://github.com/Reaching-Asia-Inc/The-Bible-Plugin
  * Description: A bible plugin for WordPress.
- * Text Domain: bible-plugin
+ * Text Domain: scripture-reader
  * Domain Path: /languages
  * Version: 2.0.3
  * Author: Reaching Asia

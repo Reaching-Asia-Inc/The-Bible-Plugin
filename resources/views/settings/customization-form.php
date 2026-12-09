@@ -34,7 +34,7 @@ $this->layout( 'layouts/settings', compact( 'tab' ) );
 >
     <fieldset>
 
-        <h2><?php esc_html_e( "Theme", 'bible-plugin' ); ?></h2>
+        <h2><?php esc_html_e( "Theme", 'scripture-reader' ); ?></h2>
 
 		<?php $this->insert( 'partials/alerts' ); ?>
 
@@ -42,7 +42,7 @@ $this->layout( 'layouts/settings', compact( 'tab' ) );
             <sp-picker
                     id="color_scheme"
                     name="color_scheme"
-                    label="<?php esc_attr_e( 'Choose', 'bible-plugin' ); ?>..."
+                    label="<?php esc_attr_e( 'Choose', 'scripture-reader' ); ?>..."
                     :value="fields.color_scheme"
                     autocomplete
                     grows
@@ -60,7 +60,7 @@ $this->layout( 'layouts/settings', compact( 'tab' ) );
             </sp-picker>
 
             <sp-help-text size="s">
-				<?php esc_html_e( "Switch between light mode or dark mode to match your theme.", 'bible-plugin' ); ?>
+				<?php esc_html_e( "Switch between light mode or dark mode to match your theme.", 'scripture-reader' ); ?>
             </sp-help-text>
         </div>
 
@@ -69,7 +69,7 @@ $this->layout( 'layouts/settings', compact( 'tab' ) );
             <sp-field-group>
                 <sp-field-label
                         required
-                        for="colors_accent"><?php esc_html_e( 'Accent Color', 'bible-plugin' ); ?></sp-field-label>
+                        for="colors_accent"><?php esc_html_e( 'Accent Color', 'scripture-reader' ); ?></sp-field-label>
 
                 <tbp-color-slider
                         id="colors_accent"
@@ -79,14 +79,14 @@ $this->layout( 'layouts/settings', compact( 'tab' ) );
                 ></tbp-color-slider>
 
                 <sp-help-text size="s">
-					<?php esc_html_e( "The primary accent color used in the bible reader.", 'bible-plugin' ); ?>
+					<?php esc_html_e( "The primary accent color used in the bible reader.", 'scripture-reader' ); ?>
                 </sp-help-text>
             </sp-field-group>
 
             <sp-field-group>
                 <sp-field-label
                         required
-                        for="colors_accent"><?php esc_html_e( 'Accent Color Steps', 'bible-plugin' ); ?></sp-field-label>
+                        for="colors_accent"><?php esc_html_e( 'Accent Color Steps', 'scripture-reader' ); ?></sp-field-label>
 
                 <tbp-color-steps
                         id="colors_accent_steps"
@@ -99,14 +99,14 @@ $this->layout( 'layouts/settings', compact( 'tab' ) );
 
 
                 <sp-help-text size="s">
-					<?php esc_html_e( "This range of colors could be displayed in the bible reader. The accent color you chose will be used most often.", 'bible-plugin' ); ?>
+					<?php esc_html_e( "This range of colors could be displayed in the bible reader. The accent color you chose will be used most often.", 'scripture-reader' ); ?>
                 </sp-help-text>
             </sp-field-group>
         </div>
     </fieldset>
 
     <fieldset>
-        <h2><?php esc_html_e( "Translations", 'bible-plugin' ); ?></h2>
+        <h2><?php esc_html_e( "Translations", 'scripture-reader' ); ?></h2>
         <div class="tbp-form-group">
             <template x-for="(value, string) in fields.translations">
                 <sp-field-group>
@@ -115,7 +115,7 @@ $this->layout( 'layouts/settings', compact( 'tab' ) );
                             x-text="string"></sp-field-label>
                     <sp-textfield
                             :id="`translation-`+string"
-                            placeholder="<?php esc_attr_e( 'Enter a translation...', 'bible-plugin' ); ?>"
+                            placeholder="<?php esc_attr_e( 'Enter a translation...', 'scripture-reader' ); ?>"
                             :name="`translations[`+string+`]`"
                             :value="fields.translations[string]"
                             @input="fields.translations[string] = $event.target.value"
@@ -128,9 +128,9 @@ $this->layout( 'layouts/settings', compact( 'tab' ) );
                 active="false"
                 type="submit"
                 variant="accent"
-                label="<?php esc_attr_e( 'Save', 'bible-plugin' ); ?>"
+                label="<?php esc_attr_e( 'Save', 'scripture-reader' ); ?>"
         >
-			<?php esc_html_e( 'Save', 'bible-plugin' ); ?>
+			<?php esc_html_e( 'Save', 'scripture-reader' ); ?>
         </sp-button>
     </sp-button-group>
 </form>

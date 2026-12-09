@@ -35,7 +35,7 @@ class BibleController {
         if ( $errors !== true ) {
             return [
                 'code' => 400,
-                'message'  => __( 'Please complete the required fields.', 'bible-plugin' ),
+                'message'  => __( 'Please complete the required fields.', 'scripture-reader' ),
                 'errors' => $errors,
             ];
         }
@@ -43,7 +43,7 @@ class BibleController {
         if ( !$access->is_privileged() && !$access->bible_enabled( $request->get( 'id' ) ) ) {
             return [
                 'code' => 404,
-                'error' => __( 'Bible not found.', 'bible-plugin' ),
+                'error' => __( 'Bible not found.', 'scripture-reader' ),
             ];
         }
 

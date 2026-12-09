@@ -1,19 +1,23 @@
 #!/usr/bin/env bash
 #
-# Builds the WordPress.org zip: build/bible-plugin.zip.
+# Builds the WordPress.org zip: build/scripture-reader.zip.
 #
 # Run it after the assets and PHP dependencies are built:
 #   npm ci && npm run build
 #   ./bin/setup-scoper.sh && composer install --no-dev
 #
-# It copies the plugin into build/bible-plugin without anything listed in
+# It copies the plugin into build/scripture-reader without anything listed in
 # .distignore, removes the GitHub Plugin URI header (WP.org updates the plugin
 # itself), checks that nothing dev-only slipped through, and zips it.
 set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
-SLUG="bible-plugin"
+# The WordPress.org slug. It names the folder in the zip (and so the installed
+# plugin folder) and matches the text domain. The main file keeps its name so
+# GitHub installs, whose folder is bible-plugin/, stay active after updating.
+SLUG="scripture-reader"
+MAIN="bible-plugin.php"
 BUILD_DIR="build"
 DEST="$BUILD_DIR/$SLUG"
 ZIP="$BUILD_DIR/$SLUG.zip"
@@ -37,8 +41,8 @@ if [ -d "$DEST/vendor/bin" ]; then
 fi
 
 # The GitHub updater header is only for builds installed from GitHub.
-sed -i.bak '/^ \* GitHub Plugin URI:/d' "$DEST/$SLUG.php"
-rm -f "$DEST/$SLUG.php.bak"
+sed -i.bak '/^ \* GitHub Plugin URI:/d' "$DEST/$MAIN"
+rm -f "$DEST/$MAIN.bak"
 
 # Nothing dev-only should be left.
 leftovers=$(cd "$DEST" && find . \( -name '*.map' -o -name '.env' -o -name '.env.*' -o -name 'tests' -o -name 'phpunit.xml*' -o -name 'composer.lock' -o -name 'package*.json' \) -print)
@@ -47,8 +51,8 @@ if [ -n "$leftovers" ]; then
   echo "$leftovers" >&2
   exit 1
 fi
-if grep -q "GitHub Plugin URI" "$DEST/$SLUG.php"; then
-  echo "The GitHub Plugin URI header is still in $SLUG.php." >&2
+if grep -q "GitHub Plugin URI" "$DEST/$MAIN"; then
+  echo "The GitHub Plugin URI header is still in $MAIN." >&2
   exit 1
 fi
 

@@ -104,6 +104,9 @@ If your site already loads Google Analytics (`gtag`) or Google Tag Manager (`dat
 
 == Changelog ==
 
+= Unreleased =
+* The WordPress.org slug and text domain are now `scripture-reader`. The plugin is still called The Bible Plugin, and installs from GitHub keep their settings.
+
 = 2.0.3 =
 * Fix the share link's URL encoding.
 

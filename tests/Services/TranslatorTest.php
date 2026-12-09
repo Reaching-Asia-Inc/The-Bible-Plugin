@@ -26,7 +26,7 @@ class TranslatorTest extends TestCase {
 			'Hello World' => 'Hola Mundo',
 		] );
 
-		$this->assertEquals( 'Hola Mundo', _x( 'Hello World', 'reader', 'bible-plugin' ) );
+		$this->assertEquals( 'Hola Mundo', _x( 'Hello World', 'reader', 'scripture-reader' ) );
 	}
 
 	/**

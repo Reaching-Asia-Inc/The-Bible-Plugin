@@ -52,9 +52,9 @@ $this->layout( 'layouts/settings', compact( 'tab' ) );
                 active="false"
                 type="submit"
                 variant="accent"
-                label="<?php esc_attr_e( 'Save', 'bible-plugin' ); ?>"
+                label="<?php esc_attr_e( 'Save', 'scripture-reader' ); ?>"
         >
-			<?php esc_html_e( 'Save', 'bible-plugin' ); ?>
+			<?php esc_html_e( 'Save', 'scripture-reader' ); ?>
         </sp-button>
     </sp-button-group>
 </form>

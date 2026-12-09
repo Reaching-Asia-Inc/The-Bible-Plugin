@@ -56,7 +56,7 @@ class AdvancedController
         if ( $validation !== true ) {
             return new \WP_Error(
                 'validation_error',
-                __( 'Please check your input.', 'bible-plugin' ),
+                __( 'Please check your input.', 'scripture-reader' ),
                 $validation
             );
         }
@@ -75,7 +75,7 @@ class AdvancedController
             } catch ( BiblePluginException $e ) {
                 return new \WP_Error(
                     'validation_error',
-                    __( 'Failed to validate key.', 'bible-plugin' )
+                    __( 'Failed to validate key.', 'scripture-reader' )
                 );
             }
         }
@@ -89,7 +89,7 @@ class AdvancedController
         if ( $result !== true ) {
             return new \WP_Error(
                 500,
-                __( 'Form could not be submitted.', 'bible-plugin' )
+                __( 'Form could not be submitted.', 'scripture-reader' )
             );
         }
 
@@ -113,7 +113,7 @@ class AdvancedController
         if ( $keys->has_override() ) {
             return new \WP_Error(
                 'read_only',
-                __( 'Key is managed by an override and cannot be removed here.', 'bible-plugin' )
+                __( 'Key is managed by an override and cannot be removed here.', 'scripture-reader' )
             );
         }
 
@@ -123,7 +123,7 @@ class AdvancedController
         if ( $result !== true ) {
             return new \WP_Error(
                 500,
-                __( 'Unable to remove key.', 'bible-plugin' )
+                __( 'Unable to remove key.', 'scripture-reader' )
             );
         }
 

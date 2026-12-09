@@ -38,8 +38,8 @@ $this->layout( 'layouts/settings', compact( 'tab' ) );
 
     <div id="local-ajax-notices" x-show="notice.message" :class="'notice is-dismissible notice-' + notice.type" style="display:none;">
         <p x-text="notice.message"></p>
-        <button type="button" class="notice-dismiss" @click="notice.message=''" aria-label="<?php echo esc_attr__( 'Dismiss this notice.', 'bible-plugin' ); ?>">
-            <span class="screen-reader-text"><?php echo esc_html__( 'Dismiss this notice.', 'bible-plugin' ); ?></span>
+        <button type="button" class="notice-dismiss" @click="notice.message=''" aria-label="<?php echo esc_attr__( 'Dismiss this notice.', 'scripture-reader' ); ?>">
+            <span class="screen-reader-text"><?php echo esc_html__( 'Dismiss this notice.', 'scripture-reader' ); ?></span>
         </button>
     </div>
     <?php
@@ -63,58 +63,58 @@ $this->layout( 'layouts/settings', compact( 'tab' ) );
         );
     }
     ?>
-    <h1><?php echo esc_html__( 'Custom Paratext Bibles', 'bible-plugin' ); ?></h1>
-    <p><?php echo esc_html__( 'Upload Paratext Bible zip files, associate a language, and manage your custom bibles.', 'bible-plugin' ); ?></p>
+    <h1><?php echo esc_html__( 'Custom Paratext Bibles', 'scripture-reader' ); ?></h1>
+    <p><?php echo esc_html__( 'Upload Paratext Bible zip files, associate a language, and manage your custom bibles.', 'scripture-reader' ); ?></p>
 
     <hr />
 
-    <h2><?php echo esc_html__( 'Add Paratext Bible', 'bible-plugin' ); ?></h2>
+    <h2><?php echo esc_html__( 'Add Paratext Bible', 'scripture-reader' ); ?></h2>
     <form id="local-bible-upload-form" x-ref="uploadForm" enctype="multipart/form-data" method="post" @submit.prevent="submit">
         <input type="hidden" name="_wpnonce" value="<?php echo esc_attr( $nonce ); ?>" />
         <table class="form-table" role="presentation">
             <tbody>
             <tr>
-                <th scope="row"><sp-field-label for="local-zip"><?php echo esc_html__( 'Paratext Zip', 'bible-plugin' ); ?></sp-field-label></th>
+                <th scope="row"><sp-field-label for="local-zip"><?php echo esc_html__( 'Paratext Zip', 'scripture-reader' ); ?></sp-field-label></th>
                 <td><input type="file" id="local-zip" name="file" accept=".zip" required /></td>
             </tr>
             <tr>
-                <th scope="row"><sp-field-label for="language-id"><?php echo esc_html__( 'Language ID or ISO code', 'bible-plugin' ); ?></sp-field-label></th>
+                <th scope="row"><sp-field-label for="language-id"><?php echo esc_html__( 'Language ID or ISO code', 'scripture-reader' ); ?></sp-field-label></th>
                 <td>
                     <sp-textfield
                         id="language-id"
-                        placeholder="<?php echo esc_attr__( 'e.g., eng or eng_lc', 'bible-plugin' ); ?>"
+                        placeholder="<?php echo esc_attr__( 'e.g., eng or eng_lc', 'scripture-reader' ); ?>"
                         @input="$refs.languageIdHidden.value = $event.target.value"
                     ></sp-textfield>
                     <input type="hidden" x-ref="languageIdHidden" name="language_id" />
-                    <p class="description"><?php echo esc_html__( 'If left blank, the ISO code from Paratext is used.', 'bible-plugin' ); ?></p>
+                    <p class="description"><?php echo esc_html__( 'If left blank, the ISO code from Paratext is used.', 'scripture-reader' ); ?></p>
                 </td>
             </tr>
             </tbody>
         </table>
         <p>
-            <sp-button variant="primary" type="submit"><?php echo esc_html__( 'Add Paratext Bible', 'bible-plugin' ); ?></sp-button>
+            <sp-button variant="primary" type="submit"><?php echo esc_html__( 'Add Paratext Bible', 'scripture-reader' ); ?></sp-button>
         </p>
     </form>
 
     <hr />
 
-    <h2><?php echo esc_html__( 'Custom Bibles', 'bible-plugin' ); ?></h2>
+    <h2><?php echo esc_html__( 'Custom Bibles', 'scripture-reader' ); ?></h2>
     <div class="br-table-container">
         <table class="widefat striped">
             <thead>
             <tr>
-                <th><?php echo esc_html__( 'ID', 'bible-plugin' ); ?></th>
-                <th><?php echo esc_html__( 'Name', 'bible-plugin' ); ?></th>
-                <th><?php echo esc_html__( 'ISO', 'bible-plugin' ); ?></th>
-                <th><?php echo esc_html__( 'Language', 'bible-plugin' ); ?></th>
-                <th><?php echo esc_html__( 'Language ID', 'bible-plugin' ); ?></th>
-                <th><?php echo esc_html__( 'Path', 'bible-plugin' ); ?></th>
-                <th><?php echo esc_html__( 'Actions', 'bible-plugin' ); ?></th>
+                <th><?php echo esc_html__( 'ID', 'scripture-reader' ); ?></th>
+                <th><?php echo esc_html__( 'Name', 'scripture-reader' ); ?></th>
+                <th><?php echo esc_html__( 'ISO', 'scripture-reader' ); ?></th>
+                <th><?php echo esc_html__( 'Language', 'scripture-reader' ); ?></th>
+                <th><?php echo esc_html__( 'Language ID', 'scripture-reader' ); ?></th>
+                <th><?php echo esc_html__( 'Path', 'scripture-reader' ); ?></th>
+                <th><?php echo esc_html__( 'Actions', 'scripture-reader' ); ?></th>
             </tr>
             </thead>
             <tbody id="local-bibles-table-body">
             <template x-if="!bibles || Object.keys(bibles).length === 0">
-                <tr><td colspan="7"><?php echo esc_html__( 'No custom bibles yet.', 'bible-plugin' ); ?></td></tr>
+                <tr><td colspan="7"><?php echo esc_html__( 'No custom bibles yet.', 'scripture-reader' ); ?></td></tr>
             </template>
             <template x-for="([id, b], idx) in Object.entries(bibles)" :key="id">
                 <tr :data-id="id">
@@ -126,7 +126,7 @@ $this->layout( 'layouts/settings', compact( 'tab' ) );
                         <sp-textfield
                             class="language-id-input"
                             :value="b?.language_id || ''"
-                            placeholder="<?php echo esc_attr__( 'e.g., eng', 'bible-plugin' ); ?>"
+                            placeholder="<?php echo esc_attr__( 'e.g., eng', 'scripture-reader' ); ?>"
                             @input="b.language_id = $event.target.value"
                         ></sp-textfield>
                     </td>
@@ -137,8 +137,8 @@ $this->layout( 'layouts/settings', compact( 'tab' ) );
                         ></sp-textfield>
                     </td>
                     <td>
-                        <sp-button variant="secondary" class="local-bible-save" @click="saveBible(b?.id)"><?php echo esc_html__( 'Save', 'bible-plugin' ); ?></sp-button>
-                        <sp-button variant="negative" class="local-bible-delete" @click="deleteBible(b?.id)"><?php echo esc_html__( 'Delete', 'bible-plugin' ); ?></sp-button>
+                        <sp-button variant="secondary" class="local-bible-save" @click="saveBible(b?.id)"><?php echo esc_html__( 'Save', 'scripture-reader' ); ?></sp-button>
+                        <sp-button variant="negative" class="local-bible-delete" @click="deleteBible(b?.id)"><?php echo esc_html__( 'Delete', 'scripture-reader' ); ?></sp-button>
                     </td>
                 </tr>
             </template>

@@ -78,14 +78,14 @@ class BibleBrainsKeysFailingNotice
         ?>
         <div class="notice notice-error">
             <p>
-                <strong><?php esc_html_e( 'The Bible Plugin: Scripture can\'t load right now', 'bible-plugin' ); ?></strong>
+                <strong><?php esc_html_e( 'The Bible Plugin: Scripture can\'t load right now', 'scripture-reader' ); ?></strong>
             </p>
             <p>
-                <?php esc_html_e( 'Bible Brains has rejected every API key available to your site, so Scripture won\'t load until a key works. Check your key, or add one of your own, in the plugin settings. This notice goes away by itself once a key works again.', 'bible-plugin' ); ?>
+                <?php esc_html_e( 'Bible Brains has rejected every API key available to your site, so Scripture won\'t load until a key works. Check your key, or add one of your own, in the plugin settings. This notice goes away by itself once a key works again.', 'scripture-reader' ); ?>
             </p>
             <p>
-                <a class="button button-primary" href="<?php echo esc_url( $settings_url ); ?>"><?php esc_html_e( 'Check your API key', 'bible-plugin' ); ?></a>
-                <a href="<?php echo esc_url( $dismiss_url ); ?>" style="margin-left: 8px;"><?php esc_html_e( 'Dismiss', 'bible-plugin' ); ?></a>
+                <a class="button button-primary" href="<?php echo esc_url( $settings_url ); ?>"><?php esc_html_e( 'Check your API key', 'scripture-reader' ); ?></a>
+                <a href="<?php echo esc_url( $dismiss_url ); ?>" style="margin-left: 8px;"><?php esc_html_e( 'Dismiss', 'scripture-reader' ); ?></a>
             </p>
         </div>
         <?php
@@ -101,7 +101,7 @@ class BibleBrainsKeysFailingNotice
         check_admin_referer( self::DISMISS_ACTION );
 
         if ( ! current_user_can( 'manage_options' ) ) {
-            wp_die( esc_html__( 'You are not allowed to do that.', 'bible-plugin' ), 403 );
+            wp_die( esc_html__( 'You are not allowed to do that.', 'scripture-reader' ), 403 );
         }
 
         $since = $this->keys()->failing_since();
