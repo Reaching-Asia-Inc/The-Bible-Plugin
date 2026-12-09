@@ -4,25 +4,24 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "5cf0c66908443090e16469271a47d1bf",
+    "content-hash": "0cdde4b433aa95c8963ba10bb4726d65",
     "packages": [
         {
             "name": "codezone/wp-support",
-            "version": "1.2.2",
+            "version": "1.2.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/thecodezone/wp-support.git",
-                "reference": "6bad3f7dd9d26eb20195510453651048cbae09d3"
+                "reference": "75b5a8e1dbb1c845f2d719aaac206862750b3404"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/thecodezone/wp-support/zipball/6bad3f7dd9d26eb20195510453651048cbae09d3",
-                "reference": "6bad3f7dd9d26eb20195510453651048cbae09d3",
+                "url": "https://api.github.com/repos/thecodezone/wp-support/zipball/75b5a8e1dbb1c845f2d719aaac206862750b3404",
+                "reference": "75b5a8e1dbb1c845f2d719aaac206862750b3404",
                 "shasum": ""
             },
             "require": {
                 "guzzlehttp/psr7": "^2.6",
-                "kucrut/vite-for-wp": "^0.8.0",
                 "league/container": "4.*",
                 "league/plates": "3.5",
                 "league/route": "^5.1",
@@ -67,9 +66,9 @@
             ],
             "support": {
                 "issues": "https://github.com/thecodezone/wp-support/issues",
-                "source": "https://github.com/thecodezone/wp-support/tree/1.2.2"
+                "source": "https://github.com/thecodezone/wp-support/tree/1.2.3"
             },
-            "time": "2026-12-08T22:33:47+00:00"
+            "time": "2026-12-09T17:56:39+00:00"
         },
         {
             "name": "codezone/wp-vite",
@@ -661,45 +660,6 @@
                 }
             ],
             "time": "2026-12-06T00:13:21+00:00"
-        },
-        {
-            "name": "kucrut/vite-for-wp",
-            "version": "v0.8.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/kucrut/vite-for-wp.git",
-                "reference": "bce4607bb57f4892da93492908caeb75ce2782a2"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/kucrut/vite-for-wp/zipball/bce4607bb57f4892da93492908caeb75ce2782a2",
-                "reference": "bce4607bb57f4892da93492908caeb75ce2782a2",
-                "shasum": ""
-            },
-            "require-dev": {
-                "wp-coding-standards/wpcs": "^3.0"
-            },
-            "type": "library",
-            "autoload": {
-                "files": [
-                    "vite-for-wp.php"
-                ]
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "GPL-2.0-only"
-            ],
-            "authors": [
-                {
-                    "name": "Dzikri Aziz"
-                }
-            ],
-            "description": "Vite integration for WordPress plugins and themes development.",
-            "support": {
-                "issues": "https://github.com/kucrut/vite-for-wp/issues",
-                "source": "https://github.com/kucrut/vite-for-wp/tree/v0.8.0"
-            },
-            "time": "2023-11-15T04:30:52+00:00"
         },
         {
             "name": "league/container",
