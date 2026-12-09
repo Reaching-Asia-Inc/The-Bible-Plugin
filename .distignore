@@ -42,7 +42,6 @@ phpcs.xml
 /vendor-scoped/vlucas
 /vendor-scoped/phpoption
 /vendor-scoped/graham-campbell
-/vendor-scoped/kucrut/vite-for-wp/types
 # Library dev files Plugin Check flags: docs (bundled jQuery), static-analysis configs,
 # guzzle's mime-type generator and psr/log's test helpers
 /vendor-scoped/*/*/docs
