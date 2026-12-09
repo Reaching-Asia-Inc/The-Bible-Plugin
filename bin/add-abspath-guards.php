@@ -4,8 +4,8 @@
  * when it is loaded, for the WordPress.org build (bin/build-wporg.sh).
  *
  * Plugin Check reports missing_direct_file_access_protection for any file that
- * does more than declare classes, interfaces, traits or functions without first
- * checking ABSPATH. In vendor-scoped/ those are the libraries' bootstrap and
+ * does more than declare classes, interfaces or traits (functions files
+ * included) without first checking ABSPATH. In vendor-scoped/ those are the libraries' bootstrap and
  * functions files, polyfill stubs, data files that return an array, and
  * Composer's own autoloaders. Composer writes the autoloaders with
  * dump-autoload after php-scoper has run, so a scoper patcher never sees them:
@@ -26,16 +26,16 @@ if ( PHP_SAPI !== 'cli' ) {
 const BIBLE_PLUGIN_ABSPATH_GUARD = "if ( ! defined( 'ABSPATH' ) ) {\n\texit;\n}\n";
 
 /**
- * Whether the file runs code at the top level, i.e. it has a statement outside
- * any block that isn't a namespace, use, declare or a class-like or function
- * declaration.
+ * Whether Plugin Check wants the file guarded: it has a statement outside any
+ * block that isn't a namespace, use, declare or class-like declaration.
+ * Function declarations count too, as Plugin Check flags functions files.
  *
  * @param array $tokens token_get_all() output.
  *
  * @return bool
  */
 function bible_plugin_runs_top_level_code( array $tokens ): bool {
-	$declarations = [ T_NAMESPACE, T_USE, T_DECLARE, T_CLASS, T_INTERFACE, T_TRAIT, T_ABSTRACT, T_FINAL, T_FUNCTION ];
+	$declarations = [ T_NAMESPACE, T_USE, T_DECLARE, T_CLASS, T_INTERFACE, T_TRAIT, T_ABSTRACT, T_FINAL ];
 	foreach ( [ 'T_ENUM', 'T_READONLY', 'T_ATTRIBUTE' ] as $name ) {
 		if ( defined( $name ) ) {
 			$declarations[] = constant( $name );
