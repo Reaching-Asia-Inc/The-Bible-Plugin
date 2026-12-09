@@ -300,6 +300,93 @@ class ScriptureTest extends TestCase
     }
 
     /**
+     * A Scripture shortcode with mocked dependencies whose by_reference()
+     * returns $result (or throws it, when it is an exception).
+     *
+     * @param array|\Throwable $result
+     */
+    protected function scripture_shortcode( $result ): Scripture
+    {
+        $scripture_service = $this->createMock( ScriptureService::class );
+        $media_types       = $this->createMock( MediaTypes::class );
+        $media_types->method( 'exists' )->willReturn( true );
+
+        if ( $result instanceof \Throwable ) {
+            $scripture_service->method( 'by_reference' )->willThrowException( $result );
+        } else {
+            $scripture_service->method( 'by_reference' )->willReturn( $result );
+        }
+
+        return new Scripture(
+            $scripture_service,
+            $this->createMock( Assets::class ),
+            $media_types,
+            $this->createMock( Language::class ),
+            $this->createMock( Video::class )
+        );
+    }
+
+    /**
+     * C1 regression: attributes and verse text carrying markup must not break
+     * out of the tbp-content element's attributes.
+     *
+     * @test
+     */
+    public function it_does_not_render_an_xss_payload_from_attributes_or_content()
+    {
+        $payload  = 'x" onfocus="alert(1)" autofocus="';
+        $squote   = "x' onfocus='alert(2)' autofocus='";
+        $shortcode = $this->scripture_shortcode( [
+            'media'       => [
+                'text' => [
+                    'content' => [ 'data' => [ [ 'verse_text' => $squote . '</tbp-content><script>alert(3)</script>', 'verse_number' => '16' ] ] ],
+                    'fileset' => [ 'type' => $payload ],
+                ],
+            ],
+            'bible'       => [ 'alphabet' => [ 'direction' => $payload ] ],
+            'verse_start' => '16',
+            'verse_end'   => '16',
+            'chapter'     => '3',
+            'book'        => [ 'name' => $squote ],
+        ] );
+
+        $result = $shortcode->render( [
+            'reference'    => 'John 3:16',
+            'language'     => $payload,
+            'heading_text' => $payload,
+        ] );
+
+        $this->assertStringContainsString( '<tbp-content', $result );
+        $this->assertStringNotContainsString( 'onfocus="alert(1)"', $result );
+        $this->assertStringNotContainsString( "onfocus='alert(2)'", $result );
+        $this->assertStringNotContainsString( 'autofocus="', $result );
+        $this->assertStringNotContainsString( "autofocus='", $result );
+        $this->assertStringNotContainsString( '<script>alert(3)', $result );
+        $this->assertStringContainsString( 'language="x&quot; onfocus=&quot;alert(1)&quot;', $result );
+    }
+
+    /**
+     * H2 regression: when Bible Brains fails, the shortcode shows a generic
+     * message and never the API key or the upstream URL from the exception.
+     *
+     * @test
+     */
+    public function it_never_shows_the_api_key_or_upstream_url_in_errors()
+    {
+        $shortcode = $this->scripture_shortcode( new \Exception(
+            'Client error: `GET https://4.dbt.io/api/bibles/filesets/ENGKJVN_ET/JHN/3?key=secret-test-key-123&v=4` resulted in a `404 Not Found`',
+            404
+        ) );
+
+        $result = $shortcode->render( [ 'reference' => 'John 3:16' ] );
+
+        $this->assertStringNotContainsString( 'secret-test-key-123', $result );
+        $this->assertStringNotContainsString( 'key=', $result );
+        $this->assertStringNotContainsString( 'dbt.io', $result );
+        $this->assertStringContainsString( 'Scripture could not be loaded right now.', $result );
+    }
+
+    /**
      * L11: a shortcode outside the post content (a widget, a block) still
      * gets its assets, because render() enqueues them.
      *
