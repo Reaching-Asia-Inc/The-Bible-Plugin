@@ -127,8 +127,10 @@ class Validator
             case 'min':
                 if ( $value !== null ) {
                     if ( is_string( $value ) && mb_strlen( $value ) < $parameter ) {
+                        /* translators: %s: the minimum or maximum number of characters. */
                         return sprintf( __( 'This field must be at least %s characters.', 'bible-plugin' ), $parameter );
                     } elseif ( is_numeric( $value ) && $value < $parameter ) {
+                        /* translators: %s: the minimum or maximum value. */
                         return sprintf( __( 'This field must be at least %s.', 'bible-plugin' ), $parameter );
                     }
                 }
@@ -137,8 +139,10 @@ class Validator
             case 'max':
                 if ( $value !== null ) {
                     if ( is_string( $value ) && mb_strlen( $value ) > $parameter ) {
+                        /* translators: %s: the minimum or maximum number of characters. */
                         return sprintf( __( 'This field must not exceed %s characters.', 'bible-plugin' ), $parameter );
                     } elseif ( is_numeric( $value ) && $value > $parameter ) {
+                        /* translators: %s: the minimum or maximum value. */
                         return sprintf( __( 'This field must not exceed %s.', 'bible-plugin' ), $parameter );
                     }
                 }

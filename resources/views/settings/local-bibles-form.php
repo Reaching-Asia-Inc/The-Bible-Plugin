@@ -56,7 +56,7 @@ $this->layout( 'layouts/settings', compact( 'tab' ) );
         );
     } elseif ( isset( $_GET['upload-success'], $_GET['message'] ) ) {
         // Backward-compatible fallback using query parameters
-        $message = rawurldecode( wp_unslash( $_GET['message'] ) );
+        $message = sanitize_text_field( rawurldecode( wp_unslash( $_GET['message'] ) ) );
         printf(
             '<div class="notice notice-success is-dismissible"><p>%s</p></div>',
             esc_html( $message )

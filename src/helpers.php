@@ -2,6 +2,10 @@
 
 namespace CodeZone\Bible;
 
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
 use CodeZone\Bible\Services\RestApi;
 use CodeZone\Bible\Services\Translations;
 use CodeZone\Bible\CodeZone\WPSupport\Config\ConfigInterface;
@@ -135,7 +139,7 @@ function resources_path( string $path = '' ): string {
  */
 function admin_path( string $path = '' ): string {
     $full_url = get_admin_url( null, $path );
-    return '/' . trim( parse_url( $full_url )['path'], '/' );
+    return '/' . trim( wp_parse_url( $full_url, PHP_URL_PATH ) ?? '', '/' );
 }
 
 /**

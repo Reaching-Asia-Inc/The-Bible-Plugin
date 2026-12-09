@@ -13,7 +13,6 @@
  * GitHub Plugin URI: https://github.com/Reaching-Asia-Inc/The-Bible-Plugin
  * Requires at least: 6.3
  * Requires PHP: 7.4
- * Tested up to: 7.1
  */
 
 use CodeZone\Bible\Dotenv\Dotenv;

@@ -33,7 +33,7 @@ $accent_steps = $colors['accent_steps'] ?? [];
 $right        = $right ?? '';
 ?>
 
-<sp-theme scale="medium" color="<?php esc_attr_e( $color_scheme ); ?>" style="
+<sp-theme scale="medium" color="<?php echo esc_attr( $color_scheme ); ?>" style="
 <?php if ( ! empty( $accent_steps['600'] ) ): ?>
         --spectrum-accent-color-default: <?php echo esc_attr( $accent_steps['600'] ?? '' ) ?>;
 <?php endif; ?>

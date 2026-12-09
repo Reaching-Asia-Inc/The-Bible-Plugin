@@ -1,6 +1,7 @@
 # Files left out of the WordPress.org build (bin/build-wporg.sh, rsync --exclude-from).
 # A leading / anchors a pattern to the plugin root; anything else matches at any depth.
-# vite.config.js and bin/setup-scoper.sh ship on purpose, so the minified dist/ can be rebuilt (WP.org guideline 4).
+# vite.config.js and resources/js ship on purpose, so the minified dist/ can be rebuilt (WP.org guideline 4).
+# bin/ is left out entirely: Plugin Check rejects shell scripts (application_detected).
 
 # VCS, CI, editors, assistants
 /.git
@@ -29,12 +30,8 @@ phpunit.xml.dist
 /patchwork.json
 phpcs.xml
 
-# Dev tooling and scripts (keep bin/setup-scoper.sh)
-/bin/install-wp-tests.sh
-/bin/test-for-syntax-errors.sh
-/bin/test-phpcs.sh
-/bin/version.sh
-/bin/build-wporg.sh
+# Dev tooling and scripts
+/bin
 /scripts
 /ddev
 /develop.svn.wordpress.org
@@ -46,6 +43,14 @@ phpcs.xml
 /vendor-scoped/phpoption
 /vendor-scoped/graham-campbell
 /vendor-scoped/kucrut/vite-for-wp/types
+# Library dev files Plugin Check flags: docs (bundled jQuery), static-analysis configs,
+# guzzle's mime-type generator and psr/log's test helpers
+/vendor-scoped/*/*/docs
+phpstan.neon
+phpstan.neon.dist
+phpcs.xml.dist
+/vendor-scoped/guzzlehttp/psr7/hack
+/vendor-scoped/psr/log/Psr/Log/Test
 
 # Package manifests and locks, build configs
 /composer.json
