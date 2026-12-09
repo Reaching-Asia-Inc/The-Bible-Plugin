@@ -154,7 +154,7 @@ class FileFinder
         if ( $json === false ) {
             $json = json_encode( $payload );
         }
-        if ( is_writable( $this->directory ) ) {
+        if ( wp_is_writable( $this->directory ) ) {
             @file_put_contents( $manifest_path, $json . "\n" );
         }
     }

@@ -33,7 +33,7 @@ class BibleFormController {
 
         // Key validation
         if ( !$keys->random() ) {
-            wp_redirect( admin_url( "admin.php?page=bible-plugin&tab=advanced" ) );
+            wp_safe_redirect( admin_url( "admin.php?page=bible-plugin&tab=advanced" ) );
             exit;
         }
 

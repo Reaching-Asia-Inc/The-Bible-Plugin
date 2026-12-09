@@ -296,12 +296,16 @@ class Extractor
             $path = $dir . '/' . $file;
             if ( is_dir( $path ) ) {
                 $this->recursive_remove_directory( $path );
-            } elseif ( !unlink( $path ) ) {
-                    error_log( "Failed to delete file: $path" );
+            } else {
+                wp_delete_file( $path );
+                if ( file_exists( $path ) ) {
+                    error_log( "Failed to delete file: $path" ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- logged only when a temp file can't be removed.
                     return false;
+                }
             }
         }
 
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- removes the plugin's own temp folder under uploads; WP_Filesystem can need FTP credentials a REST request can't ask for.
         if ( !rmdir( $dir ) ) {
             error_log( "Failed to remove directory: $dir" );
             return false;
@@ -460,6 +464,7 @@ class Extractor
         // Never delete or overwrite something that is already there.
         $to_norm = $this->unique_path( $to_norm );
 
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- moves the plugin's own extracted folder within uploads; WP_Filesystem can need FTP credentials a REST request can't ask for.
         if ( !rename( $from_norm, $to_norm ) ) {
             throw new \RuntimeException( 'Failed to move directory' );
         }

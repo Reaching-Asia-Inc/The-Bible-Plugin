@@ -130,8 +130,7 @@ class LocalBiblesController
 
             $bytes = file_put_contents( $tmp, $binary );
             if ( $bytes === false ) {
-                // phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.file_ops_unlink
-                @unlink( $tmp );
+                wp_delete_file( $tmp );
                 return new \WP_Error(
                     'server_error',
                     esc_html__( 'Could not write uploaded file.', 'bible-plugin' ),
@@ -141,16 +140,14 @@ class LocalBiblesController
 
             $invalid = $this->validate_zip_file( $tmp );
             if ( $invalid ) {
-                // phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.file_ops_unlink
-                @unlink( $tmp );
+                wp_delete_file( $tmp );
                 return $invalid;
             }
 
             try {
                 $failed = $this->add_uploaded_bible( $tmp );
             } finally {
-                // phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.file_ops_unlink
-                @unlink( $tmp );
+                wp_delete_file( $tmp );
             }
             if ( $failed ) {
                 return $failed;
@@ -384,12 +381,11 @@ class LocalBiblesController
                 if ( is_dir( $full ) ) {
                     $this->rrmdir( $full );
                 } else {
-                    // phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.file_ops_unlink
-                    @unlink( $full );
+                    wp_delete_file( $full );
                 }
             }
         }
-        // phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.file_ops_rmdir
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir, WordPress.PHP.NoSilencedErrors.Discouraged -- removes the plugin's own extracted folder under uploads; WP_Filesystem can need FTP credentials a REST request can't ask for.
         @rmdir( $dir );
     }
 }
