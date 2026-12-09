@@ -151,8 +151,7 @@ export class OverlayPicker extends LitElement {
                                 </sp-tag>
                             `
                     )}
-                    <sp-action-button @click="${this.searching = true}"
-                                      id="search">
+                    <sp-action-button id="search">
                         <sp-icon-magnify slot="icon"></sp-icon-magnify>
                     </sp-action-button>
                 </sp-action-group>
@@ -211,7 +210,7 @@ export class OverlayPicker extends LitElement {
     }
 
     isValueSelected(value) {
-        return this.value.includes(value)
+        return String(this.value ?? '').split(',').includes(String(value))
     }
 
     async handleSearch(e) {

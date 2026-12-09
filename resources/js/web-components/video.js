@@ -28,27 +28,30 @@ export class Video extends TBPElement {
 
     init() {
         setTimeout(() => {
-            const isHls = this.content.some(({files}) => {
-              return Array.isArray(files) && files.some(stream => stream.url.includes('.m3u8'));
-            });
+            const urls = this.content
+                .map(({files}) => Array.isArray(files) && files.length ? this.selectStream(files)?.url : undefined)
+                .filter(url => typeof url === 'string' && url !== '');
+            if (!urls.length) {
+                return;
+            }
+            const hlsUrl = urls.find(url => url.includes('.m3u8'));
             let initEvent = new CustomEvent('tbp-player:initialize', {
                 bubbles: true,
                 composed: true
             });
 
-            if (isHls && Hls.isSupported()) {
+            if (hlsUrl && Hls.isSupported()) {
+                // hls.js plays a single source; loading several in turn keeps only the last.
                 const hls = new Hls();
-                this.content.forEach(({files}) => {
-                    hls.loadSource(this.selectStream(files)?.url);
-                });
+                hls.loadSource(hlsUrl);
                 hls.attachMedia(this.videoRef.value);
                 hls.on(Hls.Events.MANIFEST_PARSED, () => {
                     this.playerRef.value.dispatchEvent(initEvent);
                 });
             } else {
-                this.content.forEach(({files}) => {
+                urls.forEach((url) => {
                     const source = document.createElement('source');
-                    source.src = this.selectStream(files)?.url;
+                    source.src = url;
                     this.videoRef.value.appendChild(source);
                 });
             }

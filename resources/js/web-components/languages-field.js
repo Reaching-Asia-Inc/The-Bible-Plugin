@@ -263,7 +263,7 @@ export class LanguagesField extends TBPElement {
                 </div>
 
 
-                <sp-button slot="actions" lass="language__remove"
+                <sp-button slot="actions" class="language__remove"
                            treatment="fill"
                            variant="negative"
                            label="${`Remove ` + itemText}"
