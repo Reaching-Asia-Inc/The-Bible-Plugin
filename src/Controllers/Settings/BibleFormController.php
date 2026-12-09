@@ -69,7 +69,7 @@ class BibleFormController {
         if ( $validation !== true ) {
             return new \WP_Error(
                 'validation_error',
-                __( 'Please complete the required fields.', 'bible-plugin' ),
+                __( 'Please complete the required fields.', 'scripture-reader' ),
                 $validation,
             );
         }
@@ -182,7 +182,7 @@ class BibleFormController {
         if ( !$languages_setting->save( $languages_to_save ) ) {
             return new \WP_Error(
                 'submission_error',
-                __( 'Form could not be submitted.', 'bible-plugin' )
+                __( 'Form could not be submitted.', 'scripture-reader' )
             );
         }
 

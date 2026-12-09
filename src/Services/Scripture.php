@@ -257,7 +257,7 @@ class Scripture {
     {
         if ( !$bible || empty( $bible['books'] ) ) {
             throw new BiblePluginException(
-                esc_html__( 'Bible version not found or contains no books.', 'bible-plugin' )
+                esc_html__( 'Bible version not found or contains no books.', 'scripture-reader' )
             );
         }
 

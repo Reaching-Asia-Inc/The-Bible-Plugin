@@ -45,13 +45,13 @@ $right        = $right ?? '';
         <header>
             <div class="header__brand">
                 <img src="<?php echo esc_url( plugin_url( 'resources/img/tbp-vertical-dark.svg', __FILE__ ) ) ?>"
-                     alt="<?php esc_attr_e( 'The Bible Plugin', 'bible-plugin' ) ?>"
+                     alt="<?php esc_attr_e( 'The Bible Plugin', 'scripture-reader' ) ?>"
                      width="150"
                      height="135"
                      class="header__logo header__logo--dark"
                 >
                 <img src="<?php echo esc_url( plugin_url( 'resources/img/tbp-vertical-light.svg', __FILE__ ) ) ?>"
-                     alt="<?php esc_attr_e( 'The Bible Plugin', 'bible-plugin' ) ?>"
+                     alt="<?php esc_attr_e( 'The Bible Plugin', 'scripture-reader' ) ?>"
                      width="150"
                      height="135"
                      class="header__logo header__logo--light"
@@ -59,13 +59,13 @@ $right        = $right ?? '';
             </div>
 
             <div class="header__title hidden">
-                <h1><?php esc_html_e( 'The Bible Plugin', 'bible-plugin' ) ?></h1>
+                <h1><?php esc_html_e( 'The Bible Plugin', 'scripture-reader' ) ?></h1>
             </div>
         </header>
 
 		<?php if ( ! $has_api_key ): ?>
             <sp-toast variant="negative" size="s" float open>
-				<?php esc_html_e( 'You must add your Bible Brain API Key in order for this plugin to work.', 'bible-plugin' ) ?>
+				<?php esc_html_e( 'You must add your Bible Brain API Key in order for this plugin to work.', 'scripture-reader' ) ?>
 
                 <a href="https://scripture.api.bible/docs" slot="action">
                     <sp-button
@@ -74,7 +74,7 @@ $right        = $right ?? '';
                             treatment="outline"
                             size="s"
                     >
-						<?php esc_html_e( "More Info", 'bible-plugin' ); ?>
+						<?php esc_html_e( "More Info", 'scripture-reader' ); ?>
                     </sp-button>
                 </a>
             </sp-toast>

@@ -42,8 +42,8 @@ class Settings {
      */
     public function register_menu(): void {
         $menu = add_menu_page(
-            __( 'Bible', 'bible-plugin' ),
-            __( 'Bible', 'bible-plugin' ),
+            __( 'Bible', 'scripture-reader' ),
+            __( 'Bible', 'scripture-reader' ),
             'manage_options',
             'bible-plugin',
             '',
@@ -53,8 +53,8 @@ class Settings {
 
         add_submenu_page(
             'bible-plugin',
-            __( 'The Bible Plugin', 'bible-plugin' ),
-            __( 'The Bible Plugin', 'bible-plugin' ),
+            __( 'The Bible Plugin', 'scripture-reader' ),
+            __( 'The Bible Plugin', 'scripture-reader' ),
             'manage_options',
             'bible-plugin',
             [ $this, 'dispatch_routes' ]
@@ -62,23 +62,23 @@ class Settings {
 
         add_filter( namespace_string( 'settings_tabs' ), function ( $menu ) {
             $menu[] = [
-                'label' => __( 'Biblical Text Setup', 'bible-plugin' ),
+                'label' => __( 'Biblical Text Setup', 'scripture-reader' ),
                 'tab'   => 'bible'
             ];
             $menu[] = [
-                'label' => __( 'Customization', 'bible-plugin' ),
+                'label' => __( 'Customization', 'scripture-reader' ),
                 'tab'   => 'customization'
             ];
             $menu[] = [
-                'label' => __( 'Custom Bibles', 'bible-plugin' ),
+                'label' => __( 'Custom Bibles', 'scripture-reader' ),
                 'tab'   => 'local_bibles'
             ];
             $menu[] = [
-                'label' => __( 'Advanced', 'bible-plugin' ),
+                'label' => __( 'Advanced', 'scripture-reader' ),
                 'tab'   => 'advanced',
             ];
             $menu[] = [
-                'label' => __( 'Support', 'bible-plugin' ),
+                'label' => __( 'Support', 'scripture-reader' ),
                 'tab'   => 'support',
             ];
 

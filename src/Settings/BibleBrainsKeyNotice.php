@@ -86,15 +86,15 @@ class BibleBrainsKeyNotice
         ?>
         <div class="notice notice-info">
             <p>
-                <strong><?php esc_html_e( 'The Bible Plugin: add your own Bible Brains API key', 'bible-plugin' ); ?></strong>
+                <strong><?php esc_html_e( 'The Bible Plugin: add your own Bible Brains API key', 'scripture-reader' ); ?></strong>
             </p>
             <p>
-                <?php esc_html_e( 'Your site is using a shared pool of Bible Brains API keys. Shared keys have usage limits that every site using them counts against, so Scripture may load slowly or stop loading when the pool is busy. A free key of your own keeps your site independent.', 'bible-plugin' ); ?>
+                <?php esc_html_e( 'Your site is using a shared pool of Bible Brains API keys. Shared keys have usage limits that every site using them counts against, so Scripture may load slowly or stop loading when the pool is busy. A free key of your own keeps your site independent.', 'scripture-reader' ); ?>
             </p>
             <p>
-                <a class="button button-primary" href="<?php echo esc_url( self::REQUEST_URL ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Request a free key', 'bible-plugin' ); ?></a>
-                <a class="button" href="<?php echo esc_url( $settings_url ); ?>"><?php esc_html_e( 'Add your key', 'bible-plugin' ); ?></a>
-                <a href="<?php echo esc_url( $dismiss_url ); ?>" style="margin-left: 8px;"><?php esc_html_e( 'Dismiss', 'bible-plugin' ); ?></a>
+                <a class="button button-primary" href="<?php echo esc_url( self::REQUEST_URL ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Request a free key', 'scripture-reader' ); ?></a>
+                <a class="button" href="<?php echo esc_url( $settings_url ); ?>"><?php esc_html_e( 'Add your key', 'scripture-reader' ); ?></a>
+                <a href="<?php echo esc_url( $dismiss_url ); ?>" style="margin-left: 8px;"><?php esc_html_e( 'Dismiss', 'scripture-reader' ); ?></a>
             </p>
         </div>
         <?php
@@ -110,7 +110,7 @@ class BibleBrainsKeyNotice
         check_admin_referer( self::DISMISS_ACTION );
 
         if ( ! current_user_can( 'manage_options' ) ) {
-            wp_die( esc_html__( 'You are not allowed to do that.', 'bible-plugin' ), 403 );
+            wp_die( esc_html__( 'You are not allowed to do that.', 'scripture-reader' ), 403 );
         }
 
         update_user_meta( get_current_user_id(), self::USER_META_KEY, 1 );

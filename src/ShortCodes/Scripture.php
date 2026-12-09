@@ -135,7 +135,7 @@ class Scripture {
 		$result = [];
 
         if ( ! $this->media_types->exists( $attributes['media'] ) ) {
-			$error = _x( "Invalid media type", "shortcode", "bible-plugin" );
+			$error = _x( "Invalid media type", "shortcode", "scripture-reader" );
 		} else {
 			try {
 				$result = $this->scripture->by_reference( $attributes['reference'], [
@@ -158,7 +158,7 @@ class Scripture {
 			     || empty( $result['media'][ $attributes['media'] ]['fileset'] )
 		     )
 		) {
-			$error = _x( "No results found", "shortcode", "bible-plugin" );
+			$error = _x( "No results found", "shortcode", "scripture-reader" );
 		}
 
 		$media   = $result['media'][ $attributes['media'] ] ?? [];

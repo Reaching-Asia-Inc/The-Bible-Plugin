@@ -64,7 +64,7 @@ class Bible
         $language_id = $query['language_id'] ?? null;
 
         if ( empty( $code ) && empty( $language_id ) ) {
-            throw new BiblePluginException( esc_html( __( 'Either a bible ID or a language ID must be provided.', 'bible-plugin' ) ) );
+            throw new BiblePluginException( esc_html( __( 'Either a bible ID or a language ID must be provided.', 'scripture-reader' ) ) );
         }
 
         if ( empty( $code ) ) {

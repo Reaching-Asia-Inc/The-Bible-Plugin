@@ -37,7 +37,7 @@ class Translations
     /**
      * Constructs a new instance of the class.
      *
-     * Loads the plugin text domain for "bible-plugin" to enable translation support.
+     * Loads the plugin text domain for "scripture-reader" to enable translation support.
      * Registers the "gettext_with_context" and "plugin_locale" filters.
      */
     public function __construct()
@@ -49,7 +49,7 @@ class Translations
 
     public function init()
     {
-        load_plugin_textdomain( 'bible-plugin', false, 'bible-plugin/languages' );
+        load_plugin_textdomain( 'scripture-reader', false, basename( dirname( __DIR__, 2 ) ) . '/languages' );
     }
 
     /**
@@ -79,7 +79,7 @@ class Translations
      *
      * This runs on every request (via the plugin_locale filter), so the
      * locales are read from the compiled .mo file names
-     * (languages/bible-plugin-{locale}.mo) instead of parsing every .po file.
+     * (languages/scripture-reader-{locale}.mo) instead of parsing every .po file.
      *
      * @return array A collection of lower-cased locales, plus 'en-us' and 'en'.
      */
@@ -89,8 +89,8 @@ class Translations
 
         if ( $languages === null ) {
             $languages = [];
-            foreach ( glob( languages_path( 'bible-plugin-*.mo' ) ) ?: [] as $file ) {
-                $locale = substr( basename( $file, '.mo' ), strlen( 'bible-plugin-' ) );
+            foreach ( glob( languages_path( 'scripture-reader-*.mo' ) ) ?: [] as $file ) {
+                $locale = substr( basename( $file, '.mo' ), strlen( 'scripture-reader-' ) );
                 if ( $locale !== '' ) {
                     $languages[] = strtolower( $locale );
                 }
@@ -167,7 +167,7 @@ class Translations
      * Filters the plugin locale.
      *
      * This method is used to set the locale of the plugin to the one set in the WordPress
-     * settings. This is necessary because the plugin uses the 'bible-plugin' text domain
+     * settings. This is necessary because the plugin uses the 'scripture-reader' text domain
      * for translations, and the locale of the plugin must be set to the one set in the
      * WordPress settings in order for the translations to work correctly.
      *
@@ -177,7 +177,7 @@ class Translations
      */
     public function plugin_locale( $locale, $domain ): string
     {
-        if ( $domain === 'bible-plugin' ) {
+        if ( $domain === 'scripture-reader' ) {
             return $this->resolve_locale();
         }
 
@@ -194,10 +194,10 @@ class Translations
     public function translate( $text, $context = [] ) {
         if ( count( $context ) ) {
             // phpcs:ignore
-            $default = _x( $text, $context, 'bible-plugin' );
+            $default = _x( $text, $context, 'scripture-reader' );
         } else {
             // phpcs:ignore
-            $default = __( $text, 'bible-plugin' );
+            $default = __( $text, 'scripture-reader' );
         }
 
         $translations = $this->custom_translations();
@@ -215,7 +215,7 @@ class Translations
      */
     public function gettext_with_context( $translation, $text, $context, $domain ): string
     {
-        if ( 'bible-plugin' === $domain && in_array( $context, $this->custom_translation_contexts ) ) {
+        if ( 'scripture-reader' === $domain && in_array( $context, $this->custom_translation_contexts ) ) {
             $custom_translation = $this->apply_custom_translation( $text );
             if ( $custom_translation ) {
                 return $custom_translation;
