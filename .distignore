@@ -50,6 +50,9 @@ phpstan.neon.dist
 phpcs.xml.dist
 /vendor-scoped/guzzlehttp/psr7/hack
 /vendor-scoped/psr/log/Psr/Log/Test
+# Libraries' own test suites and examples (fast-route, fractal, plates)
+/vendor-scoped/**/test/
+/vendor-scoped/**/example/
 
 # Package manifests and locks, build configs
 /composer.json

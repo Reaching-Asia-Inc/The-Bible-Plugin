@@ -8,7 +8,8 @@
 #
 # It copies the plugin into build/scripture-reader without anything listed in
 # .distignore, removes the GitHub Plugin URI header (WP.org updates the plugin
-# itself), checks that nothing dev-only slipped through, and zips it.
+# itself), guards vendor-scoped/ files against direct access, checks that
+# nothing dev-only slipped through, and zips it.
 set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
@@ -40,12 +41,17 @@ if [ -d "$DEST/vendor/bin" ]; then
   exit 1
 fi
 
+# Plugin Check wants every file that runs code when loaded to stop on direct
+# access. That covers the libraries' bootstrap and functions files and
+# Composer's autoloaders, which are generated after scoping, so it's done here.
+php bin/add-abspath-guards.php "$DEST/vendor-scoped"
+
 # The GitHub updater header is only for builds installed from GitHub.
 sed -i.bak '/^ \* GitHub Plugin URI:/d' "$DEST/$MAIN"
 rm -f "$DEST/$MAIN.bak"
 
 # Nothing dev-only should be left.
-leftovers=$(cd "$DEST" && find . \( -name '*.map' -o -name '.env' -o -name '.env.*' -o -name 'tests' -o -name 'phpunit.xml*' -o -name 'composer.lock' -o -name 'package*.json' \) -print; if [ -d bible-plugin ]; then echo ./bible-plugin; fi)
+leftovers=$(cd "$DEST" && find . \( -name '*.map' -o -name '.env' -o -name '.env.*' -o -name 'tests' -o -path './vendor-scoped/*/test' -o -path './vendor-scoped/*/example' -o -name 'phpunit.xml*' -o -name 'composer.lock' -o -name 'package*.json' \) -print; if [ -d bible-plugin ]; then echo ./bible-plugin; fi)
 if [ -n "$leftovers" ]; then
   echo "Dev files left in the build:" >&2
   echo "$leftovers" >&2
