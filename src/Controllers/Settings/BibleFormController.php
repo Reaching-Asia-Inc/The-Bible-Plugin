@@ -2,6 +2,10 @@
 
 namespace CodeZone\Bible\Controllers\Settings;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use CodeZone\Bible\Requests\RequestInterface as Request;
 use CodeZone\Bible\Services\BibleBrainsKeys;
 use CodeZone\Bible\Services\MediaTypes;

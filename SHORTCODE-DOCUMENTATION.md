@@ -106,7 +106,7 @@ You can use either full book names or standard abbreviations.
 | 1 Timothy | 1TI | `[tbp-scripture reference="1 Timothy 4:12"]` |
 | 2 Timothy | 2TI | `[tbp-scripture reference="2 Timothy 3:16-17"]` |
 | Titus | TIT | `[tbp-scripture reference="Titus 3:5"]` |
-| Philemon | PHI | `[tbp-scripture reference="Philemon 1:6"]` |
+| Philemon | PHM | `[tbp-scripture reference="Philemon 1:6"]` |
 | Hebrews | HEB | `[tbp-scripture reference="Hebrews 11:1"]` |
 | James | JAS | `[tbp-scripture reference="James 1:2-4"]` |
 | 1 Peter | 1PE | `[tbp-scripture reference="1 Peter 5:7"]` |

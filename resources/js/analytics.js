@@ -71,6 +71,7 @@ export function trackEvent(name, params = {}) {
 // Global verification helper
 if (typeof window !== 'undefined') {
   window.biblePluginTrackEvent = trackEvent;
+  window.tbpTrackEvent = trackEvent; // Deprecated 2.0.x name.
   // Run biblePluginVerifyAnalytics() in the browser console: it returns what
   // the plugin can see, and the console prints it. To test an event, run
   // biblePluginTrackEvent("test_event", {status: "verifying"}).

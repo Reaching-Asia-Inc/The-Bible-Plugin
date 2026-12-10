@@ -152,7 +152,7 @@ export class VersePopover extends TBPElement {
 
     let ref = decodeURIComponent(this.reference).trim()
       .replace(/([a-zA-Z])(\d)/g, '$1 $2') // Space between letters and digits
-      .replace(/^(\d)([a-zA-Z])/g, '$1 $2'); // Space at start between digit and letters (e.g. 1John -> 1 John)
+      .replace(/^(\d)(?![a-zA-Z]{2}(?:[\s\d]|$))([a-zA-Z])/, '$1 $2'); // 1John -> 1 John, but keep book codes like 1SA / 2TI whole
 
     // Handle hyphens used instead of colons for chapter-verse separator (e.g. John 3-16 -> John 3:16)
     // But only if there isn't already a colon and it looks like Chapter-Verse
@@ -212,7 +212,8 @@ export class VersePopover extends TBPElement {
         const errorMsg = data.message || data.error || (data.data && data.data.error) || 'Failed to fetch verse';
 
         // Fallback logic: if "does not contain" error and we haven't tried fallback yet
-        if (errorMsg.includes('does not contain') && !this.fallbackUsed) {
+        const errorCode = data.error_code || (data.data && data.data.error_code);
+        if ((errorCode === 'book_not_in_bible' || errorMsg.includes('does not contain')) && !this.fallbackUsed) {
           const available = $availableLanguages.get();
           const defaultLang = available.find(l => l.is_default) || available[0];
 

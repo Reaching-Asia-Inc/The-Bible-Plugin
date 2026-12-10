@@ -72,9 +72,13 @@ window.biblePluginInitPopovers = () => {
         const popover = document.createElement('tbp-verse-popover');
 
         // Transfer all attributes (bible, language, etc.)
+        // data-bible / data-language (as documented) become bible / language.
         Array.from(link.attributes).forEach(attr => {
             if (attr.name !== 'href' && attr.name !== 'class') {
-                popover.setAttribute(attr.name, attr.value);
+                const name = attr.name === 'data-bible' || attr.name === 'data-language'
+                    ? attr.name.slice(5)
+                    : attr.name;
+                popover.setAttribute(name, attr.value);
             }
         });
 
@@ -88,6 +92,10 @@ window.biblePluginInitPopovers = () => {
         link.parentNode.replaceChild(popover, link);
     });
 };
+
+// Deprecated 2.0.x name, kept so site code calling tbp() after loading
+// content keeps working.
+window.tbp = window.biblePluginInitPopovers;
 
 loaded(() => {
     document.querySelectorAll('.tbp-cloak').forEach((el) => el.classList.remove('tbp-cloak'));

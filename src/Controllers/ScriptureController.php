@@ -6,6 +6,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+use CodeZone\Bible\Exceptions\BiblePluginException;
 use CodeZone\Bible\Requests\RequestInterface as Request;
 use CodeZone\Bible\Services\PublicAccess;
 use CodeZone\Bible\Services\Scripture;
@@ -75,6 +76,21 @@ class ScriptureController
                 $content = $video->hydrate_content( $content );
             }
             return $content;
+        } catch ( BiblePluginException $e ) {
+            // A Bible that is missing, or lacks the requested book, is the
+            // reader's to know about: the verse popover falls back to the
+            // default Bible on 'book_not_in_bible'.
+            if ( $e->getCode() === BiblePluginException::BOOK_NOT_IN_BIBLE || $e->getCode() === BiblePluginException::BIBLE_NOT_FOUND ) {
+                return [
+                    'code' => 404,
+                    'error' => $e->getMessage(),
+                    'error_code' => $e->getCode() === BiblePluginException::BOOK_NOT_IN_BIBLE ? 'book_not_in_bible' : 'bible_not_found',
+                ];
+            }
+            return [
+                'code' => 500,
+                'error' => public_error_message( $e, 'scripture endpoint' ),
+            ];
         } catch ( Exception $e ) {
             return [
                 'code' => 500,

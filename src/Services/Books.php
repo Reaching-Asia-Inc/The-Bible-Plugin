@@ -81,7 +81,7 @@ class Books
         '1TI' => '1 Timothy',
         '2TI' => '2 Timothy',
         'TIT' => 'Titus',
-        'PHI' => 'Philemon',
+        'PHM' => 'Philemon',
         'HEB' => 'Hebrews',
         'JAS' => 'James',
         '1PE' => '1 Peter',
@@ -146,6 +146,10 @@ class Books
      */
     public function to_code( $name ): ?string {
         $all = $this->all();
+        // Earlier docs gave PHI for Philemon; Bible Brains and USX use PHM.
+        if ( strtoupper( (string) $name ) === 'PHI' ) {
+            return 'PHM';
+        }
         //Check if it's already a code
         if ( isset( $all[strtoupper( $name )] ) ) {
             return $name;

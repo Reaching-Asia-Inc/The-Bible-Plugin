@@ -126,20 +126,31 @@ class References {
      *
      * @return bool True when the reference matches the pattern.
      */
+    /**
+     * A reference as typed into a shortcode attribute or query string, with
+     * HTML entities decoded (the block editor saves "John&nbsp;3:16") and
+     * non-breaking spaces turned into plain ones.
+     */
+    public static function clean( string $reference ): string
+    {
+        $reference = html_entity_decode( $reference, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+        return trim( str_replace( "\u{00A0}", ' ', $reference ) );
+    }
+
     public static function is_valid( $reference ): bool
     {
         if ( ! is_string( $reference ) ) {
             return false;
         }
 
-        $reference = trim( $reference );
+        $reference = self::clean( $reference );
 
         if ( $reference === '' || mb_strlen( $reference ) > 100 ) {
             return false;
         }
 
         return (bool) preg_match(
-            '/^(?:\d{1,2}\.?\s*)?[\p{L}\p{M}][\p{L}\p{M}.\s\'’-]*?(?:\s*\d{1,3}(?:\s*[:.]\s*\d{1,3}(?:\s*[-–—]\s*\d{1,3})?)?)?$/u',
+            '/^(?:\d{1,2}\.?\s*)?[\p{L}\p{M}][\p{L}\p{M}\x{200C}\x{200D}.\s\'’-]*?(?:\s*\d{1,3}(?:\s*[:.]\s*\d{1,3}(?:\s*[-–—]\s*\d{1,3})?)?)?$/u',
             $reference
         );
     }
@@ -154,6 +165,7 @@ class References {
      */
     private static function normalize( string $reference ): string
     {
+        $reference = self::clean( $reference );
         $reference = str_replace( '  ', ' ', $reference );
         $reference = str_replace( '–', '-', $reference );
         $reference = trim( $reference );

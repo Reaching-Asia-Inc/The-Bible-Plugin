@@ -2,6 +2,10 @@
 
 namespace CodeZone\Bible\Sources\Paratext;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use CodeZone\Bible\Exceptions\BiblePluginException;
 use CodeZone\Bible\Services\Extractor;
 use CodeZone\Bible\Services\FileFinder;

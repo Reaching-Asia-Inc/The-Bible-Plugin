@@ -125,7 +125,7 @@ class PublicAccess
      * loopback address (nginx, a load balancer), where it is the client address
      * that proxy appended to X-Forwarded-For (the last one). Otherwise every
      * visitor would share the proxy's bucket. hit() caps the proxy itself, so a
-     * forged header can't dodge the limit. Filter bible_plugin_client_ip for
+     * forged header can't dodge the limit. Filter bible-plugin.client_ip for
      * other setups.
      */
     protected function client_ip(): string

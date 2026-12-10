@@ -2,6 +2,10 @@
 
 namespace CodeZone\Bible\Providers;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use CodeZone\Bible\League\Container\ServiceProvider\AbstractServiceProvider;
 use CodeZone\Bible\Settings\LanguagesSetting;
 use CodeZone\Bible\Settings\LocalBiblesSetting;

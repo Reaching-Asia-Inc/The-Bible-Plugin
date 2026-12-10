@@ -5,7 +5,7 @@
  * Description: A bible plugin for WordPress.
  * Text Domain: scripture-reader
  * Domain Path: /languages
- * Version: 2.0.3
+ * Version: 2.0.4
  * Author: Reaching Asia
  * Author URI: https://reachingasia.com
  * License: GPL-2.0-or-later

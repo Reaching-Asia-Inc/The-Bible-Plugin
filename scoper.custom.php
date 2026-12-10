@@ -12,6 +12,7 @@
 function customize_php_scoper_config( array $config ): array {
     $config['patchers'] = $config['patchers'] ?? [];
     $config['patchers'][] = 'bible_plugin_explicit_nullable_patcher';
+    $config['patchers'][] = 'bible_plugin_options_double_prefix_patcher';
 
     return $config;
 }
@@ -46,6 +47,32 @@ function bible_plugin_explicit_nullable_patcher( string $file_path, string $pref
             }
             return $match[1] . '?' . $match[2] . $match[3];
         },
+        $contents
+    );
+}
+
+/**
+ * codezone/wp-support's Options::get() stores the default for a required,
+ * empty option with $this->set( $key, $default ) after $key is already
+ * prefixed, and set() prefixes it again. That writes a stray
+ * "bible_plugin_bible_plugin_*" option on every such read. Pass
+ * $scoped = false there so the default lands on the option actually read.
+ *
+ * @param string $file_path The file being scoped.
+ * @param string $prefix    The scoping namespace prefix.
+ * @param string $contents  The file's scoped contents.
+ *
+ * @return string
+ */
+function bible_plugin_options_double_prefix_patcher( string $file_path, string $prefix, string $contents ): string {
+    $normalized = str_replace( '\\', '/', $file_path );
+    if ( substr( $normalized, -strlen( 'wp-support/src/Options/Options.php' ) ) !== 'wp-support/src/Options/Options.php' ) {
+        return $contents;
+    }
+
+    return (string) preg_replace(
+        '/(if\s*\(\s*\$required\s*&&\s*!\s*\$result\s*\)\s*\{\s*\$this->set\(\s*\$key\s*,\s*\$default)\s*\)/',
+        '$1, \\false)',
         $contents
     );
 }

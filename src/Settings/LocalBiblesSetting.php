@@ -2,6 +2,10 @@
 
 namespace CodeZone\Bible\Settings;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use CodeZone\Bible\Services\Extractor;
 use function CodeZone\Bible\config;
 use function CodeZone\Bible\get_plugin_option;

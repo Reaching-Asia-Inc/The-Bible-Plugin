@@ -15,6 +15,13 @@ use Exception;
  */
 class BiblePluginException extends \Exception {
     /**
+     * Codes for exceptions whose message is written for the reader (no
+     * upstream detail, no keys) and may be shown as-is.
+     */
+    const BIBLE_NOT_FOUND = 4040;
+    const BOOK_NOT_IN_BIBLE = 4041;
+
+    /**
      * Constructs a new exception instance.
      *
      * @param string $message The exception message. Default is an empty string.

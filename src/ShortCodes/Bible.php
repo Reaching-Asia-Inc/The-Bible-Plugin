@@ -97,11 +97,11 @@ class Bible {
 		$reference = self::DEFAULT_REFERENCE;
 
 		if ( References::is_valid( $attributes['reference'] ) ) {
-			$reference = trim( $attributes['reference'] );
+			$reference = References::clean( $attributes['reference'] );
 		}
 
 		if ( $this->request->has( 'reference' ) && References::is_valid( $this->request->get( 'reference' ) ) ) {
-			$reference = trim( $this->request->get( 'reference' ) );
+			$reference = References::clean( $this->request->get( 'reference' ) );
 		}
 
 		$attributes['reference'] = $reference;

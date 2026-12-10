@@ -2,7 +2,12 @@
 
 namespace CodeZone\Bible\Controllers\Settings;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use CodeZone\Bible\Requests\RequestInterface as Request;
+use CodeZone\Bible\Services\Extractor;
 use CodeZone\Bible\Settings\LocalBiblesSetting;
 use CodeZone\Bible\Sources\Paratext\ParatextBibles;
 use function CodeZone\Bible\config;
@@ -236,15 +241,15 @@ class LocalBiblesController
             );
         }
 
-        // Best-effort cleanup of extracted files if they live under uploads
+        // Best-effort cleanup of the extracted files. Only folders inside the
+        // plugin's Paratext uploads folder are removed: a path stored by an
+        // older version could point anywhere under uploads.
         if ( $path ) {
-            $uploads = wp_upload_dir();
-            $base = rtrim( $uploads['basedir'] ?? '', "/\\" );
-            $real_path = realpath( $path ) ?: $path;
-            $real_base = realpath( $base ) ?: $base;
-            if ( $real_base && $real_path && strpos( $real_path, $real_base ) === 0 ) {
-                $this->rrmdir( $real_path );
-            }
+            $extractor = container()->get( Extractor::class );
+            $extractor->discard(
+                $path,
+                $extractor->scope_directory( (string) config( 'services.paratext.uploads_path' ) )
+            );
         }
 
         return [
@@ -361,31 +366,5 @@ class LocalBiblesController
         }
 
         return null;
-    }
-
-    /**
-     * Recursively remove a directory
-     */
-    protected function rrmdir( string $dir ): void
-    {
-        if ( !is_dir( $dir ) ) {
-            return;
-        }
-        $objects = scandir( $dir );
-        if ( is_array( $objects ) ) {
-            foreach ( $objects as $object ) {
-                if ( $object === '.' || $object === '..' ) {
-                    continue;
-                }
-                $full = $dir . DIRECTORY_SEPARATOR . $object;
-                if ( is_dir( $full ) ) {
-                    $this->rrmdir( $full );
-                } else {
-                    wp_delete_file( $full );
-                }
-            }
-        }
-        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir, WordPress.PHP.NoSilencedErrors.Discouraged -- removes the plugin's own extracted folder under uploads; WP_Filesystem can need FTP credentials a REST request can't ask for.
-        @rmdir( $dir );
     }
 }

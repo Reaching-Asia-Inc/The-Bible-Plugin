@@ -45,7 +45,7 @@ sed -i.bak '/^ \* GitHub Plugin URI:/d' "$DEST/$MAIN"
 rm -f "$DEST/$MAIN.bak"
 
 # Nothing dev-only should be left.
-leftovers=$(cd "$DEST" && find . \( -name '*.map' -o -name '.env' -o -name '.env.*' -o -name 'tests' -o -name 'phpunit.xml*' -o -name 'composer.lock' -o -name 'package*.json' \) -print)
+leftovers=$(cd "$DEST" && find . \( -name '*.map' -o -name '.env' -o -name '.env.*' -o -name 'tests' -o -name 'phpunit.xml*' -o -name 'composer.lock' -o -name 'package*.json' \) -print; if [ -d bible-plugin ]; then echo ./bible-plugin; fi)
 if [ -n "$leftovers" ]; then
   echo "Dev files left in the build:" >&2
   echo "$leftovers" >&2

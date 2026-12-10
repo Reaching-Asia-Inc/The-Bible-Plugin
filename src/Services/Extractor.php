@@ -2,6 +2,10 @@
 
 namespace CodeZone\Bible\Services;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use CodeZone\Bible\Exceptions\BiblePluginException;
 use ZipArchive;
 use function CodeZone\Bible\config;
@@ -184,7 +188,7 @@ class Extractor
 
     /**
      * The entry's relative path if it is an allowed Bible file, else null.
-     * Directories, absolute paths, "." / ".." segments, macOS resource forks
+     * Directories, absolute paths, ".." segments, macOS resource forks
      * and disallowed extensions are all refused.
      */
     public function safe_entry_name( string $name ): ?string
@@ -194,9 +198,16 @@ class Extractor
             return null;
         }
 
-        $segments = explode( '/', $name );
+        // Drop "." and empty segments ("./GEN.usx", "a//b.usx"): some zip tools
+        // write them, and they point nowhere new. ".." is still refused.
+        $segments = array_values( array_filter( explode( '/', $name ), function ( $segment ) {
+            return $segment !== '' && $segment !== '.';
+        } ) );
+        if ( empty( $segments ) ) {
+            return null;
+        }
         foreach ( $segments as $segment ) {
-            if ( $segment === '' || $segment === '.' || $segment === '..' || $segment === '__MACOSX' || strpos( $segment, "\0" ) !== false ) {
+            if ( $segment === '..' || $segment === '__MACOSX' || strpos( $segment, "\0" ) !== false ) {
                 return null;
             }
         }
@@ -392,16 +403,20 @@ class Extractor
 
     /**
      * Remove a directory this plugin extracted, refusing anything outside the
-     * uploads directory.
+     * uploads directory (or outside $base, when given) and $base itself.
      *
-     * @param string $dir The directory to remove.
+     * @param string      $dir  The directory to remove.
+     * @param string|null $base The folder $dir must be inside; defaults to uploads.
      *
      * @return bool True when it was removed.
      */
-    public function discard( string $dir ): bool
+    public function discard( string $dir, ?string $base = null ): bool
     {
-        $uploads_dir = wp_upload_dir();
-        $base = rtrim( $uploads_dir['basedir'], '/\\' );
+        if ( $base === null ) {
+            $uploads_dir = wp_upload_dir();
+            $base = $uploads_dir['basedir'];
+        }
+        $base = rtrim( $base, '/\\' );
 
         if ( !$this->is_within( $dir, $base ) || realpath( $dir ) === realpath( $base ) ) {
             return false;
@@ -443,8 +458,10 @@ class Extractor
             throw new \InvalidArgumentException( 'Invalid destination folder name' );
         }
 
-        // No ".." anywhere in the destination, before it is created.
-        if ( preg_match( '#(^|[/\\\\])\.\.([/\\\\]|$)#', $to_norm ) ) {
+        // No ".." anywhere in the destination below uploads, before it is
+        // created. The uploads base itself may legitimately contain ".."
+        // (e.g. WP_CONTENT_DIR defined as __DIR__ . '/../content').
+        if ( preg_match( '#(^|[/\\\\])\.\.([/\\\\]|$)#', substr( $to_norm, strlen( $base ) ) ) ) {
             throw new \InvalidArgumentException( 'Path outside allowed scope' );
         }
 

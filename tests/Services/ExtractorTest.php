@@ -176,6 +176,30 @@ class ExtractorTest extends TestCase
     }
 
     /**
+     * @test
+     */
+    public function it_only_discards_directories_inside_the_given_base()
+    {
+        $base = $this->make_dir( 'bible-plugin/temp_base_' . uniqid() );
+        $inside = $base . '/bible';
+        $sibling = $this->make_dir( 'temp_sibling_' . uniqid() );
+        mkdir( $inside );
+
+        try {
+            // Under uploads, but not under the base: kept.
+            $this->assertFalse( $this->extractor->discard( $sibling, $base ) );
+            $this->assertDirectoryExists( $sibling );
+            // The base itself: kept.
+            $this->assertFalse( $this->extractor->discard( $base, $base ) );
+            $this->assertTrue( $this->extractor->discard( $inside, $base ) );
+            $this->assertDirectoryDoesNotExist( $inside );
+        } finally {
+            $this->remove( $sibling );
+            $this->remove( $base );
+        }
+    }
+
+    /**
      * A zip under uploads with the given entries.
      *
      * @param array<string, string> $entries Entry name => contents.
@@ -342,6 +366,10 @@ class ExtractorTest extends TestCase
             'resource fork'   => [ '__MACOSX/._GEN.usx', null ],
             'php'             => [ 'GEN.php', null ],
             'double ext'      => [ 'GEN.usx.php', null ],
+            'dot prefix'      => [ './release/USX_1/GEN.usx', 'release/USX_1/GEN.usx' ],
+            'dot inside'      => [ 'a/./GEN.usx', 'a/GEN.usx' ],
+            'double slash'    => [ 'a//GEN.usx', 'a/GEN.usx' ],
+            'only dots'       => [ './.', null ],
         ];
     }
 }

@@ -145,6 +145,11 @@ class Scripture {
                 if ( $attributes['media'] == 'video' ) {
                     $result = $this->video->hydrate_content( $result );
                 }
+			} catch ( BiblePluginException $e ) {
+				// A missing Bible or book is the author's to fix, so say which.
+				$error = in_array( $e->getCode(), [ BiblePluginException::BIBLE_NOT_FOUND, BiblePluginException::BOOK_NOT_IN_BIBLE ], true )
+					? $e->getMessage()
+					: public_error_message( $e, 'tbp-scripture shortcode' );
 			} catch ( \Exception $e ) {
 				$error = public_error_message( $e, 'tbp-scripture shortcode' );
 			}

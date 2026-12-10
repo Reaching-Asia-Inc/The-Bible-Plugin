@@ -86,6 +86,22 @@ class BibleControllerTest extends TestCase
     /**
      * @test
      */
+    public function it_returns_not_found_for_an_unknown_bible()
+    {
+        $request = $this->getMockBuilder( \CodeZone\Bible\Requests\RequestInterface::class )->getMock();
+        // expects()->method(): the request interface has its own method().
+        $request->expects( $this->any() )->method( 'get' )->willReturnMap( [ [ 'id', null, 'NOPE00' ] ] );
+
+        wp_set_current_user( self::factory()->user->create( [ 'role' => 'administrator' ] ) );
+
+        $response = ( new \CodeZone\Bible\Controllers\BibleController() )->show( $request );
+
+        $this->assertSame( 404, $response['code'] );
+    }
+
+    /**
+     * @test
+     */
     public function it_returns_bibles_as_options()
     {
         $expected_options = [

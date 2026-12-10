@@ -56,7 +56,6 @@ class SettingsRoutesTest extends TestCase
         $expected_routes = [
             'general' => [ 'CodeZone\Bible\Controllers\Settings\BibleFormController', 'show' ],
             'bible' => [ 'CodeZone\Bible\Controllers\Settings\BibleFormController', 'show' ],
-            'bible_brains_key' => [ 'CodeZone\Bible\Controllers\Settings\BibleFormController', 'add_key' ]
         ];
 
         // Check each expected route

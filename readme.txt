@@ -4,7 +4,7 @@ Tags: bible, scripture, bible reader, audio bible, verse
 Requires at least: 6.3
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.0.3
+Stable tag: 2.0.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -90,27 +90,31 @@ The **Support** tab in the plugin's settings shows help pages from `https://supp
 * What is sent: the administrator's browser loads the page, so their IP address and browser user agent are visible to support.thebibleplugin.com.
 * Privacy: [The Bible Plugin privacy policy](https://thebibleplugin.com/privacy-policy/)
 
-= Plyr (cdn.plyr.io) =
-
-The audio and video player's stylesheet is loaded from `https://cdn.plyr.io/`.
-
-* When: on pages that show the reader.
-* What is sent: the visitor's browser requests the stylesheet, so their IP address and browser user agent are visible to the CDN.
-* More: [Plyr](https://plyr.io/)
-
 = Your own analytics =
 
 If your site already loads Google Analytics (`gtag`) or Google Tag Manager (`dataLayer`), the reader sends events to them, for example `tbp_bible_page_view`, `tbp_player_play` and `tbp_share_click`. They go to your own analytics account, under your own analytics setup and privacy policy. The plugin doesn't load any analytics script itself, and sends nothing if your site has none.
 
 == Changelog ==
 
-= Unreleased =
+= 2.0.4 =
+* Security: fix cross-site scripting in the `[tbp-bible]` shortcode's reference attribute.
+* Security: stop the Bible Brains API key leaking through error messages and third-party URLs; bundled fallback keys now rotate from a remote list.
+* Security: harden Paratext uploads (path traversal, file-type allowlist, size limits, deny-all protection for the upload folder).
+* Security: lock down the public REST endpoints and render verse text as text, not HTML.
+* Remove the leftover plugin installer (TGMPA).
+* The player no longer loads anything from cdn.plyr.io; its styles and icons are bundled.
+* Fix Philemon references, popovers for numbered book codes (1SA, 2TI), and the documented `data-bible` / `data-language` popover attributes.
+* Fix false save failures and false upload successes in the settings.
+* Add uninstall cleanup.
 * The WordPress.org slug and text domain are now `scripture-reader`. The plugin is still called The Bible Plugin, and installs from GitHub keep their settings.
 
 = 2.0.3 =
 * Fix the share link's URL encoding.
 
 == Upgrade Notice ==
+
+= 2.0.4 =
+Security release: fixes cross-site scripting, API key exposure and upload path traversal. Update recommended.
 
 = 2.0.3 =
 Fixes the share link's URL encoding.
