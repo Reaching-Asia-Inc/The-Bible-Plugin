@@ -4,20 +4,20 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "0cdde4b433aa95c8963ba10bb4726d65",
+    "content-hash": "9c8f42a87cb019e476f91635c02d3e9d",
     "packages": [
         {
             "name": "codezone/wp-support",
-            "version": "1.2.3",
+            "version": "1.2.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/thecodezone/wp-support.git",
-                "reference": "75b5a8e1dbb1c845f2d719aaac206862750b3404"
+                "reference": "74dfad700563757996a88b6d953cac13f1374ca1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/thecodezone/wp-support/zipball/75b5a8e1dbb1c845f2d719aaac206862750b3404",
-                "reference": "75b5a8e1dbb1c845f2d719aaac206862750b3404",
+                "url": "https://api.github.com/repos/thecodezone/wp-support/zipball/74dfad700563757996a88b6d953cac13f1374ca1",
+                "reference": "74dfad700563757996a88b6d953cac13f1374ca1",
                 "shasum": ""
             },
             "require": {
@@ -66,22 +66,22 @@
             ],
             "support": {
                 "issues": "https://github.com/thecodezone/wp-support/issues",
-                "source": "https://github.com/thecodezone/wp-support/tree/1.2.3"
+                "source": "https://github.com/thecodezone/wp-support/tree/1.2.4"
             },
-            "time": "2026-12-09T17:56:39+00:00"
+            "time": "2026-12-14T17:38:35+00:00"
         },
         {
             "name": "codezone/wp-vite",
-            "version": "v1.0.0",
+            "version": "v1.0.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/thecodezone/wp-vite.git",
-                "reference": "6789bf7e1bd6a9d1452f4f91ddf47c2bda9081cd"
+                "reference": "4306bd02c0db0ba50208000a54f91206b53d1e1a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/thecodezone/wp-vite/zipball/6789bf7e1bd6a9d1452f4f91ddf47c2bda9081cd",
-                "reference": "6789bf7e1bd6a9d1452f4f91ddf47c2bda9081cd",
+                "url": "https://api.github.com/repos/thecodezone/wp-vite/zipball/4306bd02c0db0ba50208000a54f91206b53d1e1a",
+                "reference": "4306bd02c0db0ba50208000a54f91206b53d1e1a",
                 "shasum": ""
             },
             "require": {
@@ -118,9 +118,9 @@
             ],
             "support": {
                 "issues": "https://github.com/thecodezone/wp-vite/issues",
-                "source": "https://github.com/thecodezone/wp-vite/tree/v1.0.0"
+                "source": "https://github.com/thecodezone/wp-vite/tree/v1.0.1"
             },
-            "time": "2026-12-08T17:18:41+00:00"
+            "time": "2026-12-14T17:39:03+00:00"
         },
         {
             "name": "gettext/gettext",

@@ -1,7 +1,7 @@
 {
   "require": {
     "php": "7.4.27",
-    "codezone/wp-support": "1.2.3",
+    "codezone/wp-support": "1.2.4",
     "guzzlehttp/guzzle": "^7.2",
     "codezone/wp-vite": "^1.0",
     "gettext/gettext": "^5.7",
