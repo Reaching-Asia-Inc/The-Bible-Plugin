@@ -26,6 +26,17 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit; // Exit if accessed directly
 }
 
+// Another copy of the plugin (e.g. the GitHub release in bible-plugin/) already
+// declared these classes: loading them again would be a fatal error. See
+// src/other-copies.php.
+require_once __DIR__ . '/src/other-copies.php';
+$bible_plugin_loaded_copy = bible_plugin_loaded_copy( __FILE__ );
+if ( $bible_plugin_loaded_copy !== null ) {
+    bible_plugin_defer_to_loaded_copy( __FILE__, $bible_plugin_loaded_copy );
+    return;
+}
+bible_plugin_notice_inactive_copies( __FILE__ );
+
 $boot_providers = [
     ConfigProvider::class,
     PluginProvider::class

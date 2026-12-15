@@ -1,0 +1,177 @@
+<?php
+/**
+ * Two copies of The Bible Plugin side by side: the GitHub release (folder
+ * bible-plugin/, 2.0.3 and earlier) and the WordPress.org one (folder
+ * scripture-reader/). Uploading the WordPress.org zip installs it next to
+ * the old copy rather than replacing it, and both declare the same classes,
+ * so loading the second one was a fatal error.
+ *
+ * WordPress loads active plugins in sorted order, so bible-plugin/ loads
+ * before scripture-reader/. bible-plugin.php requires this file before any
+ * class: when another copy got there first, it stops loading itself, and in
+ * wp-admin replaces an older copy (deactivates it, settings carry over: both
+ * use the same bible_plugin_* options and uploads folder).
+ *
+ * No classes here, and every function is guarded: a newer copy may define
+ * them first.
+ *
+ * @package CodeZone\Bible
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+if ( ! function_exists( 'bible_plugin_is_copy' ) ) {
+	/**
+	 * Is this get_plugins() entry a copy of The Bible Plugin?
+	 *
+	 * @param array $data Plugin header data.
+	 * @return bool
+	 */
+	function bible_plugin_is_copy( array $data ): bool {
+		return in_array( $data['TextDomain'] ?? '', [ 'scripture-reader', 'bible-plugin' ], true )
+			&& ( $data['Name'] ?? '' ) === 'The Bible Plugin';
+	}
+}
+
+if ( ! function_exists( 'bible_plugin_other_copies' ) ) {
+	/**
+	 * The other installed copies of the plugin (plugin basenames), active or not.
+	 *
+	 * @param string $self This copy's basename.
+	 * @return string[]
+	 */
+	function bible_plugin_other_copies( string $self ): array {
+		if ( ! function_exists( 'get_plugins' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		}
+
+		$others = [];
+		foreach ( get_plugins() as $file => $data ) {
+			if ( $file !== $self && bible_plugin_is_copy( $data ) ) {
+				$others[] = $file;
+			}
+		}
+
+		return $others;
+	}
+}
+
+if ( ! function_exists( 'bible_plugin_loaded_copy' ) ) {
+	/**
+	 * The basename of another copy that's already loaded, or null.
+	 *
+	 * @param string $main_file This copy's main plugin file.
+	 * @return string|null
+	 */
+	function bible_plugin_loaded_copy( string $main_file ): ?string {
+		if ( ! class_exists( 'CodeZone\Bible\Services\ErrorHandler', false ) ) {
+			return null;
+		}
+
+		// src/Services/ErrorHandler.php, three levels below the plugin folder.
+		$class = new ReflectionClass( 'CodeZone\Bible\Services\ErrorHandler' );
+		$other = plugin_basename( dirname( (string) $class->getFileName(), 3 ) . '/bible-plugin.php' );
+
+		return $other !== plugin_basename( $main_file ) ? $other : null;
+	}
+}
+
+if ( ! function_exists( 'bible_plugin_defer_to_loaded_copy' ) ) {
+	/**
+	 * Another copy is already loaded, so this one isn't. In wp-admin, if this
+	 * copy is active and the loaded one is older, deactivate the older one so
+	 * this copy runs from the next request on, and tell the admin.
+	 *
+	 * @param string $main_file This copy's main plugin file.
+	 * @param string $other     The loaded copy's basename.
+	 * @return void
+	 */
+	function bible_plugin_defer_to_loaded_copy( string $main_file, string $other ): void {
+		$self = plugin_basename( $main_file );
+
+		add_action( 'admin_init', static function () use ( $self, $other, $main_file ) {
+			if ( ! current_user_can( 'activate_plugins' ) || ! is_plugin_active( $self ) || ! is_plugin_active( $other ) ) {
+				return;
+			}
+
+			$ours = get_plugin_data( $main_file, false, false )['Version'] ?? '';
+			$theirs = get_plugin_data( WP_PLUGIN_DIR . '/' . $other, false, false )['Version'] ?? '';
+			if ( $ours === '' || $theirs === '' || version_compare( $theirs, $ours, '>=' ) ) {
+				// Not clearly older: let the admin choose.
+				add_action( 'admin_notices', static function () use ( $other ) {
+					printf(
+						'<div class="notice notice-warning"><p>%s</p></div>',
+						esc_html(
+							sprintf(
+								/* translators: %s: plugin folder, e.g. bible-plugin/bible-plugin.php */
+								__( 'Two copies of The Bible Plugin are active. Only %s is running. Deactivate one of them: your settings are shared, so nothing is lost.', 'scripture-reader' ),
+								$other
+							)
+						)
+					);
+				} );
+				return;
+			}
+
+			deactivate_plugins( $other, true );
+
+			add_action( 'admin_notices', static function () use ( $other ) {
+				printf(
+					'<div class="notice notice-success"><p>%s</p></div>',
+					esc_html(
+						sprintf(
+							/* translators: %s: plugin folder, e.g. bible-plugin/bible-plugin.php */
+							__( 'The Bible Plugin was updated: the old copy (%s) has been deactivated, and your settings, Bibles and key carry over. Reload the page to finish.', 'scripture-reader' ),
+							$other
+						)
+					)
+				);
+			} );
+		} );
+	}
+}
+
+if ( ! function_exists( 'bible_plugin_notice_inactive_copies' ) ) {
+	/**
+	 * On the Plugins screen, tell the admin an inactive old copy can be
+	 * deleted. (Deleting it doesn't remove settings: copies from 2.0.3 and
+	 * earlier have no uninstall.php, and later ones skip the cleanup while
+	 * another copy is installed.)
+	 *
+	 * @param string $main_file This copy's main plugin file.
+	 * @return void
+	 */
+	function bible_plugin_notice_inactive_copies( string $main_file ): void {
+		add_action( 'admin_notices', static function () use ( $main_file ) {
+			$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+			if ( ! $screen || ! in_array( $screen->id, [ 'plugins', 'plugins-network' ], true ) || ! current_user_can( 'delete_plugins' ) ) {
+				return;
+			}
+
+			$inactive = array_filter( bible_plugin_other_copies( plugin_basename( $main_file ) ), static function ( $file ) {
+				return ! is_plugin_active( $file );
+			} );
+			if ( ! $inactive ) {
+				return;
+			}
+
+			printf(
+				'<div class="notice notice-info"><p>%s</p></div>',
+				esc_html(
+					sprintf(
+						/* translators: %s: plugin folder(s), e.g. bible-plugin/bible-plugin.php */
+						_n(
+							'An old copy of The Bible Plugin (%s) is still installed but no longer needed. You can delete it safely: your settings stay with this copy.',
+							'Old copies of The Bible Plugin (%s) are still installed but no longer needed. You can delete them safely: your settings stay with this copy.',
+							count( $inactive ),
+							'scripture-reader'
+						),
+						implode( ', ', $inactive )
+					)
+				)
+			);
+		} );
+	}
+}
