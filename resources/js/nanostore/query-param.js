@@ -7,7 +7,7 @@ function queryParam(paramName, fallbackValue = '') {
         initialValue = searchParams.get(paramName);
     }
     const $store = atom(initialValue);
-    let replaceHistory = false;
+    let replaceNext = false;
 
     $store.subscribe((value, oldValue) => {
         updateUrl(paramName, value); // Update URL based on new value
@@ -15,19 +15,21 @@ function queryParam(paramName, fallbackValue = '') {
 
     // Same as set(), but replaces the current history entry instead of adding
     // one, for a value that stands in for one that can't be shown (so Back
-    // doesn't return to the value that was replaced).
+    // doesn't return to the value that was replaced). When called from inside
+    // a nanostores listener, set() is queued and the URL subscriber runs after
+    // this returns, so the choice is left for updateUrl to take, not scoped to
+    // this call.
     $store.replace = (value) => {
-        replaceHistory = true;
-        try {
-            $store.set(value);
-        } finally {
-            replaceHistory = false;
+        if ($store.get() === value) {
+            return;
         }
+        replaceNext = true;
+        $store.set(value);
     }
 
-    function writeHistory(searchParams) {
+    function writeHistory(searchParams, replace) {
         const url = `${window.location.origin}${window.location.pathname}?${searchParams.toString()}`;
-        if (replaceHistory) {
+        if (replace) {
             history.replaceState({}, '', url);
         } else {
             history.pushState({}, '', url);
@@ -37,18 +39,20 @@ function queryParam(paramName, fallbackValue = '') {
     function updateUrl(paramName, paramValue) {
         const searchParams = new URLSearchParams(window.location.search);
         const current = searchParams.get(paramName);
+        const replace = replaceNext;
+        replaceNext = false;
 
         if (!paramValue) {
             if (current !== null) {
                 searchParams.delete(paramName);
-                writeHistory(searchParams);
+                writeHistory(searchParams, replace);
             }
             return;
         }
 
         if (current !== paramValue) {
             searchParams.set(paramName, paramValue);
-            writeHistory(searchParams);
+            writeHistory(searchParams, replace);
         }
     }
 
