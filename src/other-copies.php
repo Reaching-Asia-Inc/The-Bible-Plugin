@@ -98,8 +98,14 @@ if ( ! function_exists( 'bible_plugin_defer_to_loaded_copy' ) ) {
 
 			$ours = get_plugin_data( $main_file, false, false )['Version'] ?? '';
 			$theirs = get_plugin_data( WP_PLUGIN_DIR . '/' . $other, false, false )['Version'] ?? '';
-			if ( $ours === '' || $theirs === '' || version_compare( $theirs, $ours, '>=' ) ) {
-				// Not clearly older: let the admin choose.
+			// A network-activated old copy covers every site, so only switch it off
+			// when this copy is network-activated too and the user runs the network.
+			$other_network = is_multisite() && is_plugin_active_for_network( $other );
+			$can_switch = ! $other_network
+				|| ( is_plugin_active_for_network( $self ) && current_user_can( 'manage_network_plugins' ) );
+
+			if ( ! $can_switch || $ours === '' || $theirs === '' || version_compare( $theirs, $ours, '>=' ) ) {
+				// Not clearly older, or not ours to switch off: let the admin choose.
 				add_action( 'admin_notices', static function () use ( $other ) {
 					printf(
 						'<div class="notice notice-warning"><p>%s</p></div>',
@@ -115,7 +121,7 @@ if ( ! function_exists( 'bible_plugin_defer_to_loaded_copy' ) ) {
 				return;
 			}
 
-			deactivate_plugins( $other, true );
+			deactivate_plugins( $other, true, $other_network );
 
 			add_action( 'admin_notices', static function () use ( $other ) {
 				printf(
