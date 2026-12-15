@@ -61,7 +61,7 @@ class AdvancedController
             return new \WP_Error(
                 'validation_error',
                 __( 'Please check your input.', 'scripture-reader' ),
-                $validation
+                array_merge( (array) $validation, [ 'status' => 400 ] )
             );
         }
 
@@ -79,9 +79,12 @@ class AdvancedController
                 // key raises and returns null, so a bad key would save.
                 $bibles->get( 'bibles/ENGESV', [ 'key' => $key, 'cache' => false ] );
             } catch ( BiblePluginException $e ) {
+                // The key was rejected: a client error, not a server failure
+                // (a WP_Error without a status is sent as HTTP 500).
                 return new \WP_Error(
                     'validation_error',
-                    __( 'Failed to validate key.', 'scripture-reader' )
+                    __( 'Failed to validate key.', 'scripture-reader' ),
+                    [ 'status' => 400 ]
                 );
             }
         }
@@ -95,7 +98,8 @@ class AdvancedController
         if ( $result !== true ) {
             return new \WP_Error(
                 500,
-                __( 'Form could not be submitted.', 'scripture-reader' )
+                __( 'Form could not be submitted.', 'scripture-reader' ),
+                [ 'status' => 500 ]
             );
         }
 
@@ -119,7 +123,8 @@ class AdvancedController
         if ( $keys->has_override() ) {
             return new \WP_Error(
                 'read_only',
-                __( 'Key is managed by an override and cannot be removed here.', 'scripture-reader' )
+                __( 'Key is managed by an override and cannot be removed here.', 'scripture-reader' ),
+                [ 'status' => 403 ]
             );
         }
 
@@ -129,7 +134,8 @@ class AdvancedController
         if ( $result !== true ) {
             return new \WP_Error(
                 500,
-                __( 'Unable to remove key.', 'scripture-reader' )
+                __( 'Unable to remove key.', 'scripture-reader' ),
+                [ 'status' => 500 ]
             );
         }
 

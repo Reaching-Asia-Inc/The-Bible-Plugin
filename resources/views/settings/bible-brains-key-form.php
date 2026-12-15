@@ -60,6 +60,7 @@ $this->layout( 'layouts/settings', compact( 'tab' ) );
                                   name="bible_brains_key"
                                   :value="dirty_bible_brains_key"
                                   :valid="verified"
+                                  @input="dirty_bible_brains_key = $event.target.value"
                                   @change="dirty_bible_brains_key = $event.target.value"
                                   placeholder="<?php esc_attr_e( 'Enter key...', 'scripture-reader' ); ?>"
                     ></sp-textfield>

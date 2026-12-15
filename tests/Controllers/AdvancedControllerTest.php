@@ -46,6 +46,35 @@ class AdvancedControllerTest extends TestCase
 
         // Assert that the error data contains 'bible_brains_key'
         $this->assertArrayHasKey( 'bible_brains_key', $response->get_error_data() );
+
+        // A client error, not WordPress's default 500
+        $this->assertSame( 400, $response->get_error_data()['status'] );
+    }
+
+    /**
+     * @test
+     */
+    public function it_returns_400_when_bible_brains_rejects_the_key()
+    {
+        \Patchwork\redefine( 'CodeZone\Bible\Sources\BibleBrains\BibleBrainsBibles::get', function () {
+            throw new \CodeZone\Bible\Exceptions\BiblePluginException( 'Unauthorized', 401 );
+        } );
+
+        $request = $this->createMock( RequestInterface::class );
+        $request->expects( $this->any() )
+            ->method( 'get' )
+            ->willReturnMap([
+                [ 'bible_brains_key', null, 'not-a-real-key' ],
+            ]);
+
+        $response = ( new AdvancedController() )->submit( $request );
+
+        $this->assertInstanceOf( \WP_Error::class, $response );
+        $this->assertEquals( 'validation_error', $response->get_error_code() );
+        $this->assertSame( 400, $response->get_error_data()['status'] );
+
+        // Sent as a REST response, that's HTTP 400 rather than 500.
+        $this->assertSame( 400, rest_convert_error_to_response( $response )->get_status() );
     }
 
     /**
