@@ -402,6 +402,46 @@ class Extractor
     }
 
     /**
+     * Remove extraction folders (temp_<uniqid>) left in $dir by versions that
+     * didn't clean up after a failed or interrupted upload. Only folders
+     * older than $max_age are removed, so an upload in progress is left
+     * alone, and each goes through discard() with $dir as the base.
+     *
+     * @param string $dir     A folder extract_to() extracts into.
+     * @param int    $max_age Seconds since the folder was last modified.
+     *
+     * @return int How many folders were removed.
+     */
+    public function discard_stale_temp_dirs( string $dir, int $max_age = HOUR_IN_SECONDS ): int
+    {
+        if ( !is_dir( $dir ) ) {
+            return 0;
+        }
+
+        $removed = 0;
+        $cutoff = time() - $max_age;
+        foreach ( (array) scandir( $dir ) as $name ) {
+            // extract_to() names them 'temp_' . uniqid( '', true ).
+            if ( !preg_match( '/^temp_[0-9a-f]{13}([0-9]\.[0-9]{8})?$/', (string) $name ) ) {
+                continue;
+            }
+            $path = rtrim( $dir, '/\\' ) . '/' . $name;
+            if ( !is_dir( $path ) || is_link( $path ) ) {
+                continue;
+            }
+            $modified = filemtime( $path );
+            if ( $modified === false || $modified > $cutoff ) {
+                continue;
+            }
+            if ( $this->discard( $path, $dir ) ) {
+                $removed++;
+            }
+        }
+
+        return $removed;
+    }
+
+    /**
      * Remove a directory this plugin extracted, refusing anything outside the
      * uploads directory (or outside $base, when given) and $base itself.
      *
