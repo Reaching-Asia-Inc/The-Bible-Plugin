@@ -73,13 +73,30 @@ class UploadsExposureTest extends TestCase
         $this->assertFalse( ( new UploadsExposure() )->is_public() );
     }
 
+    /**
+     * Delete a folder and everything in it, dotfiles and subfolders included.
+     */
+    protected function remove_dir( string $dir ): void
+    {
+        if ( ! is_dir( $dir ) ) {
+            return;
+        }
+
+        $items = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator( $dir, \FilesystemIterator::SKIP_DOTS ),
+            \RecursiveIteratorIterator::CHILD_FIRST
+        );
+        foreach ( $items as $item ) {
+            $item->isDir() && ! $item->isLink() ? rmdir( $item->getPathname() ) : unlink( $item->getPathname() );
+        }
+        rmdir( $dir );
+    }
+
     /** @test */
     public function it_checks_again_once_the_first_upload_creates_the_folder()
     {
-        foreach ( (array) glob( $this->dir . '/*' ) as $file ) {
-            @unlink( $file );
-        }
-        @rmdir( $this->dir );
+        $this->remove_dir( $this->dir );
+        $this->assertDirectoryDoesNotExist( $this->dir );
 
         $exposure = new UploadsExposure();
         $this->assertFalse( $exposure->is_public() );
