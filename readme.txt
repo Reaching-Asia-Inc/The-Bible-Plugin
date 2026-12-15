@@ -53,6 +53,14 @@ Options: `reference`, `language`, `bible`, `media` (`text`, `audio` or `video`),
 
 It's strongly recommended. Without a key of your own, the plugin uses a shared pool of keys that every site without its own key counts against, so Scripture may load slowly or stop loading when the pool is busy. You can [request a free key](https://4.dbt.io/api_key/request) and add it under **Bible → The Bible Plugin → Advanced**. Developers can also set one or more keys, separated by commas, with the `BIBLE_PLUGIN_BIBLE_BRAINS_KEYS` constant in `wp-config.php`.
 
+= Are uploaded Bibles protected on nginx? =
+
+Uploaded Paratext Bibles are stored in `wp-content/uploads/bible-plugin/`, with a `.htaccess` file that stops visitors downloading them directly. nginx ignores `.htaccess`, so on an nginx host add this rule to the site's server block (adjust the path if your uploads folder is elsewhere):
+
+`location ^~ /wp-content/uploads/bible-plugin/ { deny all; }`
+
+The Custom Bibles tab checks whether the folder can be downloaded from, and shows the rule for your site when it can.
+
 = Does it work without an internet connection? =
 
 Bible Brain Scripture needs a connection. Paratext Bibles you upload are served from your own site.
