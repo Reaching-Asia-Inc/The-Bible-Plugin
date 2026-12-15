@@ -49,7 +49,46 @@ class Translations
 
     public function init()
     {
+        $request_locale = determine_locale();
+        $locale = $this->resolve_locale();
+
+        // The visitor's browser asks for a language we ship and the site isn't
+        // in it. load_textdomain() sets the translation controller's locale to
+        // the one it's given, and every later load (another plugin, the theme,
+        // just-in-time loading) sets it back to the request's: since WP 6.5
+        // our strings, loaded under the browser's locale, then stop applying.
+        // Load the visitor's file under the request's locale instead.
+        if ( $locale !== $request_locale ) {
+            $file = $this->mo_file( $locale );
+            if ( $file !== null ) {
+                if ( is_textdomain_loaded( 'scripture-reader' ) ) {
+                    unload_textdomain( 'scripture-reader', true );
+                }
+                load_textdomain( 'scripture-reader', $file, $request_locale );
+                return;
+            }
+        }
+
         load_plugin_textdomain( 'scripture-reader', false, basename( dirname( __DIR__, 2 ) ) . '/languages' );
+    }
+
+    /**
+     * The translation file for a locale: a WordPress.org language pack when
+     * installed, otherwise the one bundled with the plugin.
+     *
+     * @param string $locale e.g. "es" or "es_MX".
+     * @return string|null
+     */
+    public function mo_file( string $locale ): ?string
+    {
+        $name = 'scripture-reader-' . $locale . '.mo';
+        foreach ( [ WP_LANG_DIR . '/plugins/' . $name, languages_path( $name ) ] as $file ) {
+            if ( is_readable( $file ) ) {
+                return $file;
+            }
+        }
+
+        return null;
     }
 
     /**
