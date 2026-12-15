@@ -56,11 +56,9 @@ class RestApi
                             return $this->handle_exception( $e );
                         }
 
-                        if ( is_array( $response ) && ( isset( $response['error'] ) || isset( $response['errors'] ) || isset( $response['code'] ) ) ) {
-                            $code = isset( $response['code'] ) ? $response['code'] : 400;
-                            if ( isset( $response['code'] ) ) {
-                                unset( $response['code'] );
-                            }
+                        if ( $this->is_error_response( $response ) ) {
+                            $code = $this->is_status_code( $response['code'] ?? null ) ? $response['code'] : 400;
+                            unset( $response['code'] );
                             wp_send_json_error( $response, $code );
                         }
 
@@ -72,6 +70,38 @@ class RestApi
                 ]
             );
         }
+    }
+
+    /**
+     * Is a controller's return value an error response?
+     *
+     * Controllers signal an error by returning an array with `error` or
+     * `errors`, or with `code` set to an HTTP error status (400-599). A
+     * string `code` is data, not a status: languages, Bibles and books all
+     * carry one (e.g. a language's ISO code), and treating it as a status
+     * sent a found language as {"success":false} with HTTP 200.
+     *
+     * @param mixed $response The controller's return value
+     * @return bool
+     */
+    public function is_error_response( $response ): bool
+    {
+        if ( !is_array( $response ) ) {
+            return false;
+        }
+
+        return isset( $response['error'] )
+            || isset( $response['errors'] )
+            || $this->is_status_code( $response['code'] ?? null );
+    }
+
+    /**
+     * @param mixed $code
+     * @return bool Whether $code is an integer HTTP error status.
+     */
+    private function is_status_code( $code ): bool
+    {
+        return is_int( $code ) && $code >= 400 && $code <= 599;
     }
 
     /**
