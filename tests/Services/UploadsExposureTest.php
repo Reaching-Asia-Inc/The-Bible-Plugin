@@ -72,4 +72,24 @@ class UploadsExposureTest extends TestCase
 
         $this->assertFalse( ( new UploadsExposure() )->is_public() );
     }
+
+    /** @test */
+    public function it_checks_again_once_the_first_upload_creates_the_folder()
+    {
+        foreach ( (array) glob( $this->dir . '/*' ) as $file ) {
+            @unlink( $file );
+        }
+        @rmdir( $this->dir );
+
+        $exposure = new UploadsExposure();
+        $this->assertFalse( $exposure->is_public() );
+        $this->assertFalse( get_transient( UploadsExposure::CACHE_KEY ) );
+
+        wp_mkdir_p( $this->dir );
+        $this->respond_with( function ( $probe ) {
+            return [ 200, $probe ];
+        } );
+
+        $this->assertTrue( $exposure->is_public() );
+    }
 }

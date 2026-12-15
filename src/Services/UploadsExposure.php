@@ -35,10 +35,28 @@ class UploadsExposure
             return $cached === 'yes';
         }
 
+        // Nothing uploaded yet: nothing to expose. Not cached, so the first
+        // upload is checked on the next load instead of after the cache expires.
+        if ( ! is_dir( $this->dir() ) ) {
+            return false;
+        }
+
         $result = $this->check();
         set_transient( self::CACHE_KEY, $result === null ? 'unknown' : ( $result ? 'yes' : 'no' ), $result === null ? self::FAILURE_TTL : self::CACHE_TTL );
 
         return $result === true;
+    }
+
+    /**
+     * The plugin's uploads folder on disk.
+     *
+     * @return string
+     */
+    protected function dir(): string
+    {
+        $uploads = wp_upload_dir( null, false );
+
+        return rtrim( (string) ( $uploads['basedir'] ?? '' ), '/\\' ) . '/' . self::FOLDER;
     }
 
     /**
@@ -87,8 +105,7 @@ class UploadsExposure
             return null;
         }
 
-        $dir = rtrim( $uploads['basedir'], '/\\' ) . '/' . self::FOLDER;
-        // Nothing uploaded yet: nothing to expose.
+        $dir = $this->dir();
         if ( !is_dir( $dir ) ) {
             return false;
         }
