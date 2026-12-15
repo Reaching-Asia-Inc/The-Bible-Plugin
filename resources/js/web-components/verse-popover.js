@@ -3,6 +3,7 @@ import {html, nothing} from "lit";
 import {TBPElement} from "./base.js";
 import {apiUrl, reference_from_content} from "../helpers.js";
 import {sanitizeVerse} from "../sanitize-verse.js";
+import {decodeEntities} from "../decode-entities.js";
 import {$selectedLanguage, $selectedBible, $availableLanguages} from "../stores/settings.js";
 import {css} from "@spectrum-web-components/base";
 import {trackEvent} from "../analytics.js";
@@ -232,7 +233,8 @@ export class VersePopover extends TBPElement {
       verseCache.set(cacheKey, this.content);
     } catch (e) {
       console.error('TBP Popover Error:', e);
-      this.error = e.message;
+      // Server messages are HTML-escaped; Lit renders this as text, so decode once.
+      this.error = decodeEntities(e.message);
     } finally {
       this.loading = false;
     }

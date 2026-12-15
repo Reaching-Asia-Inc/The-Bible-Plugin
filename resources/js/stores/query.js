@@ -10,6 +10,7 @@ import {$language, $languageId, $languageIso} from "./language.js";
 import {$selectedLanguage, $selectedBible} from "./settings.js";
 import {$error} from "./error.js";
 import {apiUrl} from "../helpers.js";
+import {decodeEntities} from "../decode-entities.js";
 
 let endpoint = apiUrl('scripture')
 if (!endpoint.includes('?')) {
@@ -28,12 +29,12 @@ $query.listen((response) => {
     }
 
     if (error) {
-        $error.set(error.message)
+        $error.set(decodeEntities(error.message))
         return;
     }
 
     if (data.error) {
-        $error.set(data.error)
+        $error.set(decodeEntities(data.error))
         return;
     }
 
