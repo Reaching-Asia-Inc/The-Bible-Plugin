@@ -44,6 +44,14 @@ export class Header extends withStores(TBPElement, [$query, $bookName, $chapter,
         ];
     }
 
+    /**
+     * "John 1", or only what is known so far (never "undefined 1").
+     * @returns {string}
+     */
+    get passageLabel() {
+        return [$bookName.get(), $bookName.get() ? $chapter.get() : null].filter(Boolean).join(" ");
+    }
+
     render() {
         const {loading} = $query.get();
         const isFullScreen = $fullScreen.get();
@@ -51,13 +59,13 @@ export class Header extends withStores(TBPElement, [$query, $bookName, $chapter,
         return html`
 
             <sp-top-nav size="m" style="${isFullScreen ? '--tbp-header-item-max-width: none' : ''}">
-                <sp-top-nav-item size="m" title="${$bookName.get() + " " + $chapter.get()}">
+                <sp-top-nav-item size="m" title="${this.passageLabel}">
                     ${loading ? html`
                         <sp-progress-circle
                                 size="s"
                                 label="Loading bible..."
                                 indeterminate
-                        ></sp-progress-circle>` : $bookName.get() + " " + $chapter.get()}
+                        ></sp-progress-circle>` : this.passageLabel}
                 </sp-top-nav-item>
                 ${this.renderMessage()}
                 <div style="margin-inline-start: auto; display: flex; align-items: center;">

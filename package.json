@@ -18,6 +18,7 @@
     "test:code-security": "node --test scripts/security-scan/*.test.mjs",
     "accessibility:scan": "node scripts/a11y-scan/scan.mjs",
     "test:accessibility": "node --test scripts/a11y-scan/*.test.mjs",
+    "test:js": "node --test resources/js/*.test.mjs",
     "test:scan-tools": "node --test scripts/security-scan/*.test.mjs scripts/a11y-scan/*.test.mjs"
   },
   "author": "",
