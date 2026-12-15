@@ -25,6 +25,21 @@ class ScriptureTest extends TestCase {
 	}
 
 	/**
+	 * A fresh install has no saved languages: the config's default language
+	 * (English, ESV) must still show scripture without any setup.
+	 *
+	 * @test
+	 */
+	public function it_shows_scripture_on_a_fresh_install() {
+		delete_option( 'bible_plugin_languages' );
+
+		$result = container()->get( Scripture::class )->by_reference( "John 3:16" );
+
+		$this->assertEquals( 'ENGESV', $result['bible']['abbr'] ?? null );
+		$this->assertEquals( 1, count( $result['media']['text']['content'] ) );
+	}
+
+	/**
 	 * @test
 	 */
 	public function it_can_query_by_language() {

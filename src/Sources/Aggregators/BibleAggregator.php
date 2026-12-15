@@ -12,6 +12,9 @@ use CodeZone\Bible\Sources\BibleBrains\Normalizers\BibleBrainsBibleNormalizer;
 use CodeZone\Bible\Sources\Normalizer;
 use CodeZone\Bible\Sources\Paratext\Normalizers\ParatextBibleNormalizer;
 use CodeZone\Bible\Sources\Paratext\ParatextBibles;
+use CodeZone\Bible\Settings\LanguagesSetting;
+use function CodeZone\Bible\config;
+use function CodeZone\Bible\container;
 
 /**
  * Class BibleAggregator
@@ -125,6 +128,11 @@ class BibleAggregator extends Aggregator
      */
     public function language_default( $language_id ): ?array {
         $language_id = $this->resolve_language_id( $language_id );
+        // Bible Brains finds a language's Bibles by ISO code only: a numeric
+        // id (6414 for English) returns none, and it can't look the id up.
+        if ( is_numeric( $language_id ) ) {
+            $language_id = $this->iso_for_language_id( $language_id ) ?? $language_id;
+        }
         $bb_bible = $this->bb_bibles->language_default( $language_id );
         $language_code = null;
         if ( $bb_bible && is_numeric( $language_id ) ) {
@@ -136,6 +144,30 @@ class BibleAggregator extends Aggregator
     }
 
     /**
+     * The ISO code for a numeric language id, from the languages the plugin
+     * knows: the saved languages, then the default language in the config.
+     *
+     * @param int|string $language_id
+     * @return string|null
+     */
+    private function iso_for_language_id( $language_id ): ?string {
+        $languages = container()->get( LanguagesSetting::class )->all() ?? [];
+        $languages[] = config( 'options.defaults.language' );
+
+        foreach ( $languages as $language ) {
+            if ( !is_array( $language ) || !isset( $language['id'] ) || (string) $language['id'] !== (string) $language_id ) {
+                continue;
+            }
+            $code = $language['code'] ?? null;
+            if ( is_string( $code ) && $code !== '' && !is_numeric( $code ) ) {
+                return $code;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Resolves a language identifier (ID, code, or name) to a numeric ID or ISO code.
      *
      * @param int|string $language_id The language identifier to resolve.
@@ -143,7 +175,7 @@ class BibleAggregator extends Aggregator
      */
     private function resolve_language_id( $language_id ) {
         if ( !is_numeric( $language_id ) && strlen( $language_id ) > 3 ) {
-            $languages = $this->language_aggregator->search( $language_id );
+            $languages = container()->get( LanguageAggregator::class )->search( $language_id );
             if ( !empty( $languages ) ) {
                 $found = null;
                 foreach ( $languages as $lang ) {

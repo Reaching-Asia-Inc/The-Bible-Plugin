@@ -225,10 +225,14 @@ class Scripture {
      */
     private function resolve_bible( array $parameters, array $language ): ?array
     {
-        // Prefer explicit bible parameter; otherwise use the language's default_bible if available
+        // Prefer explicit bible parameter; otherwise the language's default_bible,
+        // or else the first Bible configured for the language.
         $requested_bible = $parameters['bible'] ?? null;
         if ( !$requested_bible && !empty( $language['default_bible'] ) ) {
             $requested_bible = $language['default_bible'];
+        }
+        if ( !$requested_bible ) {
+            $requested_bible = $this->first_bible( $language );
         }
 
         $bible = $requested_bible
@@ -236,13 +240,37 @@ class Scripture {
             : null;
 
         if ( !$bible ) {
+            // Bible Brains looks a language's Bibles up by ISO code: the
+            // numeric id (6414 for English) finds none.
             $bible = $this->bibles->find_or_default( [
                 'code' => $requested_bible,
-                'language_id' => $language['id'] ?? null
+                'language_id' => $language['code'] ?? $language['id'] ?? null
             ] );
         }
 
         return $bible;
+    }
+
+    /**
+     * The first Bible configured for a language (bibles may be stored as an
+     * array or a comma-separated string), or null.
+     *
+     * @param array $language
+     * @return string|null
+     */
+    private function first_bible( array $language ): ?string
+    {
+        $bibles = $language['bibles'] ?? [];
+        if ( is_string( $bibles ) ) {
+            $bibles = explode( ',', $bibles );
+        }
+        foreach ( (array) $bibles as $bible ) {
+            if ( is_string( $bible ) && trim( $bible ) !== '' ) {
+                return trim( $bible );
+            }
+        }
+
+        return null;
     }
 
     /**
