@@ -43,4 +43,21 @@ class BrowserLanguageTranslationsTest extends TestCase
 
         unload_textdomain( 'bible-plugin-test-other' );
     }
+
+    /** @test */
+    public function it_ignores_the_browser_when_no_shipped_language_matches()
+    {
+        $translations = container()->get( Translations::class );
+
+        // The site-locale fallback must not be mistaken for a browser pick,
+        // or init() would override a user's own profile language with it.
+        unset( $_SERVER['HTTP_ACCEPT_LANGUAGE'] );
+        $this->assertNull( $translations->browser_locale() );
+
+        $_SERVER['HTTP_ACCEPT_LANGUAGE'] = 'de';
+        $this->assertNull( $translations->browser_locale() );
+
+        $_SERVER['HTTP_ACCEPT_LANGUAGE'] = 'es';
+        $this->assertNotNull( $translations->browser_locale() );
+    }
 }

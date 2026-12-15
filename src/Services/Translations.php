@@ -50,7 +50,7 @@ class Translations
     public function init()
     {
         $request_locale = determine_locale();
-        $locale = $this->resolve_locale();
+        $locale = $this->browser_locale();
 
         // The visitor's browser asks for a language we ship and the site isn't
         // in it. load_textdomain() sets the translation controller's locale to
@@ -58,7 +58,9 @@ class Translations
         // just-in-time loading) sets it back to the request's: since WP 6.5
         // our strings, loaded under the browser's locale, then stop applying.
         // Load the visitor's file under the request's locale instead.
-        if ( $locale !== $request_locale ) {
+        // Only when the browser actually picked a shipped language: the site
+        // locale fallback must not override a user's own profile language.
+        if ( $locale !== null && $locale !== $request_locale ) {
             $file = $this->mo_file( $locale );
             if ( $file !== null ) {
                 if ( is_textdomain_loaded( 'scripture-reader' ) ) {
@@ -171,18 +173,17 @@ class Translations
     }
 
     /**
-     * Resolves the locale based on the browser language and supported languages.
-     * If the browser language is supported, the converted language will be used.
-     * Otherwise, the site's locale will be used.
+     * The locale of the first browser language the plugin ships translations for.
      *
-     * @return string The resolved locale.
+     * @return string|null The converted locale, or null when the browser sent
+     *                     no language or none of them is supported.
      */
-    public function resolve_locale()
+    public function browser_locale(): ?string
     {
         $browser_languages = $this->browser_languages();
 
-        if ( !$browser_languages || !count( $browser_languages ) ) {
-            return get_locale();
+        if ( !$browser_languages ) {
+            return null;
         }
 
         $supported_languages = $this->languages();
@@ -197,8 +198,19 @@ class Translations
             }
         }
 
-        // If browser language isn't set or isn't supported in plugin, use the site's locale
-        return get_locale();
+        return null;
+    }
+
+    /**
+     * Resolves the locale based on the browser language and supported languages.
+     * If the browser language is supported, the converted language will be used.
+     * Otherwise, the site's locale will be used.
+     *
+     * @return string The resolved locale.
+     */
+    public function resolve_locale()
+    {
+        return $this->browser_locale() ?? get_locale();
     }
 
 
