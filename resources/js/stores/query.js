@@ -33,7 +33,8 @@ $query.listen((response) => {
         // as for a reference the reader can't parse.
         const fallback = fallbackReference(error, $reference.get(), DEFAULT_REFERENCE)
         if (fallback) {
-            $reference.set(fallback)
+            // Replace the failed entry, so Back doesn't return to it and retry.
+            $reference.replace(fallback)
             return;
         }
         $error.set(errorMessage(error, __('Something went wrong. Please try again.')))
@@ -44,6 +45,9 @@ $query.listen((response) => {
         $error.set(data.error)
         return;
     }
+
+    // A request succeeded: drop any error from an earlier one.
+    $error.set('')
 
     $bible.set(data.bible ?? {});
     $bibleAbbr.set(data.bible.abbr ?? '');
