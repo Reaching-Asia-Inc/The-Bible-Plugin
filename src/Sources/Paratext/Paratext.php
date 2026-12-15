@@ -2,6 +2,10 @@
 
 namespace CodeZone\Bible\Sources\Paratext;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use CodeZone\Bible\Exceptions\BiblePluginException;
 use CodeZone\Bible\Services\Books;
 use CodeZone\Bible\Services\Extractor;
@@ -578,16 +582,18 @@ class Paratext
      */
     private function parse( string $file_path, bool $header_only = false ): ?array
     {
-        $cache_key = namespace_string( md5( $file_path . ( $header_only ? '_header' : '_full' ) ) );
+        if ( !file_exists( $file_path ) ) {
+            return null;
+        }
+
+        // The file's mtime is part of the key so a Bible that is deleted and
+        // re-uploaded to the same folder isn't served from the old cache.
+        $cache_key = namespace_string( md5( $file_path . '|' . (int) filemtime( $file_path ) . ( $header_only ? '_header' : '_full' ) ) );
 
         // Try transient first
         $book = get_transient( $cache_key );
         if ( $book !== false ) {
             return $book;
-        }
-
-        if ( !file_exists( $file_path ) ) {
-            return null;
         }
 
         $content = file_get_contents( $file_path );

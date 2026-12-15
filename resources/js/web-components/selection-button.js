@@ -87,7 +87,7 @@ export class SelectionButton extends withStores(TBPElement, [$selection, $select
       <sp-overlay trigger="trigger@click"
                   class="selection_modal"
                   type="modal"
-      ">
+      >
       <sp-dialog-wrapper headline="${__('Share')}"
                          size="l"
                          dismissable

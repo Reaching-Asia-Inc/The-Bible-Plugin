@@ -46,11 +46,19 @@ function bible_plugin_uninstall_site() {
 		return;
 	}
 
+	// Reuse the filesystem delete_plugins() already connected (it may hold
+	// FTP/SSH credentials). Calling WP_Filesystem() again would replace that
+	// global with an unconnected object, so WordPress then fails to delete
+	// the plugin's own files. Without a connected one, only use direct access.
+	global $wp_filesystem;
 	require_once ABSPATH . 'wp-admin/includes/file.php';
-	if ( WP_Filesystem() ) {
-		global $wp_filesystem;
-		$wp_filesystem->delete( $dir, true );
+	if ( ! ( $wp_filesystem instanceof WP_Filesystem_Base ) || ( is_wp_error( $wp_filesystem->errors ) && $wp_filesystem->errors->has_errors() ) ) {
+		if ( get_filesystem_method() !== 'direct' || ! WP_Filesystem() ) {
+			return;
+		}
 	}
+
+	$wp_filesystem->delete( $dir, true );
 }
 
 if ( is_multisite() ) {

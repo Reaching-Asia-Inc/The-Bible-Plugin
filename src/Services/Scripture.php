@@ -257,7 +257,8 @@ class Scripture {
     {
         if ( !$bible || empty( $bible['books'] ) ) {
             throw new BiblePluginException(
-                esc_html__( 'Bible version not found or contains no books.', 'scripture-reader' )
+                esc_html__( 'Bible version not found or contains no books.', 'scripture-reader' ),
+                (int) BiblePluginException::BIBLE_NOT_FOUND
             );
         }
 
@@ -271,7 +272,8 @@ class Scripture {
             $bible_name = $bible['name'] ?? $bible['abbr'] ?? 'unknown bible';
             $book_name = $parameters['book'] ?? 'unknown book';
             throw new BiblePluginException(
-                esc_attr( "Bible, {$bible_name}, does not contain {$book_name}." )
+                esc_attr( "Bible, {$bible_name}, does not contain {$book_name}." ),
+                (int) BiblePluginException::BOOK_NOT_IN_BIBLE
             );
         }
 

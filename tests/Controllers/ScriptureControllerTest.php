@@ -111,7 +111,11 @@ class ScriptureControllerTest extends TestCase
         // Assert that the response contains error information
         $this->assertArrayHasKey( 'code', $response );
         $this->assertArrayHasKey( 'error', $response );
-        $this->assertEquals( 500, $response['code'] );
+        // A book the Bible doesn't have is reported as such, with a code the
+        // verse popover uses to fall back to the default Bible.
+        $this->assertEquals( 404, $response['code'] );
+        $this->assertEquals( 'book_not_in_bible', $response['error_code'] );
+        $this->assertStringContainsString( 'does not contain', $response['error'] );
     }
 
     /**

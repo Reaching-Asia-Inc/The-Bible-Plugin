@@ -2,6 +2,10 @@
 
 namespace CodeZone\Bible\Controllers\Settings;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use CodeZone\Bible\Exceptions\BiblePluginException;
 use CodeZone\Bible\Requests\RequestInterface as Request;
 use CodeZone\Bible\Services\BibleBrainsKeys;
@@ -71,7 +75,9 @@ class AdvancedController
             $key = $keys->has_override() ? $keys->get_override()[0] : $bible_brains_key;
 
             try {
-                $bibles->find( 'ENGESV', [ 'key' => $key, 'cache' => false ] );
+                // get(), not find(): find() swallows the exception a rejected
+                // key raises and returns null, so a bad key would save.
+                $bibles->get( 'bibles/ENGESV', [ 'key' => $key, 'cache' => false ] );
             } catch ( BiblePluginException $e ) {
                 return new \WP_Error(
                     'validation_error',

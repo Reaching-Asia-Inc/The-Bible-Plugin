@@ -2,6 +2,10 @@
 
 namespace CodeZone\Bible\Providers;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use CodeZone\Bible\League\Container\ServiceProvider\AbstractServiceProvider;
 use CodeZone\Bible\League\Container\ServiceProvider\BootableServiceProviderInterface;
 use CodeZone\Bible\Services\Extractor;
@@ -82,8 +86,20 @@ class ParatextProvider extends AbstractServiceProvider implements BootableServic
 
         // The .htaccess applies to every folder below it, so the plugin's
         // root uploads folder and the Bibles folder are enough.
-        $extractor->protect_directory( $root );
-        $extractor->protect_directory( $extractor->scope_directory( (string) config( 'services.paratext.uploads_path' ) ) );
+        $bibles = $extractor->scope_directory( (string) config( 'services.paratext.uploads_path' ) );
+
+        // Nothing uploaded yet: new uploads are protected as they are
+        // extracted. Otherwise retry on a later request until both deny files
+        // could be written.
+        if ( is_dir( $root ) ) {
+            $ok = $extractor->protect_directory( $root );
+            if ( is_dir( $bibles ) ) {
+                $ok = $extractor->protect_directory( $bibles ) && $ok;
+            }
+            if ( ! $ok ) {
+                return;
+            }
+        }
 
         update_option( self::STORAGE_VERSION_OPTION, self::STORAGE_VERSION, false );
     }

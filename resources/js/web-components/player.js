@@ -119,8 +119,11 @@ export class Scripture extends TBPElement {
         if (!this.el) {
             return
         }
+        // The sprite is inlined in render(); don't let Plyr fetch it (or a
+        // blank video) from cdn.plyr.io, which would expose visitors' IPs.
         this.plyr = new Plyr(
-            this.el
+            this.el,
+            { loadSprite: false, blankVideo: '' }
         )
 
         this.plyr.on('play', () => {

@@ -47,7 +47,15 @@ class BibleController {
             ];
         }
 
-        return $bibles->find( $request->get( 'id' ) );
+        $bible = $bibles->find( $request->get( 'id' ) );
+        if ( $bible === null ) {
+            return [
+                'code' => 404,
+                'error' => __( 'Bible not found.', 'scripture-reader' ),
+            ];
+        }
+
+        return $bible;
     }
 
 

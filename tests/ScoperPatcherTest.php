@@ -55,4 +55,19 @@ class ScoperPatcherTest extends TestCase
             $this->assertSame( $code, $this->patch( $code ) );
         }
     }
+
+    /** @test */
+    public function it_stops_options_get_from_double_prefixing_the_default()
+    {
+        require_once dirname( __DIR__ ) . '/scoper.custom.php';
+        $config = customize_php_scoper_config( [] );
+        $this->assertContains( 'bible_plugin_options_double_prefix_patcher', $config['patchers'] );
+
+        $code = "        if (\$required && !\$result) {\n            \$this->set(\$key, \$default);\n            return \$default;\n        }";
+        $patched = bible_plugin_options_double_prefix_patcher( '/vendor/codezone/wp-support/src/Options/Options.php', 'CodeZone\\Bible', $code );
+        $this->assertStringContainsString( '$this->set($key, $default, \\false);', $patched );
+
+        // Other files are left alone.
+        $this->assertSame( $code, bible_plugin_options_double_prefix_patcher( '/vendor/x/Options.php', 'CodeZone\\Bible', $code ) );
+    }
 }

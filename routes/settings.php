@@ -25,7 +25,7 @@ return [
     'general'        => [ BibleFormController::class, 'show' ],
     'advanced'       => [ AdvancedController::class, 'show' ],
     'support'        => [ SupportController::class, 'show' ],
-    'bible_brains_key' => [ BibleFormController::class, 'add_key' ],
+    'bible_brains_key' => [ AdvancedController::class, 'show' ],
     'bible'          => [ BibleFormController::class, 'show' ],
     'customization'  => [ CustomizationFormController::class, 'show' ],
     'local_bibles'        => [ LocalBiblesController::class, 'show' ],

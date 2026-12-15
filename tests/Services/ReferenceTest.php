@@ -99,13 +99,41 @@ class ReferenceTest extends TestCase {
 	 * @test
 	 */
 	public function it_validates_references() {
-		foreach ( [ 'John', 'John 1', '1 John 3:16', 'Romans 8:28-30', 'Psalm 23', 'Jn. 3:16', 'Génesis 1', '约翰福音 3:16', '5. Mose 6:4', '1. Mose 1:1', '5 Mosebok 6:4', "Cantique d'Anne", 'Song-of Songs 2' ] as $valid ) {
+		foreach ( [ 'John', 'John 1', '1 John 3:16', 'Romans 8:28-30', 'Psalm 23', 'Jn. 3:16', 'Génesis 1', '约翰福音 3:16', '5. Mose 6:4', '1. Mose 1:1', '5 Mosebok 6:4', "Cantique d'Anne", 'Song-of Songs 2', 'John&nbsp;3:16', "John\u{00A0}3:16", "اول\u{200C}قرنتیان 1" ] as $valid ) {
 			$this->assertTrue( References::is_valid( $valid ), $valid );
 		}
 
 		foreach ( [ '', 'x" onfocus="alert(1)" autofocus="', 'John 1<script>', 'John 1&amp;', "John 1'", null, [ 'John' ] ] as $invalid ) {
 			$this->assertFalse( References::is_valid( $invalid ), var_export( $invalid, true ) );
 		}
+	}
+
+	/**
+	 * @test
+	 */
+	public function it_cleans_entities_and_non_breaking_spaces() {
+		$this->assertSame( 'John 3:16', References::clean( ' John&nbsp;3:16 ' ) );
+		$this->assertSame( 'John 3:16', References::clean( "John\u{00A0}3:16" ) );
+	}
+
+	/**
+	 * @test
+	 */
+	public function it_parses_a_reference_with_an_encoded_non_breaking_space() {
+		$reference = References::parse_string( 'John&nbsp;3:16' );
+		$this->assertEquals( 'JHN', $reference['book'] );
+		$this->assertEquals( 3, $reference['chapter'] );
+		$this->assertEquals( 16, $reference['verse_start'] );
+	}
+
+	/**
+	 * @test
+	 */
+	public function it_maps_philemon_to_its_book_code() {
+		$books = new \CodeZone\Bible\Services\Books();
+		$this->assertSame( 'PHM', $books->to_code( 'Philemon' ) );
+		$this->assertSame( 'PHM', $books->to_code( 'PHI' ) );
+		$this->assertSame( 'PHM', $books->to_code( 'PHM' ) );
 	}
 
 	/**

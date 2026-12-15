@@ -154,10 +154,8 @@ class Assets {
 
 		$flags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
 
-		wp_add_inline_script(
-			$handle,
-			sprintf(
-				'(function(name, data){
+		$script = sprintf(
+            '(function(name, data){
   function fire() {
     try {
       if (typeof window.gtag === "function") {
@@ -179,9 +177,17 @@ class Assets {
     fire();
   }
 })(%s, %s);',
-				wp_json_encode( $event, $flags ),
-				wp_json_encode( $data, $flags )
-			)
-		);
+            wp_json_encode( $event, $flags ),
+            wp_json_encode( $data, $flags )
+        );
+
+		// Themes and plugins can run the_content / do_shortcode more than once
+		// per request (excerpts, SEO descriptions); count each shortcode once.
+		$queued = wp_scripts()->get_data( $handle, 'after' );
+		if ( is_array( $queued ) && in_array( $script, $queued, true ) ) {
+			return;
+		}
+
+		wp_add_inline_script( $handle, $script );
 	}
 }
