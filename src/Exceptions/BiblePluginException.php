@@ -20,6 +20,8 @@ class BiblePluginException extends \Exception {
      */
     const BIBLE_NOT_FOUND = 4040;
     const BOOK_NOT_IN_BIBLE = 4041;
+    // No Bible Brains key is available (e.g. the shared key list can't be reached).
+    const SERVICE_UNAVAILABLE = 5030;
 
     /**
      * Constructs a new exception instance.

@@ -70,6 +70,11 @@ class BibleBrainsKeysFailingNotice
      */
     public function render(): void
     {
+        if ( current_user_can( 'manage_options' ) && ! $this->keys()->has_any_key() ) {
+            $this->render_no_keys();
+            return;
+        }
+
         if ( ! $this->should_show() ) {
             return;
         }
@@ -90,6 +95,33 @@ class BibleBrainsKeysFailingNotice
             <p>
                 <a class="button button-primary" href="<?php echo esc_url( $settings_url ); ?>"><?php esc_html_e( 'Check your API key', 'scripture-reader' ); ?></a>
                 <a href="<?php echo esc_url( $dismiss_url ); ?>" style="margin-left: 8px;"><?php esc_html_e( 'Dismiss', 'scripture-reader' ); ?></a>
+            </p>
+        </div>
+        <?php
+    }
+
+    /**
+     * Output the notice for a site with no key at all: no key of its own and
+     * an empty shared list (it couldn't be fetched, or it has no keys).
+     * Scripture can't load at all, so it isn't dismissible.
+     *
+     * @return void
+     */
+    public function render_no_keys(): void
+    {
+        $settings_url = admin_url( 'admin.php?page=bible-plugin&tab=advanced' );
+        $message = $this->keys()->remote_unreachable()
+            ? __( 'Couldn\'t reach the shared key list at thebibleplugin.com, and your site has no Bible Brains key of its own, so Scripture can\'t load. Add your own free key: it keeps your site working whatever happens to the shared list.', 'scripture-reader' )
+            : __( 'There are no shared Bible Brains keys available, and your site has no key of its own, so Scripture can\'t load. Add your own free key.', 'scripture-reader' );
+        ?>
+        <div class="notice notice-error">
+            <p>
+                <strong><?php esc_html_e( 'The Bible Plugin: Scripture can\'t load right now', 'scripture-reader' ); ?></strong>
+            </p>
+            <p><?php echo esc_html( $message ); ?></p>
+            <p>
+                <a class="button button-primary" href="<?php echo esc_url( BibleBrainsKeyNotice::REQUEST_URL ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Request a free key', 'scripture-reader' ); ?></a>
+                <a class="button" href="<?php echo esc_url( $settings_url ); ?>"><?php esc_html_e( 'Add your key', 'scripture-reader' ); ?></a>
             </p>
         </div>
         <?php

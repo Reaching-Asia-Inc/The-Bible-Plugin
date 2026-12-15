@@ -147,7 +147,7 @@ class Scripture {
                 }
 			} catch ( BiblePluginException $e ) {
 				// A missing Bible or book is the author's to fix, so say which.
-				$error = in_array( $e->getCode(), [ BiblePluginException::BIBLE_NOT_FOUND, BiblePluginException::BOOK_NOT_IN_BIBLE ], true )
+				$error = in_array( $e->getCode(), [ BiblePluginException::BIBLE_NOT_FOUND, BiblePluginException::BOOK_NOT_IN_BIBLE, BiblePluginException::SERVICE_UNAVAILABLE ], true )
 					? $e->getMessage()
 					: public_error_message( $e, 'tbp-scripture shortcode' );
 			} catch ( \Exception $e ) {

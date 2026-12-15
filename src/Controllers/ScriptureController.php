@@ -80,6 +80,13 @@ class ScriptureController
             // A Bible that is missing, or lacks the requested book, is the
             // reader's to know about: the verse popover falls back to the
             // default Bible on 'book_not_in_bible'.
+            if ( $e->getCode() === BiblePluginException::SERVICE_UNAVAILABLE ) {
+                return [
+                    'code' => 503,
+                    'error' => $e->getMessage(),
+                    'error_code' => 'service_unavailable',
+                ];
+            }
             if ( $e->getCode() === BiblePluginException::BOOK_NOT_IN_BIBLE || $e->getCode() === BiblePluginException::BIBLE_NOT_FOUND ) {
                 return [
                     'code' => 404,

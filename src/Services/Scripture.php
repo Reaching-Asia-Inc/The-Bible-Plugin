@@ -13,6 +13,7 @@ use CodeZone\Bible\Resources\Bible;
 use CodeZone\Bible\Resources\Book;
 use CodeZone\Bible\Resources\Language;
 use CodeZone\Bible\Settings\LanguagesSetting;
+use function CodeZone\Bible\container;
 
 ;
 
@@ -256,6 +257,14 @@ class Scripture {
     private function resolve_book( array $parameters, ?array $bible ): array
     {
         if ( !$bible || empty( $bible['books'] ) ) {
+            // Without any Bible Brains key every lookup fails: that's an
+            // outage, not a missing Bible.
+            if ( !container()->get( BibleBrainsKeys::class )->has_any_key() ) {
+                throw new BiblePluginException(
+                    esc_html__( 'The Bible service is temporarily unavailable. Please try again later.', 'scripture-reader' ),
+                    (int) BiblePluginException::SERVICE_UNAVAILABLE
+                );
+            }
             throw new BiblePluginException(
                 esc_html__( 'Bible version not found or contains no books.', 'scripture-reader' ),
                 (int) BiblePluginException::BIBLE_NOT_FOUND
