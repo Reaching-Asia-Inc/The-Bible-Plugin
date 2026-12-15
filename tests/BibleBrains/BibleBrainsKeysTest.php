@@ -136,7 +136,7 @@ class BibleBrainsKeysTest extends TestCase
     /**
      * @test
      */
-    public function it_has_no_shared_keys_when_the_fetch_fails_and_retries_within_the_hour()
+    public function it_has_no_shared_keys_when_the_fetch_fails_and_retries_within_five_minutes()
     {
         $this->client->method( 'get' )->willThrowException(
             new ConnectException( 'down', new Request( 'GET', BibleBrainsKeys::REMOTE_URL ) )
@@ -147,7 +147,7 @@ class BibleBrainsKeysTest extends TestCase
         $this->assertEquals( [], $keys->all() );
         $this->assertNull( $keys->random() );
         $this->assertEquals( BibleBrainsKeys::EMPTY_REMOTE, $this->cache->store[ BibleBrainsKeys::REMOTE_CACHE_KEY ] );
-        $this->assertEquals( HOUR_IN_SECONDS, $this->cache->ttls[ BibleBrainsKeys::REMOTE_CACHE_KEY ] );
+        $this->assertEquals( BibleBrainsKeys::REMOTE_FIRST_FAILURE_TTL, $this->cache->ttls[ BibleBrainsKeys::REMOTE_CACHE_KEY ] );
     }
 
     /**
