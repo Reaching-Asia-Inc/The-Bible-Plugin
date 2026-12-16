@@ -217,15 +217,7 @@ export class OverlayPicker extends LitElement {
         if (!this.searchFetch || !this.optionsUrl || !e.target.value) {
             return;
         }
-        try {
-            const result = await this.fetchOptions(e.target.value)
-            const options = await result.json()
-            if (options) {
-                this.options = options
-            }
-        } catch (error) {
-            console.error(error)
-        }
+        await this.loadOptions(e.target.value)
     }
 
     removeValue(value) {
@@ -239,16 +231,39 @@ export class OverlayPicker extends LitElement {
      * @return {void}
      */
     async refreshOptions() {
+        await this.loadOptions()
+    }
+
+    /**
+     * Fetches the options for a search term and shows them.
+     *
+     * Each fetch aborts the one before it (see fetchOptions). An aborted
+     * fetch rejects with its abort reason, which isn't a failure: it's
+     * ignored silently, and only real errors are logged.
+     *
+     * @async
+     * @param {string} searchTerm
+     * @return {void}
+     */
+    async loadOptions(searchTerm = '') {
+        const request = this.fetchOptions(searchTerm)
+        if (!request) {
+            return
+        }
+        const {signal} = this.abortController
+
         try {
-            const result = await this.fetchOptions()
+            const result = await request
             const options = await result.json()
-            if (options) {
+            if (options && !signal.aborted) {
                 this.options = options
             }
         } catch (error) {
+            if (signal.aborted) {
+                return
+            }
             console.error(error)
         }
-
     }
 
     /**
