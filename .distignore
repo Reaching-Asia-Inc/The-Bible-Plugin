@@ -23,6 +23,7 @@
 
 # Tests, test config and fixtures, including inside vendor-scoped
 tests/
+*.test.mjs
 /.phpunit.cache
 /.phpunit.result.cache
 phpunit.xml
