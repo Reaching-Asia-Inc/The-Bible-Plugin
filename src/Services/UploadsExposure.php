@@ -122,7 +122,7 @@ class UploadsExposure
         $response = wp_remote_get( rtrim( $uploads['baseurl'], '/' ) . '/' . self::FOLDER . '/' . self::PROBE_FILE, [
             'timeout'     => 3,
             'redirection' => 0,
-            'sslverify'   => apply_filters( 'https_local_ssl_verify', false ),
+            'sslverify'   => apply_filters( 'https_local_ssl_verify', false ), // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress core's filter for loopback requests.
         ] );
         if ( is_wp_error( $response ) ) {
             return null;
