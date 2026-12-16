@@ -102,7 +102,7 @@ export class ShareButton extends withStores(TBPElement, [$canShare, $selectionCo
         ?quiet="${!this.displayCount}"
         ?selected="${this.displayCount}"
         icon-only="${!this.displayCount}"
-        label="${this.displayCount ? __("Selected") : ""}"
+        label="${this.displayCount ? __("Selected") : __("Share")}"
         @click=${() => this.handleShareClick()}
         id="trigger"
       >

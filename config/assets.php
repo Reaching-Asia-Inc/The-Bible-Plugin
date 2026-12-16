@@ -44,6 +44,9 @@ $config->merge( [
                    'Text'                                                                         => _x( 'Text', 'reader', 'scripture-reader' ),
                    'Selected'                                                                     => _x( 'Selected', 'reader', 'scripture-reader' ),
                    'Share'                                                                        => _x( 'Share', 'reader', 'scripture-reader' ),
+                   'Previous chapter'                                                             => _x( 'Previous chapter', 'reader', 'scripture-reader' ),
+                   'Next chapter'                                                                 => _x( 'Next chapter', 'reader', 'scripture-reader' ),
+                   'Full screen'                                                                  => _x( 'Full screen', 'reader', 'scripture-reader' ),
 
                    //Admin
                    'Note that some bible versions do not support all media types.'                => __( 'Note that some bible versions do not support all media types.', 'scripture-reader' ),

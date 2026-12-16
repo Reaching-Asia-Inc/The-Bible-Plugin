@@ -3,6 +3,7 @@ import {customElement, property} from "lit/decorators.js";
 import {TBPElement} from "./base.js";
 import {withStores} from "@nanostores/lit";
 import {$fullScreen} from "../stores/full-screen.js";
+import {__} from "../helpers.js";
 
 @customElement('tbp-footer')
 export class Footer extends withStores(TBPElement, [$fullScreen]) {
@@ -30,7 +31,7 @@ export class Footer extends withStores(TBPElement, [$fullScreen]) {
                 <tbp-chapter-nav></tbp-chapter-nav>
                 <tbp-copyright></tbp-copyright>
                 <sp-button-group>
-                    <sp-button icon-only variant="secondary" @click=${() => $fullScreen.set(!$fullScreen.get())}>
+                    <sp-button icon-only variant="secondary" label="${__('Full screen')}" @click=${() => $fullScreen.set(!$fullScreen.get())}>
                         <iconify-icon icon="${"ic:round-fullscreen"}"
                                       slot="icon"
                                       width="18px"
