@@ -62,6 +62,13 @@ $right        = $right ?? '';
                 <h1><?php esc_html_e( 'The Bible Plugin', 'scripture-reader' ) ?></h1>
             </div>
         </header>
+        <?php
+        // WordPress moves admin notices after the first .wp-header-end, or else
+        // after the first h1, which here sits in the hidden header__title: every
+        // notice on these screens (the nginx uploads warning, saved messages,
+        // other plugins' notices) ended up invisible. Give them a visible spot.
+        ?>
+        <hr class="wp-header-end">
 
 		<?php if ( ! $has_api_key ): ?>
             <sp-toast variant="negative" size="s" float open>
