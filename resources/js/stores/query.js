@@ -10,6 +10,7 @@ import {$language, $languageId, $languageIso} from "./language.js";
 import {$selectedLanguage, $selectedBible} from "./settings.js";
 import {$error} from "./error.js";
 import {apiUrl} from "../helpers.js";
+import {decodeEntities} from "../decode-entities.js";
 import {fallbackReference, errorMessage} from "../query-error.js";
 
 let endpoint = apiUrl('scripture')
@@ -37,12 +38,12 @@ $query.listen((response) => {
             $reference.replace(fallback)
             return;
         }
-        $error.set(errorMessage(error, __('Something went wrong. Please try again.')))
+        $error.set(decodeEntities(errorMessage(error, __('Something went wrong. Please try again.'))))
         return;
     }
 
     if (data.error) {
-        $error.set(data.error)
+        $error.set(decodeEntities(data.error))
         return;
     }
 
