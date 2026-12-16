@@ -13,6 +13,20 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 	exit;
 }
 
+// Another copy of the plugin is still installed (the GitHub release in
+// bible-plugin/ and the WordPress.org one share their settings and uploads):
+// deleting this copy mustn't wipe the other's data.
+if ( ! function_exists( 'get_plugins' ) ) {
+	require_once ABSPATH . 'wp-admin/includes/plugin.php';
+}
+foreach ( get_plugins() as $bible_plugin_file => $bible_plugin_data ) {
+	if ( $bible_plugin_file !== WP_UNINSTALL_PLUGIN
+		&& ( $bible_plugin_data['Name'] ?? '' ) === 'The Bible Plugin'
+		&& in_array( $bible_plugin_data['TextDomain'] ?? '', [ 'scripture-reader', 'bible-plugin' ], true ) ) {
+		return;
+	}
+}
+
 /**
  * Remove the plugin's data from the current site.
  *

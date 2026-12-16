@@ -27,6 +27,11 @@ class ParatextProvider extends AbstractServiceProvider implements BootableServic
     const STORAGE_VERSION_OPTION = 'bible_plugin_storage_version';
 
     /**
+     * Set while remove_stale_temp_dirs() has run in the last day.
+     */
+    const TEMP_CLEANUP_TRANSIENT = 'bible_plugin_temp_cleanup';
+
+    /**
      * Registers Paratext services into the container.
      *
      * @return void
@@ -65,6 +70,35 @@ class ParatextProvider extends AbstractServiceProvider implements BootableServic
         });
 
         add_action( 'admin_init', [ $this, 'protect_existing_uploads' ] );
+        add_action( 'admin_init', [ $this, 'remove_stale_temp_dirs' ] );
+    }
+
+    /**
+     * Versions before 2.0.4 could leave extraction folders (temp_<uniqid>)
+     * behind after a failed upload, and nothing removed them. Clear any older
+     * than an hour from the folders uploads are extracted into, at most once
+     * a day. (uninstall.php removes the whole uploads/bible-plugin folder.)
+     *
+     * @return void
+     */
+    public function remove_stale_temp_dirs(): void
+    {
+        if ( get_transient( self::TEMP_CLEANUP_TRANSIENT ) ) {
+            return;
+        }
+        set_transient( self::TEMP_CLEANUP_TRANSIENT, time(), DAY_IN_SECONDS );
+
+        $extractor = new Extractor();
+        $paratext = trim( (string) config( 'services.paratext.uploads_path' ), '/\\' );
+        $folders = array_unique( [
+            'bible-plugin',
+            $paratext !== '' ? dirname( $paratext ) : 'bible-plugin',
+            $paratext !== '' ? $paratext : 'bible-plugin',
+        ] );
+
+        foreach ( $folders as $folder ) {
+            $extractor->discard_stale_temp_dirs( $extractor->scope_directory( $folder ) );
+        }
     }
 
     /**

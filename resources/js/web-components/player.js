@@ -64,6 +64,13 @@ export class Scripture extends TBPElement {
                 .player__svg {
                     display: none;
                 }
+
+                /* The progress bar is offset by half its thumb, so at the end of
+                   the track the thumb ran into the time after it ("●6:37" on
+                   phones). Give that time half a thumb more room. */
+                .plyr__controls .plyr__progress__container + .plyr__controls__item.plyr__time {
+                    padding-inline-start: calc(var(--plyr-control-spacing, 10px) / 2 + var(--plyr-range-thumb-height, 13px) / 2);
+                }
             `
         ]
     }

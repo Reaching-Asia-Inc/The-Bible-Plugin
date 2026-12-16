@@ -8,6 +8,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @var string $nonce
  * @var array  $local_bibles
  * @var string|null $success_message
+ * @var bool        $uploads_public
+ * @var string      $uploads_rule
  */
 $action_base = admin_url( 'admin.php?page=bible-plugin' );
 /**
@@ -42,6 +44,13 @@ $this->layout( 'layouts/settings', compact( 'tab' ) );
             <span class="screen-reader-text"><?php echo esc_html__( 'Dismiss this notice.', 'scripture-reader' ); ?></span>
         </button>
     </div>
+    <?php if ( !empty( $uploads_public ) ) : ?>
+        <div class="notice notice-warning">
+            <p><strong><?php esc_html_e( 'Uploaded Bibles can be downloaded directly from your site.', 'scripture-reader' ); ?></strong>
+                <?php esc_html_e( 'Your web server ignores the .htaccess file that protects them (nginx does). If the Bibles are licensed text you don\'t want copied, ask your host to add this rule to the site\'s nginx server block:', 'scripture-reader' ); ?></p>
+            <pre><code><?php echo esc_html( $uploads_rule ); ?></code></pre>
+        </div>
+    <?php endif; ?>
     <?php
     // Server-side notice rendering (non-AJAX flow)
     if ( !empty( $success_message ) ) {

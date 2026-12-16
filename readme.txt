@@ -53,6 +53,18 @@ Options: `reference`, `language`, `bible`, `media` (`text`, `audio` or `video`),
 
 It's strongly recommended. Without a key of your own, the plugin uses a shared pool of keys that every site without its own key counts against, so Scripture may load slowly or stop loading when the pool is busy. You can [request a free key](https://4.dbt.io/api_key/request) and add it under **Bible → The Bible Plugin → Advanced**. Developers can also set one or more keys, separated by commas, with the `BIBLE_PLUGIN_BIBLE_BRAINS_KEYS` constant in `wp-config.php`.
 
+= I installed The Bible Plugin from GitHub. How do I move to this version? =
+
+Install this version from WordPress.org (or upload its zip) and activate it. It installs next to the old copy (folder `bible-plugin`), deactivates the old copy for you, and keeps your settings, uploaded Bibles and Bible Brain key, because both copies share them. Then delete the old copy from the Plugins screen: that doesn't remove your settings.
+
+= Are uploaded Bibles protected on nginx? =
+
+Uploaded Paratext Bibles are stored in `wp-content/uploads/bible-plugin/`, with a `.htaccess` file that stops visitors downloading them directly. nginx ignores `.htaccess`, so on an nginx host add this rule to the site's server block (adjust the path if your uploads folder is elsewhere):
+
+`location ^~ /wp-content/uploads/bible-plugin/ { deny all; }`
+
+The Custom Bibles tab checks whether the folder can be downloaded from, and shows the rule for your site when it can.
+
 = Does it work without an internet connection? =
 
 Bible Brain Scripture needs a connection. Paratext Bibles you upload are served from your own site.
@@ -107,6 +119,7 @@ If your site already loads Google Analytics (`gtag`) or Google Tag Manager (`dat
 * Fix false save failures and false upload successes in the settings.
 * Add uninstall cleanup.
 * The WordPress.org slug and text domain are now `scripture-reader`. The plugin is still called The Bible Plugin, and installs from GitHub keep their settings.
+* Installing this version next to the GitHub release (folder `bible-plugin`) no longer causes a fatal error: it deactivates the older copy, and deleting either copy keeps the other's settings.
 
 = 2.0.3 =
 * Fix the share link's URL encoding.
@@ -114,7 +127,7 @@ If your site already loads Google Analytics (`gtag`) or Google Tag Manager (`dat
 == Upgrade Notice ==
 
 = 2.0.4 =
-Security release: fixes cross-site scripting, API key exposure and upload path traversal. Update recommended.
+Security release: fixes cross-site scripting, API key exposure and upload path traversal. Update recommended. Coming from the GitHub release (folder bible-plugin)? Activating this version deactivates the old copy and keeps your settings; you can then delete the old copy.
 
 = 2.0.3 =
 Fixes the share link's URL encoding.

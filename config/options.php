@@ -7,9 +7,13 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @var $config CodeZone\Bible\CodeZone\WPSupport\Config\ConfigInterface
  */
 
+// A fresh install (nothing saved yet) reads this, so it needs a default_bible:
+// without one the reader falls back to looking Bibles up by language.
 $default_language = [
-    'source'      => 'bible-brains',
-    'bibles'      => 'ENGESV',
+    'source'        => 'bible-brains',
+    'bibles'        => 'ENGESV',
+    'default_bible' => 'ENGESV',
+    'is_default'    => true,
     'media_types' => 'text,audio-video,video',
     'code'        => 'eng',
     'id'          => 6414,

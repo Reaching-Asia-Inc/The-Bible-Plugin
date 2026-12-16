@@ -41,10 +41,20 @@ export class VersePopover extends TBPElement {
       }
     }
 
-    // Add event listeners to the host element itself for better reliability in Light DOM
-    this.addEventListener('mouseenter', this.showPopover.bind(this));
-    this.addEventListener('mouseleave', this.hidePopover.bind(this));
-    this.addEventListener('click', this.handleTriggerClick.bind(this));
+    // Add event listeners to the host element itself for better reliability in Light DOM.
+    // Hover uses pointer events so it only applies to a mouse (or pen): a tap also
+    // fires mouseenter before its click, which used to open the popover and then
+    // toggle it straight back shut.
+    if (!this._onPointerEnter) {
+      this._onPointerEnter = this.handlePointerEnter.bind(this);
+      this._onPointerLeave = this.handlePointerLeave.bind(this);
+      this._onClick = this.handleTriggerClick.bind(this);
+      this._onDocumentPointerDown = this.handleDocumentPointerDown.bind(this);
+    }
+    this.addEventListener('pointerenter', this._onPointerEnter);
+    this.addEventListener('pointerleave', this._onPointerLeave);
+    this.addEventListener('click', this._onClick);
+    document.addEventListener('pointerdown', this._onDocumentPointerDown);
 
     // Check cache immediately
     const cacheKey = this.getCacheKey();
@@ -60,7 +70,56 @@ export class VersePopover extends TBPElement {
     if (this.observer) {
       this.observer.disconnect();
     }
+    this.removeEventListener('pointerenter', this._onPointerEnter);
+    this.removeEventListener('pointerleave', this._onPointerLeave);
+    this.removeEventListener('click', this._onClick);
+    document.removeEventListener('pointerdown', this._onDocumentPointerDown);
     super.disconnectedCallback();
+  }
+
+  /**
+   * Is this a pointer that can hover (a mouse or pen), rather than a touch?
+   * @param {PointerEvent} e
+   * @returns {boolean}
+   */
+  canHover(e) {
+    return !!e && e.pointerType !== 'touch';
+  }
+
+  handlePointerEnter(e) {
+    if (this.canHover(e)) {
+      this.showPopover(e);
+    }
+  }
+
+  handlePointerLeave(e) {
+    if (this.canHover(e)) {
+      this.hidePopover(e);
+    }
+  }
+
+  /**
+   * Is the event inside the open popover itself (not the reference)?
+   * @param {Event} e
+   * @returns {boolean}
+   */
+  isInsidePopover(e) {
+    const popoverTheme = this.querySelector('.popover-theme');
+    return !!popoverTheme && (e.composedPath ? e.composedPath().includes(popoverTheme) : popoverTheme.contains(e.target));
+  }
+
+  /**
+   * A tap or click anywhere outside the reference and its popover closes it.
+   * @param {PointerEvent} e
+   */
+  handleDocumentPointerDown(e) {
+    if (!this.open) {
+      return;
+    }
+    const inside = e.composedPath ? e.composedPath().includes(this) : this.contains(e.target);
+    if (!inside) {
+      this.hidePopoverImmediately();
+    }
   }
 
   setupIntersectionObserver() {
@@ -253,7 +312,7 @@ export class VersePopover extends TBPElement {
       }
     }
 
-    if (e && e.type === 'mouseenter' && e.buttons !== 0) return; // Ignore mouseenter if buttons are pressed (drag)
+    if (e && e.type === 'pointerenter' && e.buttons !== 0) return; // Ignore hover while buttons are pressed (drag)
     if (this._hideTimeout) {
       clearTimeout(this._hideTimeout);
       this._hideTimeout = null;
@@ -270,6 +329,10 @@ export class VersePopover extends TBPElement {
   }
 
   handleTriggerClick(e) {
+    // Clicks inside the open popover (e.g. its links) are left alone.
+    if (this.isInsidePopover(e)) {
+      return;
+    }
     e.preventDefault();
     e.stopPropagation();
     if (this.open) {
@@ -462,8 +525,8 @@ export class VersePopover extends TBPElement {
               ${this._initialContent || nothing}
           </span>
       <sp-theme color="light" scale="medium" class="popover-theme" ?open=${this.open}
-                @mouseenter=${this.showPopover}
-                @mouseleave=${this.hidePopover}
+                @pointerenter=${this.handlePointerEnter}
+                @pointerleave=${this.handlePointerLeave}
                 style="display: ${this.open ? 'block' : 'none'}; visibility: ${this.open ? 'visible' : 'hidden'};">
         <div class="popover-arrow"></div>
         <div class="popover-element">

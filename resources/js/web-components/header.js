@@ -20,6 +20,27 @@ export class Header extends withStores(TBPElement, [$query, $bookName, $chapter,
                     display: block;
                     margin-bottom: var(--spectrum-global-dimension-size-200);
                     width: 100%;
+                    container: tbp-header / inline-size;
+                }
+
+                /* Shown instead of the toolbar's passage tab when the reader is
+                   narrow: there the Books, language, play and share controls
+                   squeeze the tab down to "Joh". */
+                .passage-label {
+                    display: none;
+                    font-size: var(--spectrum-global-dimension-font-size-200, 16px);
+                    font-weight: 700;
+                    padding: var(--spectrum-global-dimension-size-100, 8px) 0;
+                }
+
+                @container tbp-header (max-width: 640px) {
+                    .passage-label {
+                        display: block;
+                    }
+
+                    sp-top-nav-item.passage {
+                        display: none;
+                    }
                 }
 
                 sp-top-nav-item {
@@ -44,20 +65,29 @@ export class Header extends withStores(TBPElement, [$query, $bookName, $chapter,
         ];
     }
 
+    /**
+     * "John 1", or only what is known so far (never "undefined 1").
+     * @returns {string}
+     */
+    get passageLabel() {
+        return [$bookName.get(), $bookName.get() ? $chapter.get() : null].filter(Boolean).join(" ");
+    }
+
     render() {
         const {loading} = $query.get();
         const isFullScreen = $fullScreen.get();
 
         return html`
 
+            ${loading ? nothing : html`<div class="passage-label">${this.passageLabel}</div>`}
             <sp-top-nav size="m" style="${isFullScreen ? '--tbp-header-item-max-width: none' : ''}">
-                <sp-top-nav-item size="m" title="${$bookName.get() + " " + $chapter.get()}">
+                <sp-top-nav-item class="passage" size="m" title="${this.passageLabel}">
                     ${loading ? html`
                         <sp-progress-circle
                                 size="s"
                                 label="Loading bible..."
                                 indeterminate
-                        ></sp-progress-circle>` : $bookName.get() + " " + $chapter.get()}
+                        ></sp-progress-circle>` : this.passageLabel}
                 </sp-top-nav-item>
                 ${this.renderMessage()}
                 <div style="margin-inline-start: auto; display: flex; align-items: center;">

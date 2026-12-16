@@ -200,6 +200,35 @@ class ExtractorTest extends TestCase
     }
 
     /**
+     * @test
+     */
+    public function it_discards_only_stale_temp_extraction_folders()
+    {
+        $base = $this->make_dir( 'bible-plugin/stale_' . uniqid() );
+        $stale = $this->make_dir( substr( $base, strlen( $this->uploads ) + 1 ) . '/temp_68c3a1b2c3d4e1.12345678' );
+        $stale_short = $this->make_dir( substr( $base, strlen( $this->uploads ) + 1 ) . '/temp_68c3a1b2c3d4f' );
+        $fresh = $this->make_dir( substr( $base, strlen( $this->uploads ) + 1 ) . '/temp_68c3a1b2c3d502.00000001' );
+        $bible = $this->make_dir( substr( $base, strlen( $this->uploads ) + 1 ) . '/temp_bible' );
+        $two_hours_ago = time() - 2 * HOUR_IN_SECONDS;
+        touch( $stale, $two_hours_ago );
+        touch( $stale_short, $two_hours_ago );
+        touch( $bible, $two_hours_ago );
+
+        try {
+            $this->assertSame( 2, $this->extractor->discard_stale_temp_dirs( $base ) );
+            $this->assertDirectoryDoesNotExist( $stale );
+            $this->assertDirectoryDoesNotExist( $stale_short );
+            // Less than an hour old: an upload may still be using it.
+            $this->assertDirectoryExists( $fresh );
+            // Not a uniqid() name: an uploaded Bible's own folder.
+            $this->assertDirectoryExists( $bible );
+            $this->assertSame( 0, $this->extractor->discard_stale_temp_dirs( $base . '/missing' ) );
+        } finally {
+            $this->remove( $base );
+        }
+    }
+
+    /**
      * A zip under uploads with the given entries.
      *
      * @param array<string, string> $entries Entry name => contents.
