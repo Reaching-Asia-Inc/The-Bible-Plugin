@@ -97,6 +97,63 @@ class BibleBrainsKeysTest extends TestCase {
     }
 
     /**
+     * Run fetch_remote() with the client failing, recording the cache writes.
+     *
+     * @param array|false $last_good The cached last good list.
+     * @return array<string, array{0: mixed, 1: int}>
+     */
+    protected function failing_fetch_writes( $last_good ): array {
+        $this->cache->method( 'get' )->willReturnCallback( function ( $key ) use ( $last_good ) {
+            return $key === BibleBrainsKeys::REMOTE_LAST_GOOD_KEY ? $last_good : false;
+        } );
+        $this->client->method( 'get' )->willThrowException( new \RuntimeException( 'cURL error 28: Operation timed out' ) );
+
+        $writes = [];
+        $this->cache->method( 'set' )->willReturnCallback( function ( $key, $value, $ttl ) use ( &$writes ) {
+            $writes[ $key ] = [ $value, $ttl ];
+            return true;
+        } );
+
+        $this->service->fetch_remote();
+
+        return $writes;
+    }
+
+    /**
+     * @test
+     */
+    public function it_retries_soon_when_a_site_without_a_good_list_cannot_fetch_it() {
+        $writes = $this->failing_fetch_writes( false );
+
+        $this->assertEquals( [ BibleBrainsKeys::EMPTY_REMOTE, BibleBrainsKeys::REMOTE_FIRST_FAILURE_TTL ], $writes[ BibleBrainsKeys::REMOTE_CACHE_KEY ] );
+    }
+
+    /**
+     * @test
+     */
+    public function it_keeps_the_last_good_list_for_an_hour_when_the_fetch_fails() {
+        $last_good = [ 'keys' => [ 'good-key' ], 'revoked' => [], 'version' => 3 ];
+        $writes = $this->failing_fetch_writes( $last_good );
+
+        $this->assertEquals( [ $last_good, BibleBrainsKeys::REMOTE_FAILURE_TTL ], $writes[ BibleBrainsKeys::REMOTE_CACHE_KEY ] );
+    }
+
+    /**
+     * @test
+     */
+    public function it_fetches_with_short_timeouts() {
+        $this->cache->method( 'get' )->willReturn( false );
+        $this->client->expects( $this->once() )
+            ->method( 'get' )
+            ->with( $this->anything(), $this->callback( function ( $options ) {
+                return $options['timeout'] <= 3 && $options['connect_timeout'] <= 2;
+            } ) )
+            ->willReturn( new Response( 200, [], json_encode( [ 'key1' ] ) ) );
+
+        $this->service->fetch_remote();
+    }
+
+    /**
      * @test
      */
     public function it_returns_cached_keys_if_available() {

@@ -13,6 +13,7 @@ use CodeZone\Bible\Resources\Bible;
 use CodeZone\Bible\Resources\Book;
 use CodeZone\Bible\Resources\Language;
 use CodeZone\Bible\Settings\LanguagesSetting;
+use function CodeZone\Bible\container;
 
 ;
 
@@ -284,6 +285,14 @@ class Scripture {
     private function resolve_book( array $parameters, ?array $bible ): array
     {
         if ( !$bible || empty( $bible['books'] ) ) {
+            // Without any Bible Brains key every lookup fails: that's a
+            // missing key, not a missing Bible.
+            if ( !container()->get( BibleBrainsKeys::class )->has_any_key() ) {
+                throw new BiblePluginException(
+                    esc_html__( 'No Bible Brains API key is set. Add one in the Bible Plugin settings.', 'scripture-reader' ),
+                    (int) BiblePluginException::NO_API_KEY
+                );
+            }
             throw new BiblePluginException(
                 esc_html__( 'Bible version not found or contains no books.', 'scripture-reader' ),
                 (int) BiblePluginException::BIBLE_NOT_FOUND

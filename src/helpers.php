@@ -404,3 +404,18 @@ function public_error_message( \Throwable $e, string $context = '' ): string {
 
     return __( 'Scripture could not be loaded right now. Please try again later.', 'scripture-reader' );
 }
+
+/**
+ * Is WordPress in development mode: WP_DEBUG on, or a local or development
+ * environment type? Used to decide whether to show developer-facing errors.
+ * Filterable as `bible-plugin/dev_mode`.
+ *
+ * @return bool
+ */
+function is_dev_mode(): bool {
+    $dev = ( defined( 'WP_DEBUG' ) && WP_DEBUG )
+        || ( function_exists( 'wp_get_environment_type' )
+            && in_array( wp_get_environment_type(), [ 'local', 'development' ], true ) );
+
+    return (bool) apply_filters( namespace_string( 'dev_mode' ), $dev );
+}

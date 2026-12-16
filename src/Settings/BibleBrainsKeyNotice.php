@@ -54,7 +54,9 @@ class BibleBrainsKeyNotice
             return false;
         }
 
-        return container()->get( BibleBrainsKeys::class )->uses_shared_pool();
+        // With no key at all, BibleBrainsKeysFailingNotice shows a stronger notice.
+        $keys = container()->get( BibleBrainsKeys::class );
+        return $keys->uses_shared_pool() && $keys->has_any_key();
     }
 
     /**

@@ -70,6 +70,11 @@ class BibleBrainsKeysFailingNotice
      */
     public function render(): void
     {
+        if ( current_user_can( 'manage_options' ) && ! $this->keys()->has_any_key() ) {
+            $this->render_no_keys();
+            return;
+        }
+
         if ( ! $this->should_show() ) {
             return;
         }
@@ -90,6 +95,30 @@ class BibleBrainsKeysFailingNotice
             <p>
                 <a class="button button-primary" href="<?php echo esc_url( $settings_url ); ?>"><?php esc_html_e( 'Check your API key', 'scripture-reader' ); ?></a>
                 <a href="<?php echo esc_url( $dismiss_url ); ?>" style="margin-left: 8px;"><?php esc_html_e( 'Dismiss', 'scripture-reader' ); ?></a>
+            </p>
+        </div>
+        <?php
+    }
+
+    /**
+     * Output the notice for a site with no Bible Brains key available at all.
+     * Scripture can't load without one, so it isn't dismissible. It never
+     * mentions where shared keys come from.
+     *
+     * @return void
+     */
+    public function render_no_keys(): void
+    {
+        $settings_url = admin_url( 'admin.php?page=bible-plugin&tab=advanced' );
+        ?>
+        <div class="notice notice-error">
+            <p>
+                <strong><?php esc_html_e( 'The Bible Plugin needs a Bible Brains API key', 'scripture-reader' ); ?></strong>
+            </p>
+            <p><?php esc_html_e( 'Add a Bible Brains API key in the plugin settings so Scripture can load. Keys are free.', 'scripture-reader' ); ?></p>
+            <p>
+                <a class="button button-primary" href="<?php echo esc_url( BibleBrainsKeyNotice::REQUEST_URL ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Request a free key', 'scripture-reader' ); ?></a>
+                <a class="button" href="<?php echo esc_url( $settings_url ); ?>"><?php esc_html_e( 'Add your key', 'scripture-reader' ); ?></a>
             </p>
         </div>
         <?php

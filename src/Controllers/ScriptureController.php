@@ -13,6 +13,7 @@ use CodeZone\Bible\Services\Scripture;
 use CodeZone\Bible\Services\Video;
 use Exception;
 use function CodeZone\Bible\container;
+use function CodeZone\Bible\is_dev_mode;
 use function CodeZone\Bible\public_error_message;
 use function CodeZone\Bible\validate;
 
@@ -80,6 +81,15 @@ class ScriptureController
             // A Bible that is missing, or lacks the requested book, is the
             // reader's to know about: the verse popover falls back to the
             // default Bible on 'book_not_in_bible'.
+            // No key: only a developer is told why; visitors get the
+            // generic message.
+            if ( $e->getCode() === BiblePluginException::NO_API_KEY ) {
+                return [
+                    'code' => 503,
+                    'error' => is_dev_mode() ? $e->getMessage() : public_error_message( $e, 'scripture endpoint' ),
+                    'error_code' => 'no_api_key',
+                ];
+            }
             if ( $e->getCode() === BiblePluginException::BOOK_NOT_IN_BIBLE || $e->getCode() === BiblePluginException::BIBLE_NOT_FOUND ) {
                 return [
                     'code' => 404,
