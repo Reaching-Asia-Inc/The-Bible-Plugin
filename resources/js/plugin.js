@@ -35,6 +35,7 @@ import '@spectrum-web-components/top-nav/sp-top-nav.js';
 import '@spectrum-web-components/top-nav/sp-top-nav-item.js';
 import '@spectrum-web-components/toast/sp-toast.js';
 import 'iconify-icon';
+import './icons.js';
 
 import "./web-components/verse-popover.js"
 import "./web-components/content.js"

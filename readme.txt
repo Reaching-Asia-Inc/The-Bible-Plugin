@@ -57,6 +57,14 @@ It's strongly recommended. Without a key of your own, the plugin uses a shared p
 
 Install this version from WordPress.org (or upload its zip) and activate it. It installs next to the old copy (folder `bible-plugin`), deactivates the old copy for you, and keeps your settings, uploaded Bibles and Bible Brain key, because both copies share them. Then delete the old copy from the Plugins screen: that doesn't remove your settings.
 
+= Are uploaded Bibles protected on nginx? =
+
+Uploaded Paratext Bibles are stored in `wp-content/uploads/bible-plugin/`, with a `.htaccess` file that stops visitors downloading them directly. nginx ignores `.htaccess`, so on an nginx host add this rule to the site's server block (adjust the path if your uploads folder is elsewhere):
+
+`location ^~ /wp-content/uploads/bible-plugin/ { deny all; }`
+
+The Custom Bibles tab checks whether the folder can be downloaded from, and shows the rule for your site when it can.
+
 = Does it work without an internet connection? =
 
 Bible Brain Scripture needs a connection. Paratext Bibles you upload are served from your own site.
