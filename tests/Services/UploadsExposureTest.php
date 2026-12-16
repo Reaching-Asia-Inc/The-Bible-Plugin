@@ -54,6 +54,30 @@ class UploadsExposureTest extends TestCase
     }
 
     /** @test */
+    public function it_does_not_verify_the_certificate_on_the_loopback_probe_by_default()
+    {
+        $seen = [];
+        add_filter( 'pre_http_request', function ( $pre, $args ) use ( &$seen ) {
+            $seen[] = $args['sslverify'] ?? null;
+            return $pre;
+        }, 5, 2 );
+        $this->respond_with( function ( $probe ) {
+            return [ 200, $probe ];
+        } );
+
+        ( new UploadsExposure() )->is_public();
+        ( new UploadsExposure() )->forget();
+        add_filter( 'https_local_ssl_verify', '__return_true' );
+        ( new UploadsExposure() )->is_public();
+        remove_filter( 'https_local_ssl_verify', '__return_true' );
+
+        // A local or internal certificate PHP doesn't trust made the probe fail
+        // (cURL error 60), so the warning never showed. Same default as core's
+        // loopback requests, and the same filter to turn verification back on.
+        $this->assertSame( [ false, true ], $seen );
+    }
+
+    /** @test */
     public function it_reports_a_blocked_folder_as_not_public()
     {
         $this->respond_with( function () {

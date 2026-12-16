@@ -54,7 +54,10 @@ class BibleNormalizerDirectionTest extends TestCase {
 			$bible      = $normalizer->normalize( [ 'id' => 'HEB', 'name' => 'Hebrew', 'path' => $dir ] );
 			$this->assertSame( 'rtl', $bible['alphabet']['direction'] );
 		} finally {
-			array_map( 'unlink', glob( $dir . '/*' ) ?: [] );
+			// glob('*') skips dotfiles the normalizer may leave, so list everything.
+			foreach ( array_diff( scandir( $dir ) ?: [], [ '.', '..' ] ) as $file ) {
+				unlink( $dir . '/' . $file );
+			}
 			rmdir( $dir );
 		}
 	}
