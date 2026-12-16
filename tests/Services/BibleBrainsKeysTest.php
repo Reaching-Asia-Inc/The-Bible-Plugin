@@ -126,7 +126,6 @@ class BibleBrainsKeysTest extends TestCase {
         $writes = $this->failing_fetch_writes( false );
 
         $this->assertEquals( [ BibleBrainsKeys::EMPTY_REMOTE, BibleBrainsKeys::REMOTE_FIRST_FAILURE_TTL ], $writes[ BibleBrainsKeys::REMOTE_CACHE_KEY ] );
-        $this->assertArrayHasKey( BibleBrainsKeys::REMOTE_UNREACHABLE_KEY, $writes );
     }
 
     /**
@@ -137,13 +136,12 @@ class BibleBrainsKeysTest extends TestCase {
         $writes = $this->failing_fetch_writes( $last_good );
 
         $this->assertEquals( [ $last_good, BibleBrainsKeys::REMOTE_FAILURE_TTL ], $writes[ BibleBrainsKeys::REMOTE_CACHE_KEY ] );
-        $this->assertArrayHasKey( BibleBrainsKeys::REMOTE_UNREACHABLE_KEY, $writes );
     }
 
     /**
      * @test
      */
-    public function it_fetches_with_short_timeouts_and_clears_the_unreachable_flag() {
+    public function it_fetches_with_short_timeouts() {
         $this->cache->method( 'get' )->willReturn( false );
         $this->client->expects( $this->once() )
             ->method( 'get' )
@@ -151,9 +149,6 @@ class BibleBrainsKeysTest extends TestCase {
                 return $options['timeout'] <= 3 && $options['connect_timeout'] <= 2;
             } ) )
             ->willReturn( new Response( 200, [], json_encode( [ 'key1' ] ) ) );
-        $this->cache->expects( $this->once() )
-            ->method( 'delete' )
-            ->with( BibleBrainsKeys::REMOTE_UNREACHABLE_KEY );
 
         $this->service->fetch_remote();
     }

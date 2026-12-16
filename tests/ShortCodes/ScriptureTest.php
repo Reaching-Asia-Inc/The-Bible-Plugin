@@ -10,6 +10,7 @@ use CodeZone\Bible\Services\Scripture as ScriptureService;
 use CodeZone\Bible\Services\Video;
 use CodeZone\Bible\ShortCodes\Scripture;
 use Tests\TestCase;
+use function CodeZone\Bible\namespace_string;
 use function Patchwork\redefine;
 
 /**
@@ -155,6 +156,56 @@ class ScriptureTest extends TestCase
         // which can carry the upstream URL and API key.
         $this->assertStringContainsString( 'Scripture could not be loaded', $result );
         $this->assertStringNotContainsString( 'Invalid reference', $result );
+    }
+
+    /**
+     * Render the shortcode with the Scripture service reporting no API key.
+     *
+     * @param bool $dev_mode Whether WordPress is in dev mode.
+     * @return string
+     */
+    protected function render_without_a_key( bool $dev_mode ): string
+    {
+        $scripture_service = $this->createMock( ScriptureService::class );
+        $media_types = $this->createMock( MediaTypes::class );
+        $media_types->method( 'exists' )->willReturn( true );
+        $scripture_service->method( 'by_reference' )
+            ->willThrowException( new BiblePluginException( 'No Bible Brains API key is set.', BiblePluginException::NO_API_KEY ) );
+
+        $scripture = new Scripture(
+            $scripture_service,
+            $this->createMock( Assets::class ),
+            $media_types,
+            $this->createMock( Language::class ),
+            $this->createMock( Video::class )
+        );
+
+        $filter = $dev_mode ? '__return_true' : '__return_false';
+        add_filter( namespace_string( 'dev_mode' ), $filter );
+        try {
+            return (string) $scripture->render( [ 'reference' => 'John 3:16' ] );
+        } finally {
+            remove_filter( namespace_string( 'dev_mode' ), $filter );
+        }
+    }
+
+    /**
+     * @test
+     */
+    public function it_renders_nothing_without_an_api_key_outside_dev_mode()
+    {
+        $this->assertSame( '', $this->render_without_a_key( false ) );
+    }
+
+    /**
+     * @test
+     */
+    public function it_says_there_is_no_api_key_in_dev_mode()
+    {
+        $result = $this->render_without_a_key( true );
+
+        $this->assertStringContainsString( 'No Bible Brains API key is set.', $result );
+        $this->assertStringNotContainsString( 'thebibleplugin.com', $result );
     }
 
     /**

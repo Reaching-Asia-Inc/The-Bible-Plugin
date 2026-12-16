@@ -101,24 +101,21 @@ class BibleBrainsKeysFailingNotice
     }
 
     /**
-     * Output the notice for a site with no key at all: no key of its own and
-     * an empty shared list (it couldn't be fetched, or it has no keys).
-     * Scripture can't load at all, so it isn't dismissible.
+     * Output the notice for a site with no Bible Brains key available at all.
+     * Scripture can't load without one, so it isn't dismissible. It never
+     * mentions where shared keys come from.
      *
      * @return void
      */
     public function render_no_keys(): void
     {
         $settings_url = admin_url( 'admin.php?page=bible-plugin&tab=advanced' );
-        $message = $this->keys()->remote_unreachable()
-            ? __( 'Couldn\'t reach the shared key list at thebibleplugin.com, and your site has no Bible Brains key of its own, so Scripture can\'t load. Add your own free key: it keeps your site working whatever happens to the shared list.', 'scripture-reader' )
-            : __( 'There are no shared Bible Brains keys available, and your site has no key of its own, so Scripture can\'t load. Add your own free key.', 'scripture-reader' );
         ?>
         <div class="notice notice-error">
             <p>
-                <strong><?php esc_html_e( 'The Bible Plugin: Scripture can\'t load right now', 'scripture-reader' ); ?></strong>
+                <strong><?php esc_html_e( 'The Bible Plugin needs a Bible Brains API key', 'scripture-reader' ); ?></strong>
             </p>
-            <p><?php echo esc_html( $message ); ?></p>
+            <p><?php esc_html_e( 'Add a Bible Brains API key in the plugin settings so Scripture can load. Keys are free.', 'scripture-reader' ); ?></p>
             <p>
                 <a class="button button-primary" href="<?php echo esc_url( BibleBrainsKeyNotice::REQUEST_URL ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Request a free key', 'scripture-reader' ); ?></a>
                 <a class="button" href="<?php echo esc_url( $settings_url ); ?>"><?php esc_html_e( 'Add your key', 'scripture-reader' ); ?></a>

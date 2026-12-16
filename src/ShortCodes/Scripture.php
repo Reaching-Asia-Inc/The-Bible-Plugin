@@ -13,6 +13,7 @@ use CodeZone\Bible\Services\MediaTypes;
 use CodeZone\Bible\Services\Scripture as ScriptureService;
 use CodeZone\Bible\Services\Video;
 use function CodeZone\Bible\cast_bool_values;
+use function CodeZone\Bible\is_dev_mode;
 use function CodeZone\Bible\public_error_message;
 use function CodeZone\Bible\view;
 
@@ -146,10 +147,18 @@ class Scripture {
                     $result = $this->video->hydrate_content( $result );
                 }
 			} catch ( BiblePluginException $e ) {
-				// A missing Bible or book is the author's to fix, so say which.
-				$error = in_array( $e->getCode(), [ BiblePluginException::BIBLE_NOT_FOUND, BiblePluginException::BOOK_NOT_IN_BIBLE, BiblePluginException::SERVICE_UNAVAILABLE ], true )
-					? $e->getMessage()
-					: public_error_message( $e, 'tbp-scripture shortcode' );
+				// No key: say so to a developer, otherwise show nothing at all.
+				if ( $e->getCode() === BiblePluginException::NO_API_KEY ) {
+					if ( ! is_dev_mode() ) {
+						return '';
+					}
+					$error = $e->getMessage();
+				} else {
+					// A missing Bible or book is the author's to fix, so say which.
+					$error = in_array( $e->getCode(), [ BiblePluginException::BIBLE_NOT_FOUND, BiblePluginException::BOOK_NOT_IN_BIBLE ], true )
+						? $e->getMessage()
+						: public_error_message( $e, 'tbp-scripture shortcode' );
+				}
 			} catch ( \Exception $e ) {
 				$error = public_error_message( $e, 'tbp-scripture shortcode' );
 			}

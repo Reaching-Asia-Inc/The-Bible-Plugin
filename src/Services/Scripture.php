@@ -257,12 +257,12 @@ class Scripture {
     private function resolve_book( array $parameters, ?array $bible ): array
     {
         if ( !$bible || empty( $bible['books'] ) ) {
-            // Without any Bible Brains key every lookup fails: that's an
-            // outage, not a missing Bible.
+            // Without any Bible Brains key every lookup fails: that's a
+            // missing key, not a missing Bible.
             if ( !container()->get( BibleBrainsKeys::class )->has_any_key() ) {
                 throw new BiblePluginException(
-                    esc_html__( 'The Bible service is temporarily unavailable. Please try again later.', 'scripture-reader' ),
-                    (int) BiblePluginException::SERVICE_UNAVAILABLE
+                    esc_html__( 'No Bible Brains API key is set. Add one in the Bible Plugin settings.', 'scripture-reader' ),
+                    (int) BiblePluginException::NO_API_KEY
                 );
             }
             throw new BiblePluginException(

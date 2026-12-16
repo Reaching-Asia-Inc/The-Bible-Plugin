@@ -23,7 +23,6 @@ class BibleBrainsKeys {
     // A site that has never had a good list has no keys at all while the
     // fetch keeps failing, so it retries much sooner.
     const REMOTE_FIRST_FAILURE_TTL = 5 * MINUTE_IN_SECONDS;
-    const REMOTE_UNREACHABLE_KEY = 'bible_brains_remote_keys_unreachable';
     const REMOTE_LAST_GOOD_KEY = 'bible_brains_remote_keys_last_good';
     const BAD_KEY_TTL = DAY_IN_SECONDS;
     const FAILING_CACHE_KEY = 'bible_brains_keys_failing';
@@ -80,7 +79,6 @@ class BibleBrainsKeys {
             : self::EMPTY_REMOTE;
         $result = $fallback;
         $ttl = $fallback === self::EMPTY_REMOTE ? self::REMOTE_FIRST_FAILURE_TTL : self::REMOTE_FAILURE_TTL;
-        $reached = false;
 
         try {
             // Short timeouts: this can run during a visitor's page load.
@@ -102,7 +100,6 @@ class BibleBrainsKeys {
                     $parsed = $this->parse_remote( $data );
                     $result = $parsed;
                     $ttl = self::REMOTE_TTL;
-                    $reached = true;
                     $this->cache->set( self::REMOTE_LAST_GOOD_KEY, $parsed, 0 );
                 }
             }
@@ -111,26 +108,8 @@ class BibleBrainsKeys {
         }
 
         $this->cache->set( self::REMOTE_CACHE_KEY, $result, $ttl );
-        if ( $reached ) {
-            $this->cache->delete( self::REMOTE_UNREACHABLE_KEY );
-        } else {
-            $this->cache->set( self::REMOTE_UNREACHABLE_KEY, time(), DAY_IN_SECONDS );
-        }
 
         return $result;
-    }
-
-    /**
-     * Did the last attempt to fetch the shared key list fail (unreachable, an
-     * error response, or a malformed list)?
-     *
-     * @return bool
-     */
-    public function remote_unreachable(): bool
-    {
-        $this->fetch_remote();
-
-        return (bool) $this->cache->get( self::REMOTE_UNREACHABLE_KEY );
     }
 
     /**
