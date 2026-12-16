@@ -54,6 +54,13 @@ phpcs.xml.dist
 # Libraries' own test suites and examples (fast-route, fractal, plates)
 /vendor-scoped/**/test/
 /vendor-scoped/**/example/
+# Libraries' documentation sites and dev tooling: gettext/languages' Vue
+# demo site, plates' docs, wp-support's Writerside docs, and the vendor-bin
+# composer projects for guzzle/phpoption/phpdotenv's static analysis tools
+/vendor-scoped/**/gh-pages/
+/vendor-scoped/*/*/doc
+/vendor-scoped/*/*/Writerside
+/vendor-scoped/*/*/vendor-bin
 
 # Package manifests and locks, build configs
 /composer.json
