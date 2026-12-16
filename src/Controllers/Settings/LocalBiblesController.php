@@ -8,6 +8,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 use CodeZone\Bible\Requests\RequestInterface as Request;
 use CodeZone\Bible\Services\Extractor;
+use CodeZone\Bible\Services\UploadsExposure;
 use CodeZone\Bible\Settings\LocalBiblesSetting;
 use CodeZone\Bible\Sources\Paratext\ParatextBibles;
 use function CodeZone\Bible\config;
@@ -31,7 +32,13 @@ class LocalBiblesController
 
         $local_bibles = container()->get( ParatextBibles::class )->all();
 
-        return view( 'settings/local-bibles-form', compact( 'tab', 'nonce', 'local_bibles', 'success_message', 'error_message' ) );
+        // On servers that ignore .htaccess (nginx), uploaded Bibles are
+        // publicly downloadable unless the owner adds a rule: say so here.
+        $exposure = container()->get( UploadsExposure::class );
+        $uploads_public = $exposure->is_public();
+        $uploads_rule = $uploads_public ? $exposure->nginx_rule() : '';
+
+        return view( 'settings/local-bibles-form', compact( 'tab', 'nonce', 'local_bibles', 'success_message', 'error_message', 'uploads_public', 'uploads_rule' ) );
     }
 
     /**
