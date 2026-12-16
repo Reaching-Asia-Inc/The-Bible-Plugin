@@ -131,6 +131,21 @@ class BibleAggregatorTest extends TestCase {
     /**
      * @test
      */
+    public function it_finds_a_default_bible_for_a_numeric_language_id_by_its_iso_code() {
+        // Bible Brains returns no Bibles for language_code=6414, only for "eng".
+        // 6414 maps to "eng" through the config's default language.
+        $aggregator = container()->get( BibleAggregator::class );
+
+        foreach ( [ 6414, '6414', 'eng' ] as $language ) {
+            $result = $aggregator->language_default( $language );
+            $this->assertIsArray( $result, "No Bible for language {$language}" );
+            $this->assertNotEmpty( $result['books'] ?? [], "No books for language {$language}" );
+        }
+    }
+
+    /**
+     * @test
+     */
     public function it_can_return_data_with_paratext_source() {
         $aggregator = container()->get( BibleAggregator::class );
 
