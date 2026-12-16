@@ -72,7 +72,7 @@ export class SelectionButton extends withStores(TBPElement, [$selection, $select
         ?quiet="${!this.displayCount}"
         ?selected="${this.displayCount}"
         icon-only="${!this.displayCount}"
-        label="Share"
+        label="${__("Share")}"
         id="trigger"
       >
         ${this.displayCount ? html`
