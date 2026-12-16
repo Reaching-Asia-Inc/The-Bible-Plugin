@@ -38,6 +38,7 @@ $config->merge( [
                    'New Testament'                                                                => _x( 'New Testament', 'reader', 'scripture-reader' ),
                    "Search"                                                                       => _x( "Search", 'reader', 'scripture-reader' ),
                    'Selection'                                                                    => _x( 'Selection', 'reader', 'scripture-reader' ),
+                   'Something went wrong. Please try again.'                                      => _x( 'Something went wrong. Please try again.', 'reader', 'scripture-reader' ),
                    'Translation'                                                                  => _x( 'Translation', 'reader', 'scripture-reader' ),
                    "Loading"                                                                      => _x( "Loading", 'reader', 'scripture-reader' ),
                    'Text'                                                                         => _x( 'Text', 'reader', 'scripture-reader' ),

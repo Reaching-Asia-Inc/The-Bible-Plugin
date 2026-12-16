@@ -5,7 +5,9 @@ import {$verse_start, $verse_end} from "./verse.js";
 import {$book} from "./book.js";
 import {__} from "../helpers.js";
 
-export const $reference = queryParam('reference', "JHN 1");
+export const DEFAULT_REFERENCE = "JHN 1";
+
+export const $reference = queryParam('reference', DEFAULT_REFERENCE);
 
 export const $referenceData = computed([
     $chapter,
