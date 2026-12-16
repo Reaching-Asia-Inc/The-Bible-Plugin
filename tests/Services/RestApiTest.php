@@ -151,6 +151,33 @@ class RestApiTest extends TestCase {
     /**
      * @test
      */
+    public function it_treats_integer_http_error_codes_and_error_keys_as_errors() {
+        $rest_api = new RestApi();
+
+        $this->assertTrue( $rest_api->is_error_response( [ 'code' => 404, 'error' => 'Language not found.' ] ) );
+        $this->assertTrue( $rest_api->is_error_response( [ 'code' => 500 ] ) );
+        $this->assertTrue( $rest_api->is_error_response( [ 'error' => 'Nope' ] ) );
+        $this->assertTrue( $rest_api->is_error_response( [ 'errors' => [ 'id' => 'required' ] ] ) );
+    }
+
+    /**
+     * @test
+     */
+    public function it_does_not_treat_a_data_code_as_an_error() {
+        $rest_api = new RestApi();
+
+        // A language (GET /languages/{id}) carries its ISO code as `code`.
+        $language = [ 'id' => '17045', 'code' => 'eng', 'name' => 'English' ];
+        $this->assertFalse( $rest_api->is_error_response( $language ) );
+        $this->assertFalse( $rest_api->is_error_response( [ 'code' => 'ENGESV' ] ) );
+        $this->assertFalse( $rest_api->is_error_response( [ 'code' => 200 ] ) );
+        $this->assertFalse( $rest_api->is_error_response( [ 'code' => '404' ] ) );
+        $this->assertFalse( $rest_api->is_error_response( 'not an array' ) );
+    }
+
+    /**
+     * @test
+     */
     public function it_calls_controller_method_in_route_callback() {
         // Create a mock from the interface instead of stdClass
         $controller = $this->createMock( TestControllerInterface::class );
