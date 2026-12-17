@@ -24,6 +24,7 @@ class BibleBrainsKeysFailingNotice
 {
     const DISMISS_ACTION = 'bible_plugin_dismiss_bible_brains_keys_failing_notice';
     const USER_META_KEY = 'bible_plugin_dismissed_bible_brains_keys_failing_notice';
+    const REQUEST_URL = 'https://4.dbt.io/api_key/request';
 
     /**
      * Register the hooks.
@@ -117,7 +118,7 @@ class BibleBrainsKeysFailingNotice
             </p>
             <p><?php esc_html_e( 'Add a Bible Brains API key in the plugin settings so Scripture can load. Keys are free.', 'scripture-reader' ); ?></p>
             <p>
-                <a class="button button-primary" href="<?php echo esc_url( BibleBrainsKeyNotice::REQUEST_URL ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Request a free key', 'scripture-reader' ); ?></a>
+                <a class="button button-primary" href="<?php echo esc_url( self::REQUEST_URL ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Request a free key', 'scripture-reader' ); ?></a>
                 <a class="button" href="<?php echo esc_url( $settings_url ); ?>"><?php esc_html_e( 'Add your key', 'scripture-reader' ); ?></a>
             </p>
         </div>
