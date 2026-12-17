@@ -1,7 +1,13 @@
 {
   "$comment": "Settings for scan.mjs. See README.md. What deepsec scans (ignorePaths) and reviews first (priorityPaths) is in .deepsec/data/bible-plugin/config.json; repo context for the model is .deepsec/INFO.md. suppressions: known false positives, matched by deepsec rule slug (\"*\" for any) and path glob, each with a reason. agent/model/thinkingLevel: passed to deepsec process and revalidate; null keeps deepsec's default. limits: per-run settings; processFiles/revalidateFiles are file caps (null = no cap, review every pending file), and --limit=N / --no-limit override them for one run.",
   "projectId": "bible-plugin",
-  "suppressions": [],
+  "suppressions": [
+    {
+      "rule": "other-markup-bug",
+      "path": "resources/js/web-components/selection-button.js",
+      "reason": "False positive: the <sp-overlay> tag reads type=\"modal\" with no stray quote, and git log -S shows one was never there."
+    }
+  ],
   "agent": "claude",
   "model": null,
   "thinkingLevel": "medium",
