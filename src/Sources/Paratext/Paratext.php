@@ -23,6 +23,11 @@ use function CodeZone\Bible\Sources\Local\sort;
  */
 class Paratext
 {
+    /**
+     * Bump when parse_usx() changes what it returns, so cached books are read again.
+     */
+    const PARSER_VERSION = '2';
+
     private $directory;
     private $metadata = [];
     private $versification = [];
@@ -587,8 +592,9 @@ class Paratext
         }
 
         // The file's mtime is part of the key so a Bible that is deleted and
-        // re-uploaded to the same folder isn't served from the old cache.
-        $cache_key = namespace_string( md5( $file_path . '|' . (int) filemtime( $file_path ) . ( $header_only ? '_header' : '_full' ) ) );
+        // re-uploaded to the same folder isn't served from the old cache, and
+        // PARSER_VERSION so books cached by an older parser are read again.
+        $cache_key = namespace_string( md5( self::PARSER_VERSION . '|' . $file_path . '|' . (int) filemtime( $file_path ) . ( $header_only ? '_header' : '_full' ) ) );
 
         // Try transient first
         $book = get_transient( $cache_key );
@@ -680,35 +686,103 @@ class Paratext
             return $book;
         }
 
-        $current_chapter = null;
+        $dom = dom_import_simplexml( $xml );
+        if ( $dom ) {
+            $state = [ 'chapter' => null, 'verse' => null ];
+            $this->collect_usx_text( $dom, $book, $state );
+        }
 
-        // Loop through all elements in document order
-        foreach ( $xml->children() as $element ) {
-            if ( $element->getName() === 'chapter' ) {
-                $current_chapter = (int) $element['number'];
-                $book['chapters'][$current_chapter] = [];
-            }
-
-            if ( $element->getName() === 'para' ) {
-                foreach ( $element->children() as $child ) {
-                    if ( $child->getName() === 'verse' && $current_chapter !== null ) {
-                        $verse_number = (int) $child['number'];
-                        $verse_text = trim( (string) $child );
-
-                        // Capture inline text after the <verse> tag
-                        $tail = '';
-                        $dom = dom_import_simplexml( $child );
-                        if ( $dom && $dom->nextSibling && $dom->nextSibling->nodeType === XML_TEXT_NODE ) { //phpcs:ignore
-                            $tail = trim( $dom->nextSibling->nodeValue ); //phpcs:ignore
-                        }
-
-                        $book['chapters'][$current_chapter][$verse_number] = $verse_text . ( $tail ? ' ' . $tail : '' );
-                    }
-                }
+        foreach ( $book['chapters'] as $chapter => $verses ) {
+            foreach ( $verses as $verse => $text ) {
+                $book['chapters'][$chapter][$verse] = trim( (string) preg_replace( '/\s+/u', ' ', $text ) );
             }
         }
 
         return $book;
+    }
+
+    /**
+     * USX elements that never hold verse text: notes (footnotes, cross
+     * references), figures and sidebars.
+     */
+    const USX_SKIPPED_ELEMENTS = [ 'note', 'figure', 'sidebar', 'book' ];
+
+    /**
+     * Paragraph styles that aren't verse text: identification, headings,
+     * titles, introductions and comments. Psalm titles (d) are kept: some
+     * Bibles number them as verse 1.
+     */
+    const USX_SKIPPED_PARA_STYLES = '/^(ide|h\d*|toc\d*|toca\d*|rem|sts|restore|usfm|mt\d*|mte\d*|ms\d*|mr|s\d*|sr|r|sp|sd\d*|cl|cd|lit|i[a-z]*\d*)$/';
+
+    /**
+     * Walk a USX node in document order and add its text to the verse that is
+     * open at that point. A verse runs from its <verse> start until its end
+     * milestone (USX 3) or the next verse or chapter (USX 2), so text after a
+     * footnote, inside <char> styling or on the next poetry line is kept.
+     *
+     * @param \DOMNode $node  The node to walk.
+     * @param array    $book  The parsed book, filled in place.
+     * @param array    $state The open chapter and verse, updated in place.
+     */
+    private function collect_usx_text( \DOMNode $node, array &$book, array &$state ): void
+    {
+        foreach ( $node->childNodes as $child ) { // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- DOM API.
+            if ( $child->nodeType === XML_TEXT_NODE || $child->nodeType === XML_CDATA_SECTION_NODE ) { // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- DOM API.
+                if ( $state['chapter'] !== null && $state['verse'] !== null ) {
+                    $book['chapters'][$state['chapter']][$state['verse']] .= $child->nodeValue; // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- DOM API.
+                }
+                continue;
+            }
+            if ( ! $child instanceof \DOMElement ) {
+                continue;
+            }
+
+            $name = $child->localName; // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- DOM API.
+            if ( in_array( $name, self::USX_SKIPPED_ELEMENTS, true ) ) {
+                continue;
+            }
+
+            if ( $name === 'chapter' ) {
+                if ( $child->hasAttribute( 'eid' ) ) {
+                    $state['verse'] = null;
+                    continue;
+                }
+                $state['chapter'] = (int) $child->getAttribute( 'number' );
+                $state['verse'] = null;
+                if ( ! isset( $book['chapters'][$state['chapter']] ) ) {
+                    $book['chapters'][$state['chapter']] = [];
+                }
+                continue;
+            }
+
+            if ( $name === 'verse' ) {
+                if ( $child->hasAttribute( 'eid' ) ) {
+                    $state['verse'] = null;
+                    continue;
+                }
+                if ( $state['chapter'] === null ) {
+                    continue;
+                }
+                $state['verse'] = (int) $child->getAttribute( 'number' );
+                if ( ! isset( $book['chapters'][$state['chapter']][$state['verse']] ) ) {
+                    $book['chapters'][$state['chapter']][$state['verse']] = '';
+                }
+                // USX 2 puts the verse text inside the milestone itself.
+                $this->collect_usx_text( $child, $book, $state );
+                continue;
+            }
+
+            if ( $name === 'para' && preg_match( self::USX_SKIPPED_PARA_STYLES, $child->getAttribute( 'style' ) ) ) {
+                continue;
+            }
+
+            $this->collect_usx_text( $child, $book, $state );
+
+            // Keep words in separate paragraphs or poetry lines apart.
+            if ( ( $name === 'para' || $name === 'optbreak' ) && $state['chapter'] !== null && $state['verse'] !== null ) {
+                $book['chapters'][$state['chapter']][$state['verse']] .= ' ';
+            }
+        }
     }
 
     /**

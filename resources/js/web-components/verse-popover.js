@@ -88,12 +88,18 @@ export class VersePopover extends TBPElement {
 
   handlePointerEnter(e) {
     if (this.canHover(e)) {
+      const wasOpen = this.open;
       this.showPopover(e);
+      // Remember that hovering opened it, so the click that usually follows
+      // pins it open instead of toggling it straight back shut.
+      if (!wasOpen && this.open) {
+        this._openedByHover = true;
+      }
     }
   }
 
   handlePointerLeave(e) {
-    if (this.canHover(e)) {
+    if (this.canHover(e) && !this._pinned) {
       this.hidePopover(e);
     }
   }
@@ -335,10 +341,20 @@ export class VersePopover extends TBPElement {
     }
     e.preventDefault();
     e.stopPropagation();
-    if (this.open) {
+    if (this.open && this._openedByHover) {
+      // Desktop: hovering opened it, so this click means "keep it open". It
+      // stays until a second click or a click outside.
+      this._openedByHover = false;
+      this._pinned = true;
+      if (this._hideTimeout) {
+        clearTimeout(this._hideTimeout);
+        this._hideTimeout = null;
+      }
+    } else if (this.open) {
       this.hidePopoverImmediately();
     } else {
       this.showPopover(e);
+      this._pinned = true;
     }
   }
 
@@ -352,6 +368,8 @@ export class VersePopover extends TBPElement {
     }
     this._hideTimeout = setTimeout(() => {
       this.open = false;
+      this._openedByHover = false;
+      this._pinned = false;
       this._hideTimeout = null;
     }, 200);
   }
@@ -362,6 +380,8 @@ export class VersePopover extends TBPElement {
       this._hideTimeout = null;
     }
     this.open = false;
+    this._openedByHover = false;
+    this._pinned = false;
   }
 
   async updatePosition() {

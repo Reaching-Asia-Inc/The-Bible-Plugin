@@ -31,7 +31,9 @@ export class Content extends withStores(TBPElement, [$selection, $selectionOpen]
               }
 
               .verse__reference {
-                color: var(--tpb-verse-reference-color, var(--spectrum-neutral-visual-color, gray));
+                /* Text token, not the decorative --spectrum-neutral-visual-color: verse numbers
+                   are read, so they need 4.5:1 contrast. --tpb- is the original (misspelled) name. */
+                color: var(--tbp-verse-reference-color, var(--tpb-verse-reference-color, var(--spectrum-neutral-subdued-content-color-default, #595959)));
                 font-weight: var(--tbp-verse-reference-font-weight, normal);
               }
 

@@ -115,9 +115,14 @@ class UploadsExposure
             return null;
         }
 
+        // A loopback request to this site, like WordPress's own (Site Health,
+        // cron): don't verify the certificate by default. Local and internal
+        // hosts often use one PHP doesn't trust (cURL error 60), which made
+        // the check "unknown" and hid the warning. Only a public token is read.
         $response = wp_remote_get( rtrim( $uploads['baseurl'], '/' ) . '/' . self::FOLDER . '/' . self::PROBE_FILE, [
             'timeout'     => 3,
             'redirection' => 0,
+            'sslverify'   => apply_filters( 'https_local_ssl_verify', false ), // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress core's filter for loopback requests.
         ] );
         if ( is_wp_error( $response ) ) {
             return null;

@@ -106,16 +106,33 @@ if ( ! function_exists( 'bible_plugin_defer_to_loaded_copy' ) ) {
 
 			if ( ! $can_switch || $ours === '' || $theirs === '' || version_compare( $theirs, $ours, '>=' ) ) {
 				// Not clearly older, or not ours to switch off: let the admin choose.
-				add_action( 'admin_notices', static function () use ( $other ) {
+				add_action( 'admin_notices', static function () use ( $other, $self ) {
+					// Both rows on the Plugins screen read "The Bible Plugin", so link
+					// each copy by folder rather than leave the admin to guess.
+					$links = [];
+					foreach ( [ $other, $self ] as $file ) {
+						$links[] = sprintf(
+							'<a href="%s">%s</a>',
+							esc_url( wp_nonce_url( admin_url( 'plugins.php?action=deactivate&plugin=' . rawurlencode( $file ) ), 'deactivate-plugin_' . $file ) ),
+							esc_html(
+								sprintf(
+									/* translators: %s: plugin folder, e.g. bible-plugin/bible-plugin.php */
+									__( 'Deactivate %s', 'scripture-reader' ),
+									$file
+								)
+							)
+						);
+					}
 					printf(
-						'<div class="notice notice-warning"><p>%s</p></div>',
+						'<div class="notice notice-warning"><p>%s</p><p>%s</p></div>',
 						esc_html(
 							sprintf(
 								/* translators: %s: plugin folder, e.g. bible-plugin/bible-plugin.php */
 								__( 'Two copies of The Bible Plugin are active. Only %s is running. Deactivate one of them: your settings are shared, so nothing is lost.', 'scripture-reader' ),
 								$other
 							)
-						)
+						),
+						implode( ' | ', $links ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped above.
 					);
 				} );
 				return;
@@ -169,8 +186,8 @@ if ( ! function_exists( 'bible_plugin_notice_inactive_copies' ) ) {
 					sprintf(
 						/* translators: %s: plugin folder(s), e.g. bible-plugin/bible-plugin.php */
 						_n(
-							'An old copy of The Bible Plugin (%s) is still installed but no longer needed. You can delete it safely: your settings stay with this copy.',
-							'Old copies of The Bible Plugin (%s) are still installed but no longer needed. You can delete them safely: your settings stay with this copy.',
+							'Another copy of The Bible Plugin (%s) is installed but not active, so it isn\'t needed. You can delete it safely: your settings stay with this copy.',
+							'Other copies of The Bible Plugin (%s) are installed but not active, so they aren\'t needed. You can delete them safely: your settings stay with this copy.',
 							count( $inactive ),
 							'scripture-reader'
 						),

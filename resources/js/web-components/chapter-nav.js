@@ -3,6 +3,7 @@ import {TBPElement} from "./base.js";
 import {withStores} from "@nanostores/lit";
 import {css, html, nothing} from "@spectrum-web-components/base";
 import {trackEvent} from "../analytics.js";
+import {__} from "../helpers.js";
 
 import {
     $chapter,
@@ -34,6 +35,7 @@ export class ChapterNav extends withStores(TBPElement, [$chapter, $hasPreviousCh
                         $visitPreviousChapter();
                         trackEvent('tbp_chapter_nav', { direction: 'previous' });
                     }}"
+                               label="${__('Previous chapter')}"
                                icon-only>
                         <sp-icon-arrow500 slot="icon" name="ui:Arrow100" style="transform: rotate(180deg);">
                         </sp-icon-arrow500>
@@ -44,6 +46,7 @@ export class ChapterNav extends withStores(TBPElement, [$chapter, $hasPreviousCh
                         $visitNextChapter();
                         trackEvent('tbp_chapter_nav', { direction: 'next' });
                     }}"
+                               label="${__('Next chapter')}"
                                icon-only>
                         <sp-icon-arrow500 slot="icon" name="ui:Arrow100"></sp-icon-arrow500>
                     </sp-button>` : ''}

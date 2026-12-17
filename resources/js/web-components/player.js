@@ -59,6 +59,23 @@ export class Scripture extends TBPElement {
             css`
                 :host {
                     --plyr-color-main: var(--spectrum-accent-color-1300);
+                    display: block;
+                    container: tbp-player / inline-size;
+                }
+
+                /* Plyr hides the volume slider on phones with a viewport media
+                   query, which misses a narrow reader on a wide page (and the
+                   reader is narrow on phones too, where the slider took 122px and
+                   squeezed the progress bar to 3px). Go by the player's width:
+                   keep the mute button, drop the slider, give the scrubber room. */
+                @container tbp-player (max-width: 480px) {
+                    .plyr__volume input[type="range"] {
+                        display: none;
+                    }
+
+                    .plyr__controls .plyr__progress__container {
+                        min-width: 80px;
+                    }
                 }
 
                 .player__svg {
