@@ -79,9 +79,7 @@ package-lock.json
 
 # Docs and project files not meant for the zip
 /README.md
-/bible.md
-/SHORTCODE-DOCUMENTATION.md
-/The Bible Plugin SRS.pdf
+/docs
 /mysite.sql.gz
 /a11y-report
 /zap-report

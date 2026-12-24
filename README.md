@@ -4,12 +4,17 @@ WordPress Plugin for a Bible Reading interface initially using the Bible Brain /
 
 ## Plugin Details
 
-- **Plugin URI:** [The Bible Plugin on GitHub](https://github.com/Reaching-Asia-Inc/The-Bible-Plugin)
-- **Author:** [Reaching Asia](https://reachingasia.com)
-- **Version:** rc1
-- **Requires WordPress:** 4.7+
-- **Tested up to:** 5.6
-- **Requires PHP:** 7.4+
+- **Repository:** [Reaching-Asia-Inc/The-Bible-Plugin](https://github.com/Reaching-Asia-Inc/The-Bible-Plugin)
+- **Owner and maintainer:** [Reaching Asia, Inc.](https://reachingasia.com)
+- **Originally developed by:** CodeZone
+- **WordPress.org slug:** `scripture-reader`
+- **Version, requirements and changelog:** see [readme.txt](readme.txt)
+
+## Documentation
+
+- [Shortcodes and verse popovers](docs/shortcodes.md)
+- [Releasing](docs/RELEASING.md): the pre-release review and how to publish a release
+- [Original requirements specification (2023)](docs/requirements-spec-2023.pdf)
 
 ## Requirements
 
@@ -299,7 +304,7 @@ To add local paratext Bible translations to the plugin, add their directory path
 ]
 ```
 
-paratext bibles can also be added via the `bible_plugin_local_bibles` filter.
+paratext bibles can also be added via the `bible-plugin.local_bibles` filter.
 
 #### Working with resources
 
@@ -324,40 +329,40 @@ public function show(RequestInterface $request) {
 
 ### Hooks
 
-The plugin provides several WordPress filters that allow you to customize its behavior. All hooks are prefixed with `bible_plugin_` to avoid conflicts with other plugins.
+The plugin provides several WordPress filters that allow you to customize its behavior. All hooks are prefixed with `bible-plugin.` to avoid conflicts with other plugins.
 
 #### Filters
 
 ##### Asset Management
-- `bible_plugin_allowed_styles`: Modify the list of allowed stylesheet handles
+- `bible-plugin.allowed_styles`: Modify the list of allowed stylesheet handles
   ```php
-  add_filter('bible_plugin_allowed_styles', function($styles) {
+  add_filter('bible-plugin.allowed_styles', function($styles) {
       $styles[] = 'my-custom-style';
       return $styles;
   });
   ```
 
-- `bible_plugin_allowed_scripts`: Modify the list of allowed script handles
+- `bible-plugin.allowed_scripts`: Modify the list of allowed script handles
   ```php
-  add_filter('bible_plugin_allowed_scripts', function($scripts) {
+  add_filter('bible-plugin.allowed_scripts', function($scripts) {
       $scripts[] = 'my-custom-script';
       return $scripts;
   });
   ```
 
 ##### JavaScript Configuration
-- `bible_plugin_javascript_globals`: Modify JavaScript global variables passed to the frontend
+- `bible-plugin.javascript_globals`: Modify JavaScript global variables passed to the frontend
   ```php
-  add_filter('bible_plugin_javascript_globals', function($globals) {
+  add_filter('bible-plugin.javascript_globals', function($globals) {
       $globals['customSetting'] = 'value';
       return $globals;
   });
   ```
 
 ##### Settings
-- `bible_plugin_settings_tabs`: Modify available settings tabs
+- `bible-plugin.settings_tabs`: Modify available settings tabs
   ```php
-  add_filter('bible_plugin_settings_tabs', function($tabs) {
+  add_filter('bible-plugin.settings_tabs', function($tabs) {
       $tabs['custom-tab'] = [
           'label' => 'Custom Tab',
           'callback' => 'my_custom_tab_callback'
@@ -367,9 +372,9 @@ The plugin provides several WordPress filters that allow you to customize its be
   ```
 
 ##### Bible Data
-- `bible_plugin_local_bibles`: Modify paratext Bible data before processing
+- `bible-plugin.local_bibles`: Modify paratext Bible data before processing
   ```php
-  add_filter('bible_plugin_local_bibles', function($bibles) {
+  add_filter('bible-plugin.local_bibles', function($bibles) {
       // Modify or add custom Paratext bibles
       $bibles['KJV'] = container()->get( ParatextBibles::class )->parse_dir( '/path/to/paratext/bible/KJV' );
       return $bibles;
@@ -377,17 +382,17 @@ The plugin provides several WordPress filters that allow you to customize its be
   ```
 
 ##### Views
-- `bible_plugin_before_render_view`: Modify view data before it's rendered
+- `bible-plugin.before_render_view`: Modify view data before it's rendered
   ```php
-  add_filter('bible_plugin_before_render_view', function($data) {
+  add_filter('bible-plugin.before_render_view', function($data) {
       // Modify $data
       return $data;
   });
   ```
 
-- `bible_plugin_after_render_view`: Modify rendered HTML output
+- `bible-plugin.after_render_view`: Modify rendered HTML output
   ```php
-  add_filter('bible_plugin_after_render_view', function($html, $view, $args) {
+  add_filter('bible-plugin.after_render_view', function($html, $view, $args) {
       // Modify $html
       return $html;
   }, 10, 3);

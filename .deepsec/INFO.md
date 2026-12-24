@@ -12,7 +12,7 @@ many third-party public WordPress sites.
 - `src/Sources`, `src/Services`, `src/Guzzle`: Bible Brains API client (`ApiSource`, `BibleBrainsMiddleware` adds the API key to request URLs), Paratext/USX parsing, zip extraction (`Extractor`, `ParatextExtractor`), shared-key fetch (`BibleBrainsKeys`).
 - `src/Providers`, `config/`: settings, assets, translations.
 - `resources/js`: Lit custom elements (`tbp-*`) that fetch from the REST API and render verse text.
-- `vendor-scoped/`, `vendor/`, `includes/class-tgm-plugin-activation.php`: third-party code, mostly excluded from review.
+- `vendor-scoped/`, `vendor/`: third-party code, mostly excluded from review.
 
 ## Threat model
 
