@@ -79,6 +79,7 @@ package-lock.json
 
 # Docs and project files not meant for the zip
 /README.md
+/SECURITY.md
 /docs
 /mysite.sql.gz
 /a11y-report
