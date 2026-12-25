@@ -3,6 +3,7 @@ vendor-scoped
 node_modules
 .idea
 .phpunit.result.cache
+.phpunit.cache/
 tmp-*
 dist/*
 mysite.sql.gz

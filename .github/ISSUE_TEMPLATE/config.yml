@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Help setting up the plugin on your site
+    url: https://ticket.thebibleplugin.com/open.php
+    about: Questions about installing, configuring or using The Bible Plugin go to our support desk. No account is needed.
+  - name: Guides and documentation
+    url: https://support.thebibleplugin.com/docs/
+    about: Step-by-step guides for installing the plugin, choosing translations and adding Scripture to your pages.
+  - name: Report a security problem
+    url: https://github.com/Reaching-Asia-Inc/The-Bible-Plugin/security/advisories/new
+    about: Please report security problems privately, not in a public issue.
