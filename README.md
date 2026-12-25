@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/TheBiblePlugin_Logo_Dark.svg">
+    <img src="docs/images/TheBiblePlugin_Logo.svg" alt="The Bible Plugin logo" width="220">
+  </picture>
+</p>
+
 # The Bible Plugin
 
 [![Tests](https://github.com/Reaching-Asia-Inc/The-Bible-Plugin/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Reaching-Asia-Inc/The-Bible-Plugin/actions/workflows/ci.yml)
