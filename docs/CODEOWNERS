@@ -1,0 +1,3 @@
+# Default reviewer for every file in the repository.
+# GitHub automatically requests a review from the code owner on pull requests opened by others.
+* @ajpartner
