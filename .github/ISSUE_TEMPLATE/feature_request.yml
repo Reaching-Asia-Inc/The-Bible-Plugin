@@ -1,0 +1,32 @@
+name: Feature request
+description: Suggest an idea or improvement for The Bible Plugin.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for your idea. Please check the [open issues](https://github.com/Reaching-Asia-Inc/The-Bible-Plugin/issues) first in case someone has already suggested it.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would this help with?
+      description: Describe who it's for and what they're trying to do, for example "Church sites want to show a verse of the day on their home page."
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: How might the plugin do this?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you've tried
+      description: Other plugins, workarounds or approaches you've considered.
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: Examples, mock-ups, languages or translations involved.

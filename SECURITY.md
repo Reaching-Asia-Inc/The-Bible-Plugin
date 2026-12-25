@@ -33,6 +33,10 @@ Please include:
 - We'll keep you informed while we investigate and fix it, and agree a disclosure date with you.
 - Once a fix is released, we're glad to credit you in the changelog unless you'd prefer to stay anonymous.
 
+## Not a security problem?
+
+For help installing or setting up the plugin, see the [support guides](https://support.thebibleplugin.com/docs/) or [open a support ticket](https://ticket.thebibleplugin.com/open.php).
+
 ## Scope
 
 This policy covers the code in this repository. Problems in WordPress itself, in other plugins or themes, or in the Bible Brain service should be reported to their own maintainers.
