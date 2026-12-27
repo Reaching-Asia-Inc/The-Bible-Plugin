@@ -50,8 +50,9 @@ php bin/add-abspath-guards.php "$DEST/vendor-scoped"
 sed -i.bak '/^ \* GitHub Plugin URI:/d' "$DEST/$MAIN"
 rm -f "$DEST/$MAIN.bak"
 
-# Nothing dev-only should be left.
-leftovers=$(cd "$DEST" && find . \( -name '*.map' -o -name '.env' -o -name '.env.*' -o -name 'tests' -o -path './vendor-scoped/*/test' -o -path './vendor-scoped/*/example' -o -name 'phpunit.xml*' -o -name 'composer.lock' -o -name 'package*.json' \) -print; if [ -d bible-plugin ]; then echo ./bible-plugin; fi)
+# Nothing dev-only should be left. The plugin's own package.json and
+# package-lock.json are expected (see .distignore); any others aren't.
+leftovers=$(cd "$DEST" && find . \( -name '*.map' -o -name '.env' -o -name '.env.*' -o -name 'tests' -o -path './vendor-scoped/*/test' -o -path './vendor-scoped/*/example' -o -name 'phpunit.xml*' -o -name 'composer.lock' -o \( -name 'package*.json' ! -path './package.json' ! -path './package-lock.json' \) \) -print; if [ -d bible-plugin ]; then echo ./bible-plugin; fi)
 if [ -n "$leftovers" ]; then
   echo "Dev files left in the build:" >&2
   echo "$leftovers" >&2

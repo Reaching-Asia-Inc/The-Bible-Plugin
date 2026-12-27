@@ -26,6 +26,10 @@ class BibleBrainsKeys {
     const REMOTE_LAST_GOOD_KEY = 'bible_brains_remote_keys_last_good';
     const BAD_KEY_TTL = DAY_IN_SECONDS;
     const FAILING_CACHE_KEY = 'bible_brains_keys_failing';
+    // Refreshing the list after it expires is done in the background (WP-Cron),
+    // not during a visitor's page load. Until it runs, the last good list is used.
+    const REFRESH_HOOK = 'bible_plugin_refresh_key_list';
+    const DEFERRED_TTL = 10 * MINUTE_IN_SECONDS;
     const EMPTY_REMOTE = [
         'keys'    => [],
         'revoked' => [],
@@ -65,23 +69,39 @@ class BibleBrainsKeys {
      * gives an empty list. A well-formed list with no keys is not a failure:
      * it retires every shared key.
      *
+     * When the cached list has expired during a visitor's page load and a last
+     * good list exists, the request isn't made there: the last good list is
+     * used and a background refresh is scheduled (see REFRESH_HOOK). Admin
+     * screens, WP-Cron and WP-CLI fetch straight away, as does a site that has
+     * never had a good list.
+     *
+     * @param bool $force Fetch now, ignoring the cached list (the background refresh).
+     *
      * @return array{keys: array, revoked: array, version: mixed}
      */
-    public function fetch_remote(): array {
-        $cached = $this->cache->get( self::REMOTE_CACHE_KEY );
-        if ( is_array( $cached ) && isset( $cached['keys'], $cached['revoked'] ) ) {
-            return $cached;
+    public function fetch_remote( bool $force = false ): array {
+        if ( ! $force ) {
+            $cached = $this->cache->get( self::REMOTE_CACHE_KEY );
+            if ( is_array( $cached ) && isset( $cached['keys'], $cached['revoked'] ) ) {
+                return $cached;
+            }
         }
 
         $last_good = $this->cache->get( self::REMOTE_LAST_GOOD_KEY );
         $fallback = is_array( $last_good ) && isset( $last_good['keys'], $last_good['revoked'] )
             ? $last_good
             : self::EMPTY_REMOTE;
+
+        if ( ! $force && $fallback !== self::EMPTY_REMOTE && $this->should_defer_fetch() ) {
+            $this->schedule_refresh();
+            $this->cache->set( self::REMOTE_CACHE_KEY, $fallback, self::DEFERRED_TTL );
+            return $fallback;
+        }
         $result = $fallback;
         $ttl = $fallback === self::EMPTY_REMOTE ? self::REMOTE_FIRST_FAILURE_TTL : self::REMOTE_FAILURE_TTL;
 
         try {
-            // Short timeouts: this can run during a visitor's page load.
+            // Short timeouts: on a site with no good list yet this runs during a page load.
             $response = $this->client->get( $this->remote_url(), [
                 'timeout' => 3,
                 'connect_timeout' => 2,
@@ -110,6 +130,35 @@ class BibleBrainsKeys {
         $this->cache->set( self::REMOTE_CACHE_KEY, $result, $ttl );
 
         return $result;
+    }
+
+    /**
+     * Whether an expired key list should be refreshed in the background rather
+     * than now: true on front-end and REST requests, false in wp-admin, WP-Cron
+     * and WP-CLI.
+     *
+     * @return bool
+     */
+    protected function should_defer_fetch(): bool
+    {
+        if ( is_admin() || wp_doing_cron() ) {
+            return false;
+        }
+
+        return ! ( defined( 'WP_CLI' ) && WP_CLI );
+    }
+
+    /**
+     * Schedule a one-off background refresh of the key list, unless one is
+     * already waiting.
+     *
+     * @return void
+     */
+    protected function schedule_refresh(): void
+    {
+        if ( ! wp_next_scheduled( self::REFRESH_HOOK ) ) {
+            wp_schedule_single_event( time(), self::REFRESH_HOOK );
+        }
     }
 
     /**

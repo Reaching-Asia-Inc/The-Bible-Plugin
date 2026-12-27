@@ -12,7 +12,7 @@
 
 **Putting the Word in WordPress.** A free, open-source Bible reader for WordPress sites.
 
-The Bible Plugin adds Scripture to your website: a full Bible reader, passages anywhere you can add a shortcode, and verse popovers. Text, audio and video come from [Bible Brain](https://www.faithcomesbyhearing.com/bible-brain), with access to more than 2,000 languages, and you can also serve your own Bibles from Paratext files. Readers stay on your site, read in their own language, and need nothing but a browser.
+The Bible Plugin adds Scripture to your website: a full Bible reader, passages anywhere you can add a shortcode, and verse popovers. Text, audio and video come from [Bible Brain](https://www.faithcomesbyhearing.com/bible-brain), with access to more than 2,800 languages, and you can also serve your own Bibles from Paratext files. Readers stay on your site, read in their own language, and need nothing but a browser.
 
 **[See it in action →](https://bible.thebibleplugin.com/?reference=John+1)**
 

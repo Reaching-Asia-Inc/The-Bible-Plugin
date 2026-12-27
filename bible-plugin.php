@@ -5,7 +5,7 @@
  * Description: A bible plugin for WordPress.
  * Text Domain: scripture-reader
  * Domain Path: /languages
- * Version: 2.0.4
+ * Version: 2.0.5
  * Author: Reaching Asia
  * Author URI: https://reachingasia.com
  * License: GPL-2.0-or-later
@@ -37,7 +37,7 @@ if ( $bible_plugin_loaded_copy !== null ) {
 }
 bible_plugin_notice_inactive_copies( __FILE__ );
 
-$boot_providers = [
+$bible_plugin_boot_providers = [
     ConfigProvider::class,
     PluginProvider::class
 ];
@@ -49,8 +49,8 @@ $bible_plugin_is_dev = getenv( 'APP_ENV' ) === 'testing'
 if ( $bible_plugin_is_dev
     && file_exists( plugin_dir_path( __FILE__ ) . '/.env' )
     && is_file( __DIR__ . '/vendor-scoped/vlucas/phpdotenv/src/Dotenv.php' ) ) {
-    $dotenv = Dotenv::createImmutable( __DIR__ );
-    $dotenv->load();
+    $bible_plugin_dotenv = Dotenv::createImmutable( __DIR__ );
+    $bible_plugin_dotenv->load();
 }
 require plugin_dir_path( __FILE__ ) . '/src/Services/ErrorHandler.php';
 
@@ -61,17 +61,17 @@ require_once plugin_dir_path( __FILE__ ) . 'vendor-scoped/autoload.php';
 require_once plugin_dir_path( __FILE__ ) . 'vendor/autoload.php';
 require_once plugin_dir_path( __FILE__ ) . 'src/helpers.php';
 
-$container = ContainerFactory::singleton();
+$bible_plugin_container = ContainerFactory::singleton();
 
-$container->get( ErrorHandler::class );
+$bible_plugin_container->get( ErrorHandler::class );
 
 
 // Add any services providers required to init the plugin
 
-foreach ( $boot_providers as $provider ) {
-    $container->addServiceProvider( $container->get( $provider ) );
+foreach ( $bible_plugin_boot_providers as $bible_plugin_provider ) {
+    $bible_plugin_container->addServiceProvider( $bible_plugin_container->get( $bible_plugin_provider ) );
 }
 
 // Init the plugin
-$tbp_plugin = $container->get( Plugin::class );
-$tbp_plugin->init();
+$bible_plugin = $bible_plugin_container->get( Plugin::class );
+$bible_plugin->init();

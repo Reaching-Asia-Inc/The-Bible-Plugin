@@ -86,6 +86,9 @@ class BibleBrainsProvider extends AbstractServiceProvider implements BootableSer
      */
     public function boot(): void
     {
-        // TODO: Implement boot() method.
+        // The background refresh of the shared key list (see BibleBrainsKeys::fetch_remote()).
+        add_action( BibleBrainsKeys::REFRESH_HOOK, function () {
+            container()->get( BibleBrainsKeys::class )->fetch_remote( true );
+        } );
     }
 }

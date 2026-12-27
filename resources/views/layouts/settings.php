@@ -74,7 +74,7 @@ $right        = $right ?? '';
             <sp-toast variant="negative" size="s" float open>
 				<?php esc_html_e( 'You must add your Bible Brain API Key in order for this plugin to work.', 'scripture-reader' ) ?>
 
-                <a href="https://scripture.api.bible/docs" slot="action">
+                <a href="https://4.dbt.io/api_key/request" slot="action">
                     <sp-button
                             static="white"
                             variant="secondary"

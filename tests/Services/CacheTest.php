@@ -71,7 +71,7 @@ class CacheTest extends TestCase
 
         // phpcs:ignore
         $wpdb = $this->getMockBuilder(\stdClass::class)
-            ->addMethods( [ 'query', '_escape', 'prepare' ] )
+            ->addMethods( [ 'query', '_escape', 'prepare', 'esc_like' ] )
             ->getMock();
 
         // Add required methods
@@ -81,13 +81,15 @@ class CacheTest extends TestCase
             return vsprintf( $query, $args );
         });
         $wpdb->method( '_escape' )->willReturnCallback( fn( $v ) => $v );
+        $wpdb->method( 'esc_like' )->willReturnCallback( fn( $v ) => addcslashes( $v, '_%\\' ) );
 
         // Add required properties
-        $wpdb->prefix = 'wp_'; // <-- or whatever your test expects
+        $wpdb->prefix  = 'wp_';
+        $wpdb->options = 'wp_options';
 
         $wpdb->expects( $this->once() )
             ->method( 'query' )
-            ->with( $this->stringContains( "DELETE FROM" ) )
+            ->with( $this->stringContains( "DELETE FROM wp_options" ) )
             ->willReturn( true );
 
         // Mock get_transient to return values before flush and false after

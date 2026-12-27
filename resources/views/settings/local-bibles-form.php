@@ -63,13 +63,6 @@ $this->layout( 'layouts/settings', compact( 'tab' ) );
             '<div class="notice notice-error is-dismissible"><p>%s</p></div>',
             esc_html( $error_message )
         );
-    } elseif ( isset( $_GET['upload-success'], $_GET['message'] ) ) {
-        // Backward-compatible fallback using query parameters
-        $message = sanitize_text_field( rawurldecode( wp_unslash( $_GET['message'] ) ) );
-        printf(
-            '<div class="notice notice-success is-dismissible"><p>%s</p></div>',
-            esc_html( $message )
-        );
     }
     ?>
     <h1><?php echo esc_html__( 'Custom Paratext Bibles', 'scripture-reader' ); ?></h1>

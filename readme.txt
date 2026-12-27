@@ -4,17 +4,17 @@ Tags: bible, scripture, bible reader, audio bible, verse
 Requires at least: 6.3
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.0.4
+Stable tag: 2.0.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Add a full Bible reader, Scripture passages and verse popovers to your site, in hundreds of languages, with text, audio and video.
+Add a full Bible reader, Scripture passages and verse popovers to your site, in more than 2,800 languages, with text, audio and video.
 
 == Description ==
 
 The Bible Plugin puts Scripture on your WordPress site. Readers can browse the whole Bible, switch language and translation, listen to audio, watch video and share verses, without leaving your site.
 
-Scripture comes from Bible Brain by Faith Comes By Hearing, which offers text, audio and video Bibles in hundreds of languages. You can also upload your own Bibles in Paratext format.
+Scripture comes from Bible Brain by Faith Comes By Hearing, which offers text, audio and video Bibles in more than 2,800 languages. You can also upload your own Bibles in Paratext format.
 
 = Features =
 
@@ -57,6 +57,10 @@ It's strongly recommended. Without a key of your own, the plugin uses a shared p
 
 Install this version from WordPress.org (or upload its zip) and activate it. It installs next to the old copy (folder `bible-plugin`), deactivates the old copy for you, and keeps your settings, uploaded Bibles and Bible Brain key, because both copies share them. Then delete the old copy from the Plugins screen: that doesn't remove your settings.
 
+= What happens to my settings and uploaded Bibles if I delete the plugin? =
+
+Deleting the plugin from the Plugins screen removes everything it stored: its settings, your Bible Brain API key, cached Scripture and **every Paratext Bible you uploaded**. Keep a copy of your Paratext ZIP files if you may want them again. Deactivating the plugin keeps everything.
+
 = Are uploaded Bibles protected on nginx? =
 
 Uploaded Paratext Bibles are stored in `wp-content/uploads/bible-plugin/`, with a `.htaccess` file that stops visitors downloading them directly. nginx ignores `.htaccess`, so on an nginx host add this rule to the site's server block (adjust the path if your uploads folder is elsewhere):
@@ -88,10 +92,10 @@ The plugin gets Bible text, audio and video, and the lists of languages and tran
 
 = The Bible Plugin key list (thebibleplugin.com) =
 
-If your site has no Bible Brain API key of its own, the plugin downloads the current list of shared keys from `https://thebibleplugin.com/wp-json/bible-plugin/v1/keys`.
+If your site has no Bible Brain API key of its own, the plugin downloads the current list of shared keys from `https://thebibleplugin.com/wp-json/bible-plugin/v1/keys`. The shared keys are issued by Faith Comes By Hearing for The Bible Plugin, and this arrangement is how they asked us to provide them.
 
-* When: at most once a day, and only while your site has no key of its own. Add your own key and the call stops.
-* What is sent: a plain request, with no data about your site or its visitors. Your server's IP address is visible to thebibleplugin.com.
+* When: at most once a day, in the background, and only while your site has no key of its own. Add your own key and the call stops.
+* What is sent: an identifier computed from the plugin's own main file, so the list is only served to the plugin. It contains nothing about your site or its visitors. Your server's IP address is visible to thebibleplugin.com.
 * Privacy: [The Bible Plugin privacy policy](https://thebibleplugin.com/privacy-policy/)
 
 = The Bible Plugin support (support.thebibleplugin.com) =
@@ -108,9 +112,16 @@ If your site already loads Google Analytics (`gtag`) or Google Tag Manager (`dat
 
 == Changelog ==
 
+= 2.0.5 =
+* The shared key list is refreshed in the background, so visitors never wait on it.
+* Links to signed audio and video files are no longer changed, which could stop some videos playing.
+* The "More Info" link for a missing API key now goes to the Bible Brain key request page.
+* Remove an unused admin notice that could be shown through a crafted link.
+* Housekeeping for the WordPress.org directory: Plugin Check fixes, versioned assets, and the build files needed to rebuild the scripts.
+
 = 2.0.4 =
 * Security: fix cross-site scripting in the `[tbp-bible]` shortcode's reference attribute.
-* Security: stop the Bible Brains API key leaking through error messages and third-party URLs; bundled fallback keys now rotate from a remote list.
+* Security: stop the Bible Brain API key leaking through error messages and third-party URLs; shared keys now rotate from a remote list, with revocation.
 * Security: harden Paratext uploads (path traversal, file-type allowlist, size limits, deny-all protection for the upload folder).
 * Security: lock down the public REST endpoints and render verse text as text, not HTML.
 * Remove the leftover plugin installer (TGMPA).
@@ -125,6 +136,9 @@ If your site already loads Google Analytics (`gtag`) or Google Tag Manager (`dat
 * Fix the share link's URL encoding.
 
 == Upgrade Notice ==
+
+= 2.0.5 =
+Maintenance release: faster pages for sites using the shared keys, and a fix for some videos. Update recommended.
 
 = 2.0.4 =
 Security release: fixes cross-site scripting, API key exposure and upload path traversal. Update recommended. Coming from the GitHub release (folder bible-plugin)? Activating this version deactivates the old copy and keeps your settings; you can then delete the old copy.

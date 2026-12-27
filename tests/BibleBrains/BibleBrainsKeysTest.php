@@ -179,6 +179,11 @@ class BibleBrainsKeysTest extends TestCase
             new Response( 200, [], json_encode( [ 'keys' => [], 'revoked' => [ 'remote-3' ], 'version' => '10' ] ) )
         );
 
+        // In wp-admin an expired list is fetched straight away. (On the front
+        // end it's refreshed in the background instead; see BibleBrainsKeysTest
+        // in tests/Services.)
+        set_current_screen( 'dashboard' );
+
         $keys = $this->keys();
         $this->assertEquals( [ 'remote-1' ], $keys->all() );
         $this->assertEquals( 0, $this->cache->ttls[ BibleBrainsKeys::REMOTE_LAST_GOOD_KEY ] );
@@ -205,6 +210,8 @@ class BibleBrainsKeysTest extends TestCase
         $this->client = $this->createMock( Client::class );
         $this->client->method( 'get' )->willReturn( new Response( 503, [], 'down' ) );
         $this->assertEquals( [], $this->keys()->all() );
+
+        set_current_screen( 'front' );
     }
 
     /**

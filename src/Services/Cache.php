@@ -71,14 +71,12 @@ class Cache {
     public function flush() {
         global $wpdb;
 
-        $table = isset( $wpdb->options ) ? $wpdb->options : $wpdb->prefix . 'options';
-        $table = esc_sql( $table );
-
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- bulk-deletes the plugin's own transients; there is no API for that.
         $wpdb->query(
-            "DELETE FROM `$table` WHERE " . $wpdb->prepare( //phpcs:ignore
-                "option_name LIKE %s OR option_name LIKE %s",
-                '_transient_bible_plugin_%',
-                '_transient_timeout_bible_plugin_%'
+            $wpdb->prepare(
+                "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",
+                $wpdb->esc_like( '_transient_bible_plugin_' ) . '%',
+                $wpdb->esc_like( '_transient_timeout_bible_plugin_' ) . '%'
             )
         );
     }

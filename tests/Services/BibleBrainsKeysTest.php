@@ -114,7 +114,9 @@ class BibleBrainsKeysTest extends TestCase {
             return true;
         } );
 
-        $this->service->fetch_remote();
+        // Forced, as the background refresh does: an unforced fetch on the
+        // front end defers to it when there's a last good list.
+        $this->service->fetch_remote( true );
 
         return $writes;
     }
@@ -136,6 +138,62 @@ class BibleBrainsKeysTest extends TestCase {
         $writes = $this->failing_fetch_writes( $last_good );
 
         $this->assertEquals( [ $last_good, BibleBrainsKeys::REMOTE_FAILURE_TTL ], $writes[ BibleBrainsKeys::REMOTE_CACHE_KEY ] );
+    }
+
+    /**
+     * @test
+     */
+    public function it_defers_an_expired_list_to_a_background_refresh_on_the_front_end() {
+        wp_clear_scheduled_hook( BibleBrainsKeys::REFRESH_HOOK );
+        $last_good = [ 'keys' => [ 'good-key' ], 'revoked' => [], 'version' => 3 ];
+        $this->cache->method( 'get' )->willReturnCallback( function ( $key ) use ( $last_good ) {
+            return $key === BibleBrainsKeys::REMOTE_LAST_GOOD_KEY ? $last_good : false;
+        } );
+
+        // No request during the visitor's page load.
+        $this->client->expects( $this->never() )->method( 'get' );
+
+        $writes = [];
+        $this->cache->method( 'set' )->willReturnCallback( function ( $key, $value, $ttl ) use ( &$writes ) {
+            $writes[ $key ] = [ $value, $ttl ];
+            return true;
+        } );
+
+        $this->assertEquals( $last_good, $this->service->fetch_remote() );
+        $this->assertEquals( [ $last_good, BibleBrainsKeys::DEFERRED_TTL ], $writes[ BibleBrainsKeys::REMOTE_CACHE_KEY ] );
+        $this->assertNotFalse( wp_next_scheduled( BibleBrainsKeys::REFRESH_HOOK ) );
+
+        wp_clear_scheduled_hook( BibleBrainsKeys::REFRESH_HOOK );
+    }
+
+    /**
+     * @test
+     */
+    public function it_fetches_an_expired_list_straight_away_in_the_admin() {
+        set_current_screen( 'dashboard' );
+        $last_good = [ 'keys' => [ 'good-key' ], 'revoked' => [], 'version' => 3 ];
+        $this->cache->method( 'get' )->willReturnCallback( function ( $key ) use ( $last_good ) {
+            return $key === BibleBrainsKeys::REMOTE_LAST_GOOD_KEY ? $last_good : false;
+        } );
+        $this->client->expects( $this->once() )
+            ->method( 'get' )
+            ->willReturn( new Response( 200, [], json_encode( [ 'keys' => [ 'new-key' ] ] ) ) );
+
+        $this->assertEquals( [ 'new-key' ], $this->service->fetch_remote()['keys'] );
+
+        set_current_screen( 'front' );
+    }
+
+    /**
+     * @test
+     */
+    public function the_background_refresh_fetches_even_when_the_list_is_cached() {
+        $this->cache->method( 'get' )->willReturn( [ 'keys' => [ 'old-key' ], 'revoked' => [], 'version' => 1 ] );
+        $this->client->expects( $this->once() )
+            ->method( 'get' )
+            ->willReturn( new Response( 200, [], json_encode( [ 'keys' => [ 'new-key' ] ] ) ) );
+
+        $this->assertEquals( [ 'new-key' ], $this->service->fetch_remote( true )['keys'] );
     }
 
     /**

@@ -86,8 +86,8 @@ Restore the main site (dev plugin active, key verified, test pages and Bibles re
 
 1. On a branch, update the version in **both** `bible-plugin.php` (`Version:`) and `readme.txt` (`Stable tag:`), and add the changelog entry and upgrade notice to `readme.txt`. Patch releases (2.0.4 → 2.0.5) are for fixes, minor releases (2.0.x → 2.1.0) for new features.
 2. Run the review above, then merge the release pull request into `main`.
-3. Tag the merge commit on `main` with the version number (for example `2.0.5`) and push the tag. In GitHub Desktop: **History** → right-click the commit → **Create Tag…**, then **Push origin**. Don't create the release in GitHub's web interface: the Release workflow creates it when the tag arrives, and it fails if a release with that tag already exists.
-4. The Release workflow builds `bible-plugin.zip` (GitHub installs) and `scripture-reader-wporg.zip` (WordPress.org) and attaches both to the GitHub Release. Check that both are there.
+3. Tag the merge commit on `main` with the version number (for example `2.0.5`) and push the tag. In GitHub Desktop: **History** → right-click the commit → **Create Tag…**, then **Push origin**. Let the Release workflow create the release when the tag arrives, named after the tag; there's no need to draft one in GitHub's web interface. Only organization admins can push version tags (the **Protect release tags** ruleset).
+4. The Release workflow builds `bible-plugin.zip` (GitHub installs) and `scripture-reader-wporg.zip` (WordPress.org) and attaches both to the GitHub Release. Check that both are there, then edit the release to add its notes (the changelog entry from `readme.txt`).
 5. Copy the WordPress.org build to the plugin's WordPress.org SVN repository (`trunk/` and `tags/<version>/`).
 
 `bin/version.sh` does steps 1 and 3 in one go, but it commits straight to `main`, skips the pull request and only runs on macOS. It stops working once `main` requires pull requests, so use the steps above until it's updated.
