@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 #
-# Builds the WordPress.org zip: build/scripture-reader.zip.
+# Builds the WordPress.org zip: build/tbp-bible-reader.zip.
 #
 # Run it after the assets and PHP dependencies are built:
 #   npm ci && npm run build
 #   ./bin/setup-scoper.sh && composer install --no-dev
 #
-# It copies the plugin into build/scripture-reader without anything listed in
+# It copies the plugin into build/tbp-bible-reader without anything listed in
 # .distignore, removes the GitHub Plugin URI header (WP.org updates the plugin
 # itself), guards vendor-scoped/ files against direct access, checks that
 # nothing dev-only slipped through, and zips it.
@@ -17,7 +17,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 # The WordPress.org slug. It names the folder in the zip (and so the installed
 # plugin folder) and matches the text domain. The main file keeps its name so
 # GitHub installs, whose folder is bible-plugin/, stay active after updating.
-SLUG="scripture-reader"
+SLUG="tbp-bible-reader"
 MAIN="bible-plugin.php"
 BUILD_DIR="build"
 DEST="$BUILD_DIR/$SLUG"

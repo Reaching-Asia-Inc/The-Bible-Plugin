@@ -289,12 +289,12 @@ class Scripture {
             // missing key, not a missing Bible.
             if ( !container()->get( BibleBrainsKeys::class )->has_any_key() ) {
                 throw new BiblePluginException(
-                    esc_html__( 'No Bible Brains API key is set. Add one in the Bible Plugin settings.', 'scripture-reader' ),
+                    esc_html__( 'No Bible Brains API key is set. Add one in the Bible Plugin settings.', 'tbp-bible-reader' ),
                     (int) BiblePluginException::NO_API_KEY
                 );
             }
             throw new BiblePluginException(
-                esc_html__( 'Bible version not found or contains no books.', 'scripture-reader' ),
+                esc_html__( 'Bible version not found or contains no books.', 'tbp-bible-reader' ),
                 (int) BiblePluginException::BIBLE_NOT_FOUND
             );
         }

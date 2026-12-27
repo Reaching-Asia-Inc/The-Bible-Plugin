@@ -418,7 +418,7 @@ function public_error_message( \Throwable $e, string $context = '' ): string {
         ) );
     }
 
-    return __( 'Scripture could not be loaded right now. Please try again later.', 'scripture-reader' );
+    return __( 'Scripture could not be loaded right now. Please try again later.', 'tbp-bible-reader' );
 }
 
 /**

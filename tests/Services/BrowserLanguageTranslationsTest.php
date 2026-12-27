@@ -19,7 +19,7 @@ class BrowserLanguageTranslationsTest extends TestCase
     protected function tearDown(): void
     {
         unset( $_SERVER['HTTP_ACCEPT_LANGUAGE'] );
-        unload_textdomain( 'scripture-reader' );
+        unload_textdomain( 'tbp-bible-reader' );
         container()->get( Translations::class )->init();
         parent::tearDown();
     }
@@ -33,9 +33,9 @@ class BrowserLanguageTranslationsTest extends TestCase
 
         // Any later load (a theme, another plugin) used to hide the strings
         // again, because it resets the translation controller's locale.
-        load_textdomain( 'bible-plugin-test-other', \CodeZone\Bible\languages_path( 'scripture-reader-vi.mo' ) );
+        load_textdomain( 'bible-plugin-test-other', \CodeZone\Bible\languages_path( 'tbp-bible-reader-vi.mo' ) );
 
-        $this->assertSame( 'Antiguo Testamento', _x( 'Old Testament', 'reader', 'scripture-reader' ) );
+        $this->assertSame( 'Antiguo Testamento', _x( 'Old Testament', 'reader', 'tbp-bible-reader' ) );
 
         $globals = config( 'assets.javascript_globals' );
         $globals = is_callable( $globals ) ? $globals() : $globals;

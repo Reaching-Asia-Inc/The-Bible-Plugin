@@ -38,11 +38,11 @@ class CustomizationFormController {
         $nonce = wp_create_nonce( 'bible-brains' );
         $color_scheme_options = [
             [
-                'itemText' => __( 'Light', 'scripture-reader' ),
+                'itemText' => __( 'Light', 'tbp-bible-reader' ),
                 'value'    => 'light',
             ],
             [
-                'itemText' => __( 'Dark', 'scripture-reader' ),
+                'itemText' => __( 'Dark', 'tbp-bible-reader' ),
                 'value'    => 'dark',
             ]
         ];
@@ -77,7 +77,7 @@ class CustomizationFormController {
             return [
                 'code' => 400,
                 'errors' => $errors,
-                'message' => __( 'Please complete the required fields.', 'scripture-reader' ),
+                'message' => __( 'Please complete the required fields.', 'tbp-bible-reader' ),
             ];
         }
 
@@ -97,9 +97,9 @@ class CustomizationFormController {
             return [
                 'code' => 500,
                 'errors' => [
-                    'general' => __( 'Form could not be submitted.', 'scripture-reader' ),
+                    'general' => __( 'Form could not be submitted.', 'tbp-bible-reader' ),
                 ],
-                'message' => __( 'Form could not be submitted.', 'scripture-reader' ),
+                'message' => __( 'Form could not be submitted.', 'tbp-bible-reader' ),
             ];
         }
 

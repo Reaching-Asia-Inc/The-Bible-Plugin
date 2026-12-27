@@ -4,7 +4,7 @@ Run this review before every release, and whenever someone asks for a "manual re
 
 ## Rules
 
-- **Test the release, not the dev folder.** Build the zip with `bin/build-wporg.sh` (output: `build/scripture-reader.zip`). Install it through **wp-admin → Plugins → Add New → Upload** on the DDEV site and test that copy. The dev checkout in `wp-content/plugins/bible-plugin` stays deactivated while you test. Packaging bugs (missing files, scoping, a nested copy, `tmp-*/` folders) only show up this way.
+- **Test the release, not the dev folder.** Build the zip with `bin/build-wporg.sh` (output: `build/tbp-bible-reader.zip`). Install it through **wp-admin → Plugins → Add New → Upload** on the DDEV site and test that copy. The dev checkout in `wp-content/plugins/bible-plugin` stays deactivated while you test. Packaging bugs (missing files, scoping, a nested copy, `tmp-*/` folders) only show up this way.
 - **Never lose the Bible Brains key.** Before anything that can delete it (Remove key, uninstall), save it with `ddev wp --skip-plugins option get bible_plugin_bible_brains_key > <backup-folder>/key`. Restore it with `option update`, check that it matches, then delete the backup. Never print the key.
 - Before destructive steps, take a DB snapshot (`ddev snapshot --name <name>`) and copy `wp-content/uploads/bible-plugin` as well. The snapshot doesn't cover files.
 - Ask before uninstalling, deleting uploaded Bibles, or saving a bad key on the main site.
@@ -27,12 +27,12 @@ Run this review before every release, and whenever someone asks for a "manual re
 - [ ] PHPUnit on PHP 7.4 and 8.x (see CI: `bin/install-wp-tests.sh`, then `vendor/bin/phpunit`), plus `./bin/test-phpcs.sh`
 - [ ] `npm run code-security:scan:patterns` (Node 22): no new critical or high findings
 - [ ] `BASE_URL=https://bible-plugin.ddev.site npm run accessibility:scan`: no serious or critical findings in plugin components (theme ones don't count)
-- [ ] Plugin Check against the **installed zip** (`ddev wp plugin check scripture-reader`): 0 errors in our code and in `vendor-scoped/codezone/`. Record the warning count.
+- [ ] Plugin Check against the **installed zip** (`ddev wp plugin check tbp-bible-reader`): 0 errors in our code and in `vendor-scoped/codezone/`. Record the warning count.
 - [ ] GitHub CI green on the branch
 
 ## 2. Build
 
-- [ ] Zip about 2 MB, a single `scripture-reader/` folder, no `.env`, no dev vendor, no nested `bible-plugin/`, no `tmp-*/`, no gettext gh-pages demo, no GitHub Plugin URI header
+- [ ] Zip about 2 MB, a single `tbp-bible-reader/` folder, no `.env`, no dev vendor, no nested `bible-plugin/`, no `tmp-*/`, no gettext gh-pages demo, no GitHub Plugin URI header
 - [ ] Plugin header version = readme Stable tag, with a changelog entry and an upgrade notice for it
 - [ ] readme External services lists every remote host the plugin contacts (Bible Brains, thebibleplugin.com key list, support iframe). Network tab: no requests to any other third party (no cdn.plyr.io, no api.iconify.design).
 
@@ -87,7 +87,7 @@ Restore the main site (dev plugin active, key verified, test pages and Bibles re
 1. On a branch, update the version in **both** `bible-plugin.php` (`Version:`) and `readme.txt` (`Stable tag:`), and add the changelog entry and upgrade notice to `readme.txt`. Patch releases (2.0.4 → 2.0.5) are for fixes, minor releases (2.0.x → 2.1.0) for new features.
 2. Run the review above, then merge the release pull request into `main`.
 3. Tag the merge commit on `main` with the version number (for example `2.0.5`) and push the tag. In GitHub Desktop: **History** → right-click the commit → **Create Tag…**, then **Push origin**. Let the Release workflow create the release when the tag arrives, named after the tag; there's no need to draft one in GitHub's web interface. Only organization admins can push version tags (the **Protect release tags** ruleset).
-4. The Release workflow builds `bible-plugin.zip` (GitHub installs) and `scripture-reader-wporg.zip` (WordPress.org) and attaches both to the GitHub Release. Check that both are there, then edit the release to add its notes (the changelog entry from `readme.txt`).
+4. The Release workflow builds `bible-plugin.zip` (GitHub installs) and `tbp-bible-reader-wporg.zip` (WordPress.org) and attaches both to the GitHub Release. Check that both are there, then edit the release to add its notes (the changelog entry from `readme.txt`).
 5. Copy the WordPress.org build to the plugin's WordPress.org SVN repository (`trunk/` and `tags/<version>/`).
 
 `bin/version.sh` does steps 1 and 3 in one go, but it commits straight to `main`, skips the pull request and only runs on macOS. It stops working once `main` requires pull requests, so use the steps above until it's updated.

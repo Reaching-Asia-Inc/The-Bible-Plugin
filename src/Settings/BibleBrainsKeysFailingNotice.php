@@ -88,14 +88,14 @@ class BibleBrainsKeysFailingNotice
         ?>
         <div class="notice notice-error">
             <p>
-                <strong><?php esc_html_e( 'The Bible Plugin: Scripture can\'t load right now', 'scripture-reader' ); ?></strong>
+                <strong><?php esc_html_e( 'TBP Bible Reader: Scripture can\'t load right now', 'tbp-bible-reader' ); ?></strong>
             </p>
             <p>
-                <?php esc_html_e( 'Bible Brains has rejected every API key available to your site, so Scripture won\'t load until a key works. Check your key, or add one of your own, in the plugin settings. This notice goes away by itself once a key works again.', 'scripture-reader' ); ?>
+                <?php esc_html_e( 'Bible Brains has rejected every API key available to your site, so Scripture won\'t load until a key works. Check your key, or add one of your own, in the plugin settings. This notice goes away by itself once a key works again.', 'tbp-bible-reader' ); ?>
             </p>
             <p>
-                <a class="button button-primary" href="<?php echo esc_url( $settings_url ); ?>"><?php esc_html_e( 'Check your API key', 'scripture-reader' ); ?></a>
-                <a href="<?php echo esc_url( $dismiss_url ); ?>" style="margin-left: 8px;"><?php esc_html_e( 'Dismiss', 'scripture-reader' ); ?></a>
+                <a class="button button-primary" href="<?php echo esc_url( $settings_url ); ?>"><?php esc_html_e( 'Check your API key', 'tbp-bible-reader' ); ?></a>
+                <a href="<?php echo esc_url( $dismiss_url ); ?>" style="margin-left: 8px;"><?php esc_html_e( 'Dismiss', 'tbp-bible-reader' ); ?></a>
             </p>
         </div>
         <?php
@@ -114,12 +114,12 @@ class BibleBrainsKeysFailingNotice
         ?>
         <div class="notice notice-error">
             <p>
-                <strong><?php esc_html_e( 'The Bible Plugin needs a Bible Brains API key', 'scripture-reader' ); ?></strong>
+                <strong><?php esc_html_e( 'TBP Bible Reader needs a Bible Brains API key', 'tbp-bible-reader' ); ?></strong>
             </p>
-            <p><?php esc_html_e( 'Add a Bible Brains API key in the plugin settings so Scripture can load. Keys are free.', 'scripture-reader' ); ?></p>
+            <p><?php esc_html_e( 'Add a Bible Brains API key in the plugin settings so Scripture can load. Keys are free.', 'tbp-bible-reader' ); ?></p>
             <p>
-                <a class="button button-primary" href="<?php echo esc_url( self::REQUEST_URL ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Request a free key', 'scripture-reader' ); ?></a>
-                <a class="button" href="<?php echo esc_url( $settings_url ); ?>"><?php esc_html_e( 'Add your key', 'scripture-reader' ); ?></a>
+                <a class="button button-primary" href="<?php echo esc_url( self::REQUEST_URL ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Request a free key', 'tbp-bible-reader' ); ?></a>
+                <a class="button" href="<?php echo esc_url( $settings_url ); ?>"><?php esc_html_e( 'Add your key', 'tbp-bible-reader' ); ?></a>
             </p>
         </div>
         <?php
@@ -135,7 +135,7 @@ class BibleBrainsKeysFailingNotice
         check_admin_referer( self::DISMISS_ACTION );
 
         if ( ! current_user_can( 'manage_options' ) ) {
-            wp_die( esc_html__( 'You are not allowed to do that.', 'scripture-reader' ), 403 );
+            wp_die( esc_html__( 'You are not allowed to do that.', 'tbp-bible-reader' ), 403 );
         }
 
         $since = $this->keys()->failing_since();

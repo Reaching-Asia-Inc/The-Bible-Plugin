@@ -21,7 +21,7 @@ $this->layout( 'layouts/settings', compact( 'tab' ) );
               array_merge(
                   [
                       'fields'          => $fields,
-                      'success_message' => __( 'Settings saved.', 'scripture-reader' ),
+                      'success_message' => __( 'Settings saved.', 'tbp-bible-reader' ),
                       'url'             => esc_url( '/wp-admin/admin.php?page=bible-plugin&tab=advanced' ),
                       'action'          => esc_url( api_url( 'bible-brains/key' ) ),
                                             'action_delete'   => esc_url( api_url( 'bible-brains/key/delete' ) ),
@@ -40,7 +40,7 @@ $this->layout( 'layouts/settings', compact( 'tab' ) );
         <div class="tbp-form-group">
             <sp-field-group>
                 <sp-field-label
-                    for="bible_brains_key"><?php esc_html_e( 'Bible Brain API Key', 'scripture-reader' ); ?></sp-field-label>
+                    for="bible_brains_key"><?php esc_html_e( 'Bible Brain API Key', 'tbp-bible-reader' ); ?></sp-field-label>
 
                 <div>
                     <sp-textfield id="bible_brains_key"
@@ -50,7 +50,7 @@ $this->layout( 'layouts/settings', compact( 'tab' ) );
                                   :valid="verified"
                                   @input="dirty_bible_brains_key = $event.target.value"
                                   @change="dirty_bible_brains_key = $event.target.value"
-                                  placeholder="<?php esc_attr_e( 'Enter key...', 'scripture-reader' ); ?>"
+                                  placeholder="<?php esc_attr_e( 'Enter key...', 'tbp-bible-reader' ); ?>"
                     ></sp-textfield>
 
                     <?php if (! $fields['bible_brains_key_readonly']):?>
@@ -58,11 +58,11 @@ $this->layout( 'layouts/settings', compact( 'tab' ) );
                         <sp-button
                             x-show="!!dirty_bible_brains_key && !verified"
                             key="bible_brains_button_negative"
-                            label="<?php esc_attr_e( 'Validate', 'scripture-reader' ); ?>"
+                            label="<?php esc_attr_e( 'Validate', 'tbp-bible-reader' ); ?>"
                             variant="secondary"
                             @click="submit"
                             size="m">
-                            <?php esc_html_e( 'Validate', 'scripture-reader' ); ?>
+                            <?php esc_html_e( 'Validate', 'tbp-bible-reader' ); ?>
                             <sp-icon-key slot="icon"></sp-icon-key>
                         </sp-button>
 
@@ -70,10 +70,10 @@ $this->layout( 'layouts/settings', compact( 'tab' ) );
                             x-show="dirty_bible_brains_key && verified"
                             key="bible_brains_button_positive"
                             variant="accent"
-                            label="<?php esc_attr_e( 'Valid', 'scripture-reader' ); ?>"
+                            label="<?php esc_attr_e( 'Valid', 'tbp-bible-reader' ); ?>"
                             @click="submit"
                             size="m">
-                            <?php esc_html_e( 'Valid', 'scripture-reader' ); ?>
+                            <?php esc_html_e( 'Valid', 'tbp-bible-reader' ); ?>
                             <sp-icon-key slot="icon"></sp-icon-key>
                         </sp-button>
                     <?php endif;?>
@@ -82,9 +82,9 @@ $this->layout( 'layouts/settings', compact( 'tab' ) );
 
                 <sp-help-text size="s">
                     <span x-show="fields.bible_brains_key_instructions" x-text="fields.bible_brains_key_instructions"></span>
-                    <span x-show="!fields.bible_brains_key_instructions"><?php esc_html_e( "You are not required to provide a key unless you want to use your own.", 'scripture-reader' ); ?></span>
+                    <span x-show="!fields.bible_brains_key_instructions"><?php esc_html_e( "You are not required to provide a key unless you want to use your own.", 'tbp-bible-reader' ); ?></span>
                     <sp-link href="https://4.dbt.io/api_key/request" target="_blank">
-                        <?php esc_html_e( "Request a key.", 'scripture-reader' ); ?>
+                        <?php esc_html_e( "Request a key.", 'tbp-bible-reader' ); ?>
                     </sp-link>
                 </sp-help-text>
             </sp-field-group>
@@ -96,10 +96,10 @@ $this->layout( 'layouts/settings', compact( 'tab' ) );
                 x-show="!!fields.bible_brains_key"
                 key="bible_brains_button_remove"
                 variant="negative"
-                label="<?php esc_attr_e( 'Remove key', 'scripture-reader' ); ?>"
+                label="<?php esc_attr_e( 'Remove key', 'tbp-bible-reader' ); ?>"
                 @click.prevent="removeKey"
                 size="m">
-                <?php esc_html_e( 'Remove key', 'scripture-reader' ); ?>
+                <?php esc_html_e( 'Remove key', 'tbp-bible-reader' ); ?>
                 <sp-icon-delete slot="icon"></sp-icon-delete>
             </sp-button>
         </div>

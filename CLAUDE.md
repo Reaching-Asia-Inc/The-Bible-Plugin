@@ -1,6 +1,6 @@
-# The Bible Plugin (WordPress.org slug `scripture-reader`)
+# TBP Bible Reader, from The Bible Plugin team (WordPress.org slug `tbp-bible-reader`)
 
-Main file `bible-plugin.php`, text domain `scripture-reader`. Dependencies are scoped into `vendor-scoped/` under `CodeZone\Bible` (wpify/scoper, config in `composer.json` → `extra.wpify-scoper`).
+Main file `bible-plugin.php`, text domain `tbp-bible-reader`. Dependencies are scoped into `vendor-scoped/` under `CodeZone\Bible` (wpify/scoper, config in `composer.json` → `extra.wpify-scoper`).
 
 ## Releases
 

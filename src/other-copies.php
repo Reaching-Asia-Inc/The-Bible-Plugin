@@ -2,12 +2,12 @@
 /**
  * Two copies of The Bible Plugin side by side: the GitHub release (folder
  * bible-plugin/, 2.0.3 and earlier) and the WordPress.org one (folder
- * scripture-reader/). Uploading the WordPress.org zip installs it next to
+ * tbp-bible-reader/). Uploading the WordPress.org zip installs it next to
  * the old copy rather than replacing it, and both declare the same classes,
  * so loading the second one was a fatal error.
  *
  * WordPress loads active plugins in sorted order, so bible-plugin/ loads
- * before scripture-reader/. bible-plugin.php requires this file before any
+ * before tbp-bible-reader/. bible-plugin.php requires this file before any
  * class: when another copy got there first, it stops loading itself, and in
  * wp-admin replaces an older copy (deactivates it, settings carry over: both
  * use the same bible_plugin_* options and uploads folder).
@@ -30,8 +30,10 @@ if ( ! function_exists( 'bible_plugin_is_copy' ) ) {
 	 * @return bool
 	 */
 	function bible_plugin_is_copy( array $data ): bool {
-		return in_array( $data['TextDomain'] ?? '', [ 'scripture-reader', 'bible-plugin' ], true )
-			&& ( $data['Name'] ?? '' ) === 'The Bible Plugin';
+		// The plugin was called The Bible Plugin (text domains bible-plugin, then
+		// scripture-reader) before it became TBP Bible Reader (tbp-bible-reader).
+		return in_array( $data['TextDomain'] ?? '', [ 'tbp-bible-reader', 'scripture-reader', 'bible-plugin' ], true )
+			&& in_array( $data['Name'] ?? '', [ 'TBP Bible Reader', 'The Bible Plugin' ], true );
 	}
 }
 
@@ -107,7 +109,7 @@ if ( ! function_exists( 'bible_plugin_defer_to_loaded_copy' ) ) {
 			if ( ! $can_switch || $ours === '' || $theirs === '' || version_compare( $theirs, $ours, '>=' ) ) {
 				// Not clearly older, or not ours to switch off: let the admin choose.
 				add_action( 'admin_notices', static function () use ( $other, $self ) {
-					// Both rows on the Plugins screen read "The Bible Plugin", so link
+					// The two rows on the Plugins screen can look alike, so link
 					// each copy by folder rather than leave the admin to guess.
 					$links = [];
 					foreach ( [ $other, $self ] as $file ) {
@@ -117,7 +119,7 @@ if ( ! function_exists( 'bible_plugin_defer_to_loaded_copy' ) ) {
 							esc_html(
 								sprintf(
 									/* translators: %s: plugin folder, e.g. bible-plugin/bible-plugin.php */
-									__( 'Deactivate %s', 'scripture-reader' ),
+									__( 'Deactivate %s', 'tbp-bible-reader' ),
 									$file
 								)
 							)
@@ -128,7 +130,7 @@ if ( ! function_exists( 'bible_plugin_defer_to_loaded_copy' ) ) {
 						esc_html(
 							sprintf(
 								/* translators: %s: plugin folder, e.g. bible-plugin/bible-plugin.php */
-								__( 'Two copies of The Bible Plugin are active. Only %s is running. Deactivate one of them: your settings are shared, so nothing is lost.', 'scripture-reader' ),
+								__( 'Two copies of The Bible Plugin are active. Only %s is running. Deactivate one of them: your settings are shared, so nothing is lost.', 'tbp-bible-reader' ),
 								$other
 							)
 						),
@@ -146,7 +148,7 @@ if ( ! function_exists( 'bible_plugin_defer_to_loaded_copy' ) ) {
 					esc_html(
 						sprintf(
 							/* translators: %s: plugin folder, e.g. bible-plugin/bible-plugin.php */
-							__( 'The Bible Plugin was updated: the old copy (%s) has been deactivated, and your settings, Bibles and key carry over. Reload the page to finish.', 'scripture-reader' ),
+							__( 'The Bible Plugin was updated: the old copy (%s) has been deactivated, and your settings, Bibles and key carry over. Reload the page to finish.', 'tbp-bible-reader' ),
 							$other
 						)
 					)
@@ -189,7 +191,7 @@ if ( ! function_exists( 'bible_plugin_notice_inactive_copies' ) ) {
 							'Another copy of The Bible Plugin (%s) is installed but not active, so it isn\'t needed. You can delete it safely: your settings stay with this copy.',
 							'Other copies of The Bible Plugin (%s) are installed but not active, so they aren\'t needed. You can delete them safely: your settings stay with this copy.',
 							count( $inactive ),
-							'scripture-reader'
+							'tbp-bible-reader'
 						),
 						implode( ', ', $inactive )
 					)

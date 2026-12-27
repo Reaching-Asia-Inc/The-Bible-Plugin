@@ -37,7 +37,7 @@ class Translations
     /**
      * Constructs a new instance of the class.
      *
-     * Loads the plugin text domain for "scripture-reader" to enable translation support.
+     * Loads the plugin text domain for "tbp-bible-reader" to enable translation support.
      * Registers the "gettext_with_context" and "plugin_locale" filters.
      */
     public function __construct()
@@ -63,15 +63,15 @@ class Translations
         if ( $locale !== null && $locale !== $request_locale ) {
             $file = $this->mo_file( $locale );
             if ( $file !== null ) {
-                if ( is_textdomain_loaded( 'scripture-reader' ) ) {
-                    unload_textdomain( 'scripture-reader', true );
+                if ( is_textdomain_loaded( 'tbp-bible-reader' ) ) {
+                    unload_textdomain( 'tbp-bible-reader', true );
                 }
-                load_textdomain( 'scripture-reader', $file, $request_locale );
+                load_textdomain( 'tbp-bible-reader', $file, $request_locale );
                 return;
             }
         }
 
-        load_plugin_textdomain( 'scripture-reader', false, basename( dirname( __DIR__, 2 ) ) . '/languages' );
+        load_plugin_textdomain( 'tbp-bible-reader', false, basename( dirname( __DIR__, 2 ) ) . '/languages' );
     }
 
     /**
@@ -83,7 +83,7 @@ class Translations
      */
     public function mo_file( string $locale ): ?string
     {
-        $name = 'scripture-reader-' . $locale . '.mo';
+        $name = 'tbp-bible-reader-' . $locale . '.mo';
         foreach ( [ WP_LANG_DIR . '/plugins/' . $name, languages_path( $name ) ] as $file ) {
             if ( is_readable( $file ) ) {
                 return $file;
@@ -120,7 +120,7 @@ class Translations
      *
      * This runs on every request (via the plugin_locale filter), so the
      * locales are read from the compiled .mo file names
-     * (languages/scripture-reader-{locale}.mo) instead of parsing every .po file.
+     * (languages/tbp-bible-reader-{locale}.mo) instead of parsing every .po file.
      *
      * @return array A collection of lower-cased locales, plus 'en-us' and 'en'.
      */
@@ -130,8 +130,8 @@ class Translations
 
         if ( $languages === null ) {
             $languages = [];
-            foreach ( glob( languages_path( 'scripture-reader-*.mo' ) ) ?: [] as $file ) {
-                $locale = substr( basename( $file, '.mo' ), strlen( 'scripture-reader-' ) );
+            foreach ( glob( languages_path( 'tbp-bible-reader-*.mo' ) ) ?: [] as $file ) {
+                $locale = substr( basename( $file, '.mo' ), strlen( 'tbp-bible-reader-' ) );
                 if ( $locale !== '' ) {
                     $languages[] = strtolower( $locale );
                 }
@@ -218,7 +218,7 @@ class Translations
      * Filters the plugin locale.
      *
      * This method is used to set the locale of the plugin to the one set in the WordPress
-     * settings. This is necessary because the plugin uses the 'scripture-reader' text domain
+     * settings. This is necessary because the plugin uses the 'tbp-bible-reader' text domain
      * for translations, and the locale of the plugin must be set to the one set in the
      * WordPress settings in order for the translations to work correctly.
      *
@@ -228,7 +228,7 @@ class Translations
      */
     public function plugin_locale( $locale, $domain ): string
     {
-        if ( $domain === 'scripture-reader' ) {
+        if ( $domain === 'tbp-bible-reader' ) {
             return $this->resolve_locale();
         }
 
@@ -245,10 +245,10 @@ class Translations
     public function translate( $text, $context = [] ) {
         if ( count( $context ) ) {
             // phpcs:ignore
-            $default = _x( $text, $context, 'scripture-reader' );
+            $default = _x( $text, $context, 'tbp-bible-reader' );
         } else {
             // phpcs:ignore
-            $default = __( $text, 'scripture-reader' );
+            $default = __( $text, 'tbp-bible-reader' );
         }
 
         $translations = $this->custom_translations();
@@ -266,7 +266,7 @@ class Translations
      */
     public function gettext_with_context( $translation, $text, $context, $domain ): string
     {
-        if ( 'scripture-reader' === $domain && in_array( $context, $this->custom_translation_contexts ) ) {
+        if ( 'tbp-bible-reader' === $domain && in_array( $context, $this->custom_translation_contexts ) ) {
             $custom_translation = $this->apply_custom_translation( $text );
             if ( $custom_translation ) {
                 return $custom_translation;
