@@ -1,5 +1,5 @@
 === The Bible Plugin ===
-Contributors: thecodezone
+Contributors: thebibleplugin, thecodezone
 Tags: bible, scripture, bible reader, audio bible, verse
 Requires at least: 6.3
 Tested up to: 7.2
