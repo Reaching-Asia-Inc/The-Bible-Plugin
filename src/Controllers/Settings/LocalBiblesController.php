@@ -50,7 +50,7 @@ class LocalBiblesController
         // REST: permission handled by route. Only validate inputs and process.
         // Support both multipart/form-data uploads and JSON base64 payloads
         $language_id = null;
-        $success_message = esc_html__( 'Paratext Bible uploaded successfully.', 'scripture-reader' );
+        $success_message = esc_html__( 'Paratext Bible uploaded successfully.', 'tbp-bible-reader' );
 
         // Branch 1: multipart/form-data via direct $_FILES handling (no File_Upload_Upgrader inside REST)
         // phpcs:ignore WordPress.Security.NonceVerification.Missing -- REST uses X-WP-Nonce header; permission is enforced by the route; here we only validate the upload
@@ -61,7 +61,7 @@ class LocalBiblesController
             if ( $ext !== 'zip' ) {
                 return new \WP_Error(
                     'invalid_type',
-                    esc_html__( 'Invalid file type. Please upload a ZIP file.', 'scripture-reader' ),
+                    esc_html__( 'Invalid file type. Please upload a ZIP file.', 'tbp-bible-reader' ),
                     [ 'status' => 400 ]
                 );
             }
@@ -73,7 +73,7 @@ class LocalBiblesController
             if ( ! $tmp_path || ! file_exists( $tmp_path ) || ! is_uploaded_file( $tmp_path ) ) {
                 return new \WP_Error(
                     'no_file',
-                    esc_html__( 'No file was uploaded.', 'scripture-reader' ),
+                    esc_html__( 'No file was uploaded.', 'tbp-bible-reader' ),
                     [ 'status' => 400 ]
                 );
             }
@@ -96,7 +96,7 @@ class LocalBiblesController
             if ( $file_name === '' || $file_data === '' ) {
                 return new \WP_Error(
                     'no_file',
-                    esc_html__( 'No file was uploaded.', 'scripture-reader' ),
+                    esc_html__( 'No file was uploaded.', 'tbp-bible-reader' ),
                     [ 'status' => 400 ]
                 );
             }
@@ -105,7 +105,7 @@ class LocalBiblesController
             if ( $ext !== 'zip' ) {
                 return new \WP_Error(
                     'invalid_type',
-                    esc_html__( 'Invalid file type. Please upload a ZIP file.', 'scripture-reader' ),
+                    esc_html__( 'Invalid file type. Please upload a ZIP file.', 'tbp-bible-reader' ),
                     [ 'status' => 400 ]
                 );
             }
@@ -125,7 +125,7 @@ class LocalBiblesController
             if ( $binary === false ) {
                 return new \WP_Error(
                     'invalid_payload',
-                    esc_html__( 'Invalid file payload.', 'scripture-reader' ),
+                    esc_html__( 'Invalid file payload.', 'tbp-bible-reader' ),
                     [ 'status' => 400 ]
                 );
             }
@@ -135,7 +135,7 @@ class LocalBiblesController
             if ( ! $tmp ) {
                 return new \WP_Error(
                     'server_error',
-                    esc_html__( 'Could not create a temporary file for upload.', 'scripture-reader' ),
+                    esc_html__( 'Could not create a temporary file for upload.', 'tbp-bible-reader' ),
                     [ 'status' => 500 ]
                 );
             }
@@ -145,7 +145,7 @@ class LocalBiblesController
                 wp_delete_file( $tmp );
                 return new \WP_Error(
                     'server_error',
-                    esc_html__( 'Could not write uploaded file.', 'scripture-reader' ),
+                    esc_html__( 'Could not write uploaded file.', 'tbp-bible-reader' ),
                     [ 'status' => 500 ]
                 );
             }
@@ -190,7 +190,7 @@ class LocalBiblesController
         if ( $id === '' ) {
             return new \WP_Error(
                 'invalid_request',
-                esc_html__( 'Invalid request.', 'scripture-reader' ),
+                esc_html__( 'Invalid request.', 'tbp-bible-reader' ),
                 [ 'status' => 400 ]
             );
         }
@@ -198,7 +198,7 @@ class LocalBiblesController
         if ( empty( $data ) ) {
             return new \WP_Error(
                 'no_changes',
-                esc_html__( 'No changes submitted.', 'scripture-reader' ),
+                esc_html__( 'No changes submitted.', 'tbp-bible-reader' ),
                 [ 'status' => 400 ]
             );
         }
@@ -209,7 +209,7 @@ class LocalBiblesController
         if ( ! $ok ) {
             return new \WP_Error(
                 'not_found',
-                esc_html__( 'Bible not found.', 'scripture-reader' ),
+                esc_html__( 'Bible not found.', 'tbp-bible-reader' ),
                 [ 'status' => 404 ]
             );
         }
@@ -232,7 +232,7 @@ class LocalBiblesController
         if ( $id === '' ) {
             return new \WP_Error(
                 'invalid_request',
-                esc_html__( 'Invalid request.', 'scripture-reader' ),
+                esc_html__( 'Invalid request.', 'tbp-bible-reader' ),
                 [ 'status' => 400 ]
             );
         }
@@ -243,7 +243,7 @@ class LocalBiblesController
         if ( ! $ok ) {
             return new \WP_Error(
                 'not_found',
-                esc_html__( 'Bible not found.', 'scripture-reader' ),
+                esc_html__( 'Bible not found.', 'tbp-bible-reader' ),
                 [ 'status' => 404 ]
             );
         }
@@ -261,7 +261,7 @@ class LocalBiblesController
 
         return [
             'success' => true,
-            'message' => esc_html__( 'Bible deleted successfully.', 'scripture-reader' ),
+            'message' => esc_html__( 'Bible deleted successfully.', 'tbp-bible-reader' ),
             'bibles'  => container()->get( ParatextBibles::class )->all(),
         ];
     }
@@ -313,7 +313,7 @@ class LocalBiblesController
         if ( !$added ) {
             return new \WP_Error(
                 'upload_failed',
-                esc_html__( 'The Bible could not be added. Check that the ZIP file is a Paratext Bible.', 'scripture-reader' ),
+                esc_html__( 'The Bible could not be added. Check that the ZIP file is a Paratext Bible.', 'tbp-bible-reader' ),
                 [ 'status' => 400 ]
             );
         }
@@ -336,7 +336,7 @@ class LocalBiblesController
             'file_too_large',
             sprintf(
                 /* translators: %d: maximum upload size in megabytes */
-                esc_html__( 'The ZIP file is too large. The maximum is %d MB.', 'scripture-reader' ),
+                esc_html__( 'The ZIP file is too large. The maximum is %d MB.', 'tbp-bible-reader' ),
                 (int) ceil( $this->max_upload_bytes() / 1048576 )
             ),
             [ 'status' => 413 ]
@@ -355,7 +355,7 @@ class LocalBiblesController
     {
         $size = @filesize( $path );
         if ( $size === false || $size === 0 ) {
-            return new \WP_Error( 'no_file', esc_html__( 'No file was uploaded.', 'scripture-reader' ), [ 'status' => 400 ] );
+            return new \WP_Error( 'no_file', esc_html__( 'No file was uploaded.', 'tbp-bible-reader' ), [ 'status' => 400 ] );
         }
 
         if ( $size > $this->max_upload_bytes() ) {
@@ -367,7 +367,7 @@ class LocalBiblesController
         if ( $magic !== "PK\x03\x04" ) {
             return new \WP_Error(
                 'invalid_type',
-                esc_html__( 'Invalid file type. Please upload a ZIP file.', 'scripture-reader' ),
+                esc_html__( 'Invalid file type. Please upload a ZIP file.', 'tbp-bible-reader' ),
                 [ 'status' => 400 ]
             );
         }

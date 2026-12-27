@@ -53,7 +53,7 @@ class PublicAccess
 
         return new \WP_Error(
             'rate_limited',
-            esc_html__( 'Too many requests. Please try again in a minute.', 'scripture-reader' ),
+            esc_html__( 'Too many requests. Please try again in a minute.', 'tbp-bible-reader' ),
             [ 'status' => 429 ]
         );
     }

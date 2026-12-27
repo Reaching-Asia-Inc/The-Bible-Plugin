@@ -50,7 +50,7 @@ jobs:
       - name: Build the WordPress.org zip
         run: |
           ./bin/build-wporg.sh
-          cp build/scripture-reader.zip scripture-reader-wporg.zip
+          cp build/tbp-bible-reader.zip tbp-bible-reader-wporg.zip
 
       - name: Publish the GitHub Release
         uses: softprops/action-gh-release@v2
@@ -58,4 +58,4 @@ jobs:
           name: ${{ github.ref_name }}
           files: |
             bible-plugin.zip
-            scripture-reader-wporg.zip
+            tbp-bible-reader-wporg.zip

@@ -35,7 +35,7 @@ Signed-off-by: Your Name <you@example.com>
 
 - Security first: escape output, sanitize input, check capabilities and nonces. The plugin runs on many public sites.
 - Bible text, copyright notices and translation choices are handled with care, and the terms of the Bible APIs we use are respected.
-- New user-facing text is translatable, using the `scripture-reader` text domain.
+- New user-facing text is translatable, using the `tbp-bible-reader` text domain.
 - Changes work on PHP 7.4 and current PHP versions, and on WordPress 6.3 and later.
 
 ## Code of conduct

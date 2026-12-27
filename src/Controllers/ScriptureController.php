@@ -48,7 +48,7 @@ class ScriptureController
 			if ( $errors !== true ) {
 				return [
                     'code' => 400,
-                    'message'  => __( 'Invalid request.', 'scripture-reader' ),
+                    'message'  => __( 'Invalid request.', 'tbp-bible-reader' ),
                     'errors' => $errors,
 				];
 			}
@@ -63,8 +63,8 @@ class ScriptureController
                     if ( $value !== null && $value !== '' && !( is_scalar( $value ) && preg_match( '/^[A-Za-z0-9_ -]{1,64}$/', (string) $value ) ) ) {
                         return [
                             'code' => 400,
-                            'message' => __( 'Invalid request.', 'scripture-reader' ),
-                            'errors' => [ $key => [ __( 'Invalid value.', 'scripture-reader' ) ] ],
+                            'message' => __( 'Invalid request.', 'tbp-bible-reader' ),
+                            'errors' => [ $key => [ __( 'Invalid value.', 'tbp-bible-reader' ) ] ],
                         ];
                     }
                 }

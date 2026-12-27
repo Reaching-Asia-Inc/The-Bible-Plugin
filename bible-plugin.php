@@ -1,11 +1,11 @@
 <?php
 /**
- * Plugin Name: The Bible Plugin
+ * Plugin Name: TBP Bible Reader
  * Plugin URI: https://github.com/Reaching-Asia-Inc/The-Bible-Plugin
  * Description: A bible plugin for WordPress.
- * Text Domain: scripture-reader
+ * Text Domain: tbp-bible-reader
  * Domain Path: /languages
- * Version: 2.0.5
+ * Version: 2.1.0
  * Author: Reaching Asia
  * Author URI: https://reachingasia.com
  * License: GPL-2.0-or-later

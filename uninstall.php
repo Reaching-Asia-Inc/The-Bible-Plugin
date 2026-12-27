@@ -21,8 +21,8 @@ if ( ! function_exists( 'get_plugins' ) ) {
 }
 foreach ( get_plugins() as $bible_plugin_file => $bible_plugin_data ) {
 	if ( $bible_plugin_file !== WP_UNINSTALL_PLUGIN
-		&& ( $bible_plugin_data['Name'] ?? '' ) === 'The Bible Plugin'
-		&& in_array( $bible_plugin_data['TextDomain'] ?? '', [ 'scripture-reader', 'bible-plugin' ], true ) ) {
+		&& in_array( $bible_plugin_data['Name'] ?? '', [ 'TBP Bible Reader', 'The Bible Plugin' ], true )
+		&& in_array( $bible_plugin_data['TextDomain'] ?? '', [ 'tbp-bible-reader', 'scripture-reader', 'bible-plugin' ], true ) ) {
 		return;
 	}
 }

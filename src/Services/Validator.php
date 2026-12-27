@@ -96,31 +96,31 @@ class Validator
         switch ( $rule_name ) {
             case 'required':
                 if ( $value === null || $value === '' ) {
-                    return __( 'This field is required.', 'scripture-reader' );
+                    return __( 'This field is required.', 'tbp-bible-reader' );
                 }
                 break;
 
             case 'string':
                 if ( $value !== null && !is_string( $value ) ) {
-                    return __( 'This field must be a string.', 'scripture-reader' );
+                    return __( 'This field must be a string.', 'tbp-bible-reader' );
                 }
                 break;
 
             case 'numeric':
                 if ( $value !== null && !is_numeric( $value ) ) {
-                    return __( 'This field must be a number.', 'scripture-reader' );
+                    return __( 'This field must be a number.', 'tbp-bible-reader' );
                 }
                 break;
 
             case 'email':
                 if ( $value !== null && !filter_var( $value, FILTER_VALIDATE_EMAIL ) ) {
-                    return __( 'This field must be a valid email address.', 'scripture-reader' );
+                    return __( 'This field must be a valid email address.', 'tbp-bible-reader' );
                 }
                 break;
 
             case 'url':
                 if ( $value !== null && !filter_var( $value, FILTER_VALIDATE_URL ) ) {
-                    return __( 'This field must be a valid URL.', 'scripture-reader' );
+                    return __( 'This field must be a valid URL.', 'tbp-bible-reader' );
                 }
                 break;
 
@@ -128,10 +128,10 @@ class Validator
                 if ( $value !== null ) {
                     if ( is_string( $value ) && mb_strlen( $value ) < $parameter ) {
                         /* translators: %s: the minimum or maximum number of characters. */
-                        return sprintf( __( 'This field must be at least %s characters.', 'scripture-reader' ), $parameter );
+                        return sprintf( __( 'This field must be at least %s characters.', 'tbp-bible-reader' ), $parameter );
                     } elseif ( is_numeric( $value ) && $value < $parameter ) {
                         /* translators: %s: the minimum or maximum value. */
-                        return sprintf( __( 'This field must be at least %s.', 'scripture-reader' ), $parameter );
+                        return sprintf( __( 'This field must be at least %s.', 'tbp-bible-reader' ), $parameter );
                     }
                 }
                 break;
@@ -140,10 +140,10 @@ class Validator
                 if ( $value !== null ) {
                     if ( is_string( $value ) && mb_strlen( $value ) > $parameter ) {
                         /* translators: %s: the minimum or maximum number of characters. */
-                        return sprintf( __( 'This field must not exceed %s characters.', 'scripture-reader' ), $parameter );
+                        return sprintf( __( 'This field must not exceed %s characters.', 'tbp-bible-reader' ), $parameter );
                     } elseif ( is_numeric( $value ) && $value > $parameter ) {
                         /* translators: %s: the minimum or maximum value. */
-                        return sprintf( __( 'This field must not exceed %s.', 'scripture-reader' ), $parameter );
+                        return sprintf( __( 'This field must not exceed %s.', 'tbp-bible-reader' ), $parameter );
                     }
                 }
                 break;
@@ -152,20 +152,20 @@ class Validator
                 if ( $value !== null ) {
                     $allowed_values = explode( ',', $parameter );
                     if ( !in_array( $value, $allowed_values ) ) {
-                        return __( 'This field contains an invalid value.', 'scripture-reader' );
+                        return __( 'This field contains an invalid value.', 'tbp-bible-reader' );
                     }
                 }
                 break;
 
             case 'boolean':
                 if ( $value !== null && !is_bool( $value ) && $value !== 0 && $value !== 1 && $value !== '0' && $value !== '1' ) {
-                    return __( 'This field must be a boolean.', 'scripture-reader' );
+                    return __( 'This field must be a boolean.', 'tbp-bible-reader' );
                 }
                 break;
 
             case 'array':
                 if ( $value !== null && !is_array( $value ) ) {
-                    return __( 'This field must be an array.', 'scripture-reader' );
+                    return __( 'This field must be an array.', 'tbp-bible-reader' );
                 }
                 break;
         }

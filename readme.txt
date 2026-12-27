@@ -1,10 +1,10 @@
-=== The Bible Plugin ===
+=== TBP Bible Reader ===
 Contributors: thebibleplugin, thecodezone
 Tags: bible, scripture, bible reader, audio bible, verse
 Requires at least: 6.3
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.0.5
+Stable tag: 2.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,7 +12,7 @@ Add a full Bible reader, Scripture passages and verse popovers to your site, in 
 
 == Description ==
 
-The Bible Plugin puts Scripture on your WordPress site. Readers can browse the whole Bible, switch language and translation, listen to audio, watch video and share verses, without leaving your site.
+TBP Bible Reader, from The Bible Plugin team, puts Scripture on your WordPress site. Readers can browse the whole Bible, switch language and translation, listen to audio, watch video and share verses, without leaving your site.
 
 Scripture comes from Bible Brain by Faith Comes By Hearing, which offers text, audio and video Bibles in more than 2,800 languages. You can also upload your own Bibles in Paratext format.
 
@@ -42,7 +42,7 @@ Options: `reference`, `language`, `bible`, `media` (`text`, `audio` or `video`),
 == Installation ==
 
 1. Install and activate the plugin from **Plugins → Add New**, or upload the plugin folder to `/wp-content/plugins/` and activate it.
-2. Go to **Bible → The Bible Plugin** in the admin menu.
+2. Go to **Bible → TBP Bible Reader** in the admin menu.
 3. Under **Advanced**, add your own free Bible Brain API key (recommended; see the FAQ).
 4. Under **Biblical Text Setup**, choose the languages and translations your readers can use.
 5. Add `[tbp-bible]` or `[tbp-scripture]` to a page or post.
@@ -51,7 +51,7 @@ Options: `reference`, `language`, `bible`, `media` (`text`, `audio` or `video`),
 
 = Do I need a Bible Brain API key? =
 
-It's strongly recommended. Without a key of your own, the plugin uses a shared pool of keys that every site without its own key counts against, so Scripture may load slowly or stop loading when the pool is busy. You can [request a free key](https://4.dbt.io/api_key/request) and add it under **Bible → The Bible Plugin → Advanced**. Developers can also set one or more keys, separated by commas, with the `BIBLE_PLUGIN_BIBLE_BRAINS_KEYS` constant in `wp-config.php`.
+It's strongly recommended. Without a key of your own, the plugin uses a shared pool of keys that every site without its own key counts against, so Scripture may load slowly or stop loading when the pool is busy. You can [request a free key](https://4.dbt.io/api_key/request) and add it under **Bible → TBP Bible Reader → Advanced**. Developers can also set one or more keys, separated by commas, with the `BIBLE_PLUGIN_BIBLE_BRAINS_KEYS` constant in `wp-config.php`.
 
 = I installed The Bible Plugin from GitHub. How do I move to this version? =
 
@@ -112,6 +112,9 @@ If your site already loads Google Analytics (`gtag`) or Google Tag Manager (`dat
 
 == Changelog ==
 
+= 2.1.0 =
+* The plugin is now called TBP Bible Reader, with the WordPress.org slug and text domain `tbp-bible-reader`. It's the same plugin from The Bible Plugin team: your settings, uploaded Bibles and API key carry over, and installs from GitHub are recognized and replaced as before.
+
 = 2.0.5 =
 * The shared key list is refreshed in the background, so visitors never wait on it.
 * Links to signed audio and video files are no longer changed, which could stop some videos playing.
@@ -136,6 +139,9 @@ If your site already loads Google Analytics (`gtag`) or Google Tag Manager (`dat
 * Fix the share link's URL encoding.
 
 == Upgrade Notice ==
+
+= 2.1.0 =
+The Bible Plugin is now TBP Bible Reader. Same plugin, new name: your settings, Bibles and key carry over.
 
 = 2.0.5 =
 Maintenance release: faster pages for sites using the shared keys, and a fix for some videos. Update recommended.
