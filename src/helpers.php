@@ -100,6 +100,22 @@ function api_url( string $path = "" ) {
 }
 
 /**
+ * The plugin's version, from the main plugin file's header.
+ *
+ * @return string The version, for example "2.0.5".
+ */
+function plugin_version(): string {
+	static $version = null;
+
+	if ( null === $version ) {
+		$data    = get_file_data( plugin_path( 'bible-plugin.php' ), [ 'Version' => 'Version' ] );
+		$version = (string) ( $data['Version'] ?? '' );
+	}
+
+	return $version;
+}
+
+/**
  * Returns the path of a plugin file or directory, relative to the plugin directory.
  *
  * @param string $path The path of the file or directory relative to the plugin directory. Defaults to an empty string.

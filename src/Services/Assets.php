@@ -11,6 +11,7 @@ use function CodeZone\Bible\CodeZone\WpVite\enqueue_asset;
 use function CodeZone\Bible\get_plugin_option;
 use function CodeZone\Bible\namespace_string;
 use function CodeZone\Bible\plugin_path;
+use function CodeZone\Bible\plugin_version;
 
 class Assets {
 	private static $enqueued = false;
@@ -112,7 +113,7 @@ class Assets {
 	 * applies before the (footer, async) plugin script runs.
 	 */
 	public function cloak_style(): void {
-		wp_register_style( 'bible-plugin-cloak', false, [], null );
+		wp_register_style( 'bible-plugin-cloak', false, [], plugin_version() );
 		wp_enqueue_style( 'bible-plugin-cloak' );
 		wp_add_inline_style( 'bible-plugin-cloak', '.tbp-cloak { visibility: hidden; }' );
 	}
@@ -148,7 +149,7 @@ class Assets {
 		$handle = 'bible-plugin-shortcode-events';
 
 		if ( ! wp_script_is( $handle, 'registered' ) ) {
-			wp_register_script( $handle, false, [], null, true );
+			wp_register_script( $handle, false, [], plugin_version(), true );
 		}
 		wp_enqueue_script( $handle );
 

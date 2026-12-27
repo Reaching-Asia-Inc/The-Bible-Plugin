@@ -35,6 +35,9 @@ foreach ( get_plugins() as $bible_plugin_file => $bible_plugin_data ) {
 function bible_plugin_uninstall_site() {
 	global $wpdb;
 
+	// The background refresh of the shared key list, if one is waiting.
+	wp_clear_scheduled_hook( 'bible_plugin_refresh_key_list' );
+
 	// Options and transients (_transient_bible_plugin_*, and the Paratext
 	// cache under _transient_bible-plugin.*).
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-off cleanup on uninstall.

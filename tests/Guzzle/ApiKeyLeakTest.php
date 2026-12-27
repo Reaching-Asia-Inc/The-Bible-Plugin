@@ -68,6 +68,25 @@ class ApiKeyLeakTest extends TestCase
     }
 
     /** @test */
+    public function it_adds_the_api_version_to_bible_brains_api_requests()
+    {
+        $history = [];
+        $this->client( [ new Response( 200 ) ], $history )->get( 'bibles' );
+
+        $this->assertStringContainsString( 'v=4', $history[0]['request']->getUri()->getQuery() );
+    }
+
+    /** @test */
+    public function it_leaves_other_hosts_urls_unchanged()
+    {
+        $history = [];
+        $url     = 'https://cdn.example.com/video/playlist.m3u8?Policy=abc&Signature=def';
+        $this->client( [ new Response( 200 ) ], $history )->get( $url );
+
+        $this->assertSame( $url, (string) $history[0]['request']->getUri() );
+    }
+
+    /** @test */
     public function it_redacts_keys_from_messages()
     {
         $message = 'Client error: `GET https://4.dbt.io/api/bibles?key=' . self::KEY . '&v=4` resulted in a `404 Not Found`';

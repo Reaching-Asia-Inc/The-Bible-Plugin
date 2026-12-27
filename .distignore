@@ -63,14 +63,15 @@ phpcs.xml.dist
 /vendor-scoped/*/*/Writerside
 /vendor-scoped/*/*/vendor-bin
 
-# Package manifests and locks, build configs
-/composer.json
+# Package manifests and locks, build configs. The plugin's own composer.json,
+# package.json and package-lock.json ship on purpose: Plugin Check expects a
+# composer.json next to vendor/, and with vite.config.js and resources/js they
+# let anyone rebuild dist/ (WP.org guideline 4). The libraries' copies stay out.
 composer.lock
 /composer.scoped.json
 /composer.scoped.lock
-package.json
-package-lock.json
-/package.xml
+/vendor-scoped/**/package.json
+/vendor-scoped/**/package-lock.json
 /babel.config.json
 /scoper.custom.php
 

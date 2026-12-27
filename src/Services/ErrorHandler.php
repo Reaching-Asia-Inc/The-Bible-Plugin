@@ -67,6 +67,7 @@ class ErrorHandler {
             return;
         }
 
+        // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_set_error_handler -- only installed under PHPUnit (see above), never on a site.
         $this->previous_handler = set_error_handler( [ $this, 'handle' ] );
         $this->installed = true;
     }

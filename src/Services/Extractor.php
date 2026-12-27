@@ -310,7 +310,7 @@ class Extractor
             } else {
                 wp_delete_file( $path );
                 if ( file_exists( $path ) ) {
-                    error_log( "Failed to delete file: $path" ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- logged only when a temp file can't be removed.
+                    $this->log( "Failed to delete file: $path" );
                     return false;
                 }
             }
@@ -318,11 +318,26 @@ class Extractor
 
         // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- removes the plugin's own temp folder under uploads; WP_Filesystem can need FTP credentials a REST request can't ask for.
         if ( !rmdir( $dir ) ) {
-            error_log( "Failed to remove directory: $dir" );
+            $this->log( "Failed to remove directory: $dir" );
             return false;
         }
 
         return true;
+    }
+
+    /**
+     * Log a cleanup failure, only when the site has debug logging turned on.
+     *
+     * @param string $message The message.
+     *
+     * @return void
+     */
+    protected function log( string $message ): void
+    {
+        if ( defined( 'WP_DEBUG_LOG' ) && WP_DEBUG_LOG ) {
+            // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- only with WP_DEBUG_LOG on.
+            error_log( '[bible-plugin] ' . $message );
+        }
     }
 
     public function scope_directory( $dir ): string {

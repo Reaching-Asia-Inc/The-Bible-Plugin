@@ -1,4 +1,14 @@
 {
+  "repositories": [
+    {
+      "type": "vcs",
+      "url": "https://github.com/Reaching-Asia-Inc/wp-support"
+    },
+    {
+      "type": "vcs",
+      "url": "https://github.com/Reaching-Asia-Inc/wp-vite"
+    }
+  ],
   "require": {
     "php": "7.4.27",
     "codezone/wp-support": "1.2.4",

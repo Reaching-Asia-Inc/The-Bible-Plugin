@@ -106,7 +106,10 @@ class BibleBrainsMiddleware
             if ( $managed && $key !== null ) {
                 $new_uri = Uri::withQueryValue( $new_uri, 'key', $key );
             }
-            if ( empty( $query['v'] ) ) {
+            // The API version parameter is for the Bible Brains API too. Other hosts'
+            // URLs (signed CDN and playlist links) are passed through unchanged: an
+            // extra query parameter can invalidate a signed URL.
+            if ( $this->is_api_host( $new_uri ) && empty( $query['v'] ) ) {
                 $new_uri = Uri::withQueryValue( $new_uri, 'v', '4' );
             }
 

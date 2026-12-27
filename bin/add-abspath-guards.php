@@ -183,6 +183,16 @@ foreach ( $files as $file ) {
 	}
 	$path     = $file->getPathname();
 	$contents = (string) file_get_contents( $path );
+	// php-scoper writes a library's own guard fully qualified, as
+	// `if (!\defined('ABSPATH'))`. Plugin Check doesn't recognize that form
+	// (the backslash between ! and defined), so it reports the file as
+	// unguarded: rewrite it to the plain form it looks for.
+	$unqualified = preg_replace( '/!\s*\\\\defined\s*\(\s*([\'"])(ABSPATH|WPINC)\1\s*\)/', "! defined( '$2' )", $contents );
+	if ( null !== $unqualified && $unqualified !== $contents ) {
+		file_put_contents( $path, $unqualified );
+		$contents = $unqualified;
+		echo 'unqualified the guard in ' . substr( $path, strlen( $root ) + 1 ) . "\n";
+	}
 	if ( preg_match( '/defined\s*\(\s*[\'"]ABSPATH[\'"]\s*\)/', $contents ) ) {
 		continue;
 	}
